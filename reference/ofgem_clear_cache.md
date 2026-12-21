@@ -23,6 +23,6 @@ Other cache:
 ``` r
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_clear_cache()
-#> Removed 2 cached files from /tmp/RtmpThH6ct/readofgem.
+#> Removed 2 cached files from /tmp/RtmpRIQL1P/readofgem.
 options(op)
 ```

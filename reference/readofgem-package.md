@@ -60,6 +60,8 @@ under the Open Government Licence v3.0".
 
 Useful links:
 
+- <https://charlescoverdale.github.io/readofgem/>
+
 - <https://github.com/charlescoverdale/readofgem>
 
 - Report bugs at <https://github.com/charlescoverdale/readofgem/issues>

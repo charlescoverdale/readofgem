@@ -15,11 +15,17 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/readofgem.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/readofgem/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/readofgem" aria-label="GitHub"><span class="fa fa-github"></span></a></li>
       </ul></div>
 
 
@@ -35,17 +41,38 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="readofgem-010">readofgem 0.1.0<a class="anchor" aria-label="anchor" href="#readofgem-010"></a></h2>
 <p>First release.</p>
+<div class="section level3">
+<h3 id="price-cap-0-1-0">Price cap<a class="anchor" aria-label="anchor" href="#price-cap-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> downloads the latest Annex 9 workbook and returns cap levels from January 2019 by region, payment method and fuel, with standing charges, unit rates and VAT, or the GB average cost stack.</li>
+<code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> downloads the latest Annex 9 workbook and returns cap levels from January 2019 by region, payment method and fuel, with standing charges, unit rates and VAT, or the GB average cost stack (<code>table = "components"</code>). Region names are those on Ofgem’s rates-by-region page (“Merseyside and Northern Wales”, “South Western”, “Southern Wales”); the workbook’s abbreviations are accepted as input.</li>
 <li>
-<code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> computes the annual bill for any consumption, region, payment method and cap period.</li>
-<li>
+<code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> computes the annual bill for any consumption, region, payment method and cap period. <code>period</code> takes dates, period labels and <code>"latest"</code>, mixed in one vector.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="data-portal-0-1-0">Data portal<a class="anchor" aria-label="anchor" href="#data-portal-0-1-0"></a></h3>
+<ul><li>
 <code><a href="../reference/ofgem_indicators.html">ofgem_indicators()</a></code> and <code><a href="../reference/ofgem_indicator.html">ofgem_indicator()</a></code> read the Ofgem data portal’s chart catalogue and the data behind any chart.</li>
 <li>
 <code><a href="../reference/ofgem_debt.html">ofgem_debt()</a></code> reads the domestic debt and arrears indicators.</li>
-<li>Bundled tables: <code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code> (RIIO-2 regulatory financial performance, 2023-24 and 2024-25 reports), <code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code> (allowed cost of capital, RIIO-1 to RIIO-3, with CMA appeal outcomes), <code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code> (network licensees and owners) and <code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code> (provenance for every bundled value).</li>
 </ul></div>
-  </main></div>
+<div class="section level3">
+<h3 id="network-companies-bundled-0-1-0">Network companies (bundled)<a class="anchor" aria-label="anchor" href="#network-companies-bundled-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code>: RIIO-2 regulatory financial performance from the 2023-24 and 2024-25 reports, every view behind the workbooks’ dropdowns. Where the 2023-24 Cadent and UKPN sheets repeat a component in an unlabelled row, the RoRE totals count it once, as Ofgem’s summary does.</li>
+<li>
+<code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code>: allowed cost of capital, RIIO-1 to RIIO-3, with CMA appeal outcomes.</li>
+<li>
+<code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code>: network licensees and their owners.</li>
+<li>
+<code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code>: provenance for every bundled value.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-1-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-1-0"></a></h3>
+<ul><li>A getting-started vignette, and a showcase article on the website: bills, debt and network returns in five charts.</li>
+</ul></div>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

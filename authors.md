@@ -8,11 +8,11 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/charlescoverdale/readofgem/blob/main/DESCRIPTION)
+[`inst/CITATION`](https://github.com/charlescoverdale/readofgem/blob/main/inst/CITATION)
 
-Coverdale C (2026). *readofgem: Download and Tidy Data from 'Ofgem', the
-GB Energy Regulator*. R package version 0.1.0,
-<https://github.com/charlescoverdale/readofgem>.
+Coverdale, C. (2026). readofgem: Download and Tidy Data from 'Ofgem',
+the GB Energy Regulator. R package version 0.1.0.
+https://github.com/charlescoverdale/readofgem
 
     @Manual{,
       title = {readofgem: Download and Tidy Data from 'Ofgem', the GB Energy Regulator},
@@ -20,4 +20,19 @@ GB Energy Regulator*. R package version 0.1.0,
       year = {2026},
       note = {R package version 0.1.0},
       url = {https://github.com/charlescoverdale/readofgem},
+    }
+
+Ofgem (2026). *Energy price cap (default tariff policy), RIIO network
+price controls and the Ofgem data portal*. Office of Gas and Electricity
+Markets, London. Contains Ofgem data licensed under the Open Government
+Licence v3.0, <https://www.ofgem.gov.uk>.
+
+    @Manual{,
+      title = {Energy price cap (default tariff policy), RIIO network price controls and the Ofgem data portal},
+      author = {{Ofgem}},
+      organization = {Office of Gas and Electricity Markets},
+      address = {London},
+      year = {2026},
+      url = {https://www.ofgem.gov.uk},
+      note = {Contains Ofgem data licensed under the Open Government Licence v3.0},
     }

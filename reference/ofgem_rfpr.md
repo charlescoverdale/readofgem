@@ -67,6 +67,14 @@ RIIO-2 runs from April 2021 to March 2026 for gas distribution and
 transmission, and from April 2023 to March 2028 for electricity
 distribution, so the electricity distribution rows start in 2023-24.
 
+"Allowed Equity Return" excludes the Business Plan Incentive, which is a
+component of operational performance here; Ofgem's summary tables show
+"Allowed Equity Return + BPI". Each report restates earlier years, so
+compare figures within one `report`. In the 2023-24 report the Cadent
+and UKPN sheets repeat one component (an ODI and a penalty) in an
+unlabelled row that their totals count twice; the operational and total
+RoRE here count it once, as Ofgem's own 2023-24 summary does.
+
 ## See also
 
 Other bundled:

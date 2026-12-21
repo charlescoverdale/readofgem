@@ -2,12 +2,16 @@
 
 ## Price cap
 
+Cap levels, unit rates, the cost stack and annual bills
+
 - [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md)
   : Energy price cap levels and cost stack
 - [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md)
   : Annual energy bill under the price cap
 
 ## Data portal
+
+Charts on the Ofgem data portal and the debt and arrears indicators
 
 - [`ofgem_indicators()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicators.md)
   : Catalogue of Ofgem data portal charts
@@ -16,7 +20,10 @@
 - [`ofgem_debt()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_debt.md)
   : Domestic debt and arrears indicators
 
-## Network companies (bundled)
+## Network companies
+
+Bundled tables: RIIO-2 financial performance, allowed returns, owners
+and sources
 
 - [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
   : RIIO-2 regulatory financial performance by licensee
@@ -28,6 +35,8 @@
   : Sources for the bundled tables
 
 ## Cache
+
+Inspect and clear the local cache
 
 - [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md)
   : Inspect the readofgem cache
