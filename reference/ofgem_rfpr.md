@@ -1,0 +1,103 @@
+# RIIO-2 regulatory financial performance by licensee
+
+Return on regulatory equity (RoRE), its components and inputs, totex
+performance, and RAV and gearing for every RIIO-2 network licensee, from
+Ofgem's Regulatory Financial Performance Reporting (RFPR) supporting
+data files.
+
+## Usage
+
+``` r
+ofgem_rfpr(licensee = NULL, sector = NULL, table = NULL, report = "latest")
+```
+
+## Arguments
+
+- licensee:
+
+  Optional licensee code(s), for example `"Cadent"`, `"NGET"` or
+  `"UKPN"`. `"Sector"` gives the sector aggregate. Case is ignored.
+
+- sector:
+
+  Optional sector(s): `"GD"` (gas distribution), `"GT"` (gas
+  transmission), `"ET"` (electricity transmission) or `"ED"`
+  (electricity distribution). Full names are also accepted.
+
+- table:
+
+  Optional table(s): `"rore"` (RoRE and its components, as ratios),
+  `"rore_inputs"` (the same in GBP m, with equity RAV), `"totex"` (totex
+  allowance, actuals and out- or underperformance, by licence area where
+  reported) or `"rav_gearing"` (RAV and gearing summary).
+
+- report:
+
+  Reporting year: `"latest"` (the default, currently `"2024-25"`),
+  `"2023-24"`, `"2024-25"` or `"all"`.
+
+## Value
+
+A data frame with columns `report`, `sector`, `licensee`, `area`
+(licence area for totex rows that report one, otherwise `NA`), `table`,
+`gearing` (`"notional"` or `"actual"` for RoRE rows), `measure`,
+`period` (a financial year such as `"2024-25"`,
+`"Cumulative to 2024-25"` or `"RIIO-2 period"`), `status` (`"actual"`,
+`"forecast"` or `"actual and forecast"`), `unit`, `value`, `source_id`,
+`sheet` and `cell`.
+
+## Details
+
+The published workbooks show one view at a time, chosen from dropdowns
+(notional or actual gearing; cumulative to date or the full RIIO-2
+period). This table is read from the licensee backup sheets behind those
+views, so it holds every view: each year (actual or forecast),
+cumulative to the reporting year, and the whole RIIO-2 period, at
+notional and at actual gearing. Each row records the sheet and cell it
+came from; see
+[`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
+for the files.
+
+Money values are in the price base each sector reports in: 2018-19
+prices for gas distribution and transmission (2009-10 prices for some
+SHET totex rows, as SHET reports them), 2020-21 prices for electricity
+distribution. RoRE rows are ratios (0.07 is 7%).
+
+RIIO-2 runs from April 2021 to March 2026 for gas distribution and
+transmission, and from April 2023 to March 2028 for electricity
+distribution, so the electricity distribution rows start in 2023-24.
+
+## See also
+
+Other bundled:
+[`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md),
+[`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md),
+[`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
+
+## Examples
+
+``` r
+# Total RoRE over the RIIO-2 period at notional gearing
+r <- ofgem_rfpr(table = "rore")
+r[r$gearing == "notional" & r$period == "RIIO-2 period" &
+    r$measure == "RoRE - including financing and tax",
+  c("sector", "licensee", "value")]
+#>      sector licensee      value
+#> 119      GD   Sector 0.07683653
+#> 357      GD   Cadent 0.08017667
+#> 595      GD      NGN 0.11481695
+#> 833      GD      SGN 0.07214955
+#> 1071     GD      WWU 0.03600552
+#> 1281     GT     NGGT 0.06466533
+#> 1491     ET   Sector 0.09162050
+#> 1729     ET     NGET 0.09105647
+#> 1967     ET      SPT 0.09470479
+#> 2205     ET     SHET 0.09153929
+#> 2457     ED   Sector 0.07909004
+#> 2723     ED     ENWL 0.07526894
+#> 2989     ED     NGED 0.07194883
+#> 3255     ED      NPg 0.09180893
+#> 3521     ED     SPEN 0.07627299
+#> 3787     ED      SSE 0.07013168
+#> 4053     ED     UKPN 0.09083062
+```
