@@ -48,7 +48,9 @@ deflated). Cost of debt in RIIO-1, RIIO-2 and RIIO-3 is indexed and moves
 each year, so the single value here is the one Ofgem quoted at the
 decision; \code{estimate_type} and \code{note} say which. Cost of equity is
 post-tax at the notional gearing. Each row carries the URL and the table
-or page of its source.
+or page of its source. One value, the RIIO-2 WACC after the 2021 appeal,
+is not stated by the CMA and comes from the UK Regulators Network's
+annual cost of capital report; its \code{note} shows the arithmetic.
 }
 \examples{
 w <- ofgem_riio(parameter = "cost_of_equity")

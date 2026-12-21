@@ -1,5 +1,5 @@
 "report","check","licensee","shown","extracted","ok"
-"2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","Cadent",0.04318834272658,0.04318834272658,TRUE
+"2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","Cadent",0.04318834272658,0.0428919321934687,FALSE
 "2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","NGN",0.0592735763455333,0.0592735763455333,TRUE
 "2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","SGN",0.0433809123463566,0.0433809123463566,TRUE
 "2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","WWU",0.0417529815210797,0.0417529815210797,TRUE
@@ -12,8 +12,8 @@
 "2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","NPg",0.0536021700531001,0.0536021700531001,TRUE
 "2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","SPEN",0.0607173424400989,0.0607173424400989,TRUE
 "2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","SSE",0.0590175847084256,0.0590175847084256,TRUE
-"2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","UKPN",0.078743538994929,0.0786748971733315,FALSE
-"2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","Cadent",0.0759526588373772,0.0759526588373772,TRUE
+"2023-24","RoRE position 2023-24 Operational RoRE vs backup RoRE - Operational performance","UKPN",0.078743538994929,0.078743538994929,TRUE
+"2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","Cadent",0.0759526588373772,0.0756562483042659,FALSE
 "2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","NGN",0.105169548185546,0.105169548185546,TRUE
 "2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","SGN",0.0704152309487671,0.0704152309487671,TRUE
 "2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","WWU",0.0187248361100161,0.0187248361100161,TRUE
@@ -26,7 +26,7 @@
 "2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","NPg",0.0831128982246675,0.0831128982246675,TRUE
 "2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","SPEN",0.0789025903507844,0.0789025903507844,TRUE
 "2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","SSE",0.0783611061955262,0.0783611061955262,TRUE
-"2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","UKPN",0.0990452947491259,0.0989766529275284,FALSE
+"2023-24","RoRE position 2023-24 Total RoRE vs backup RoRE - including financing and tax","UKPN",0.0990452947491259,0.0990452947491259,TRUE
 "2023-24","Totex tab % out(under)performance vs backup","Cadent",-0.0661579233377641,-0.0661579233377641,TRUE
 "2023-24","Totex tab % out(under)performance vs backup","NGN",0.0431618389275105,0.0431618389275105,TRUE
 "2023-24","Totex tab % out(under)performance vs backup","SGN",-0.0605789465305802,-0.0605789465305802,TRUE

@@ -8,6 +8,18 @@ test_that("ofgem_rfpr() returns the latest report by default", {
   expect_setequal(unique(ofgem_rfpr(report = "all")$report), c("2023-24", "2024-25"))
 })
 
+test_that("ofgem_rfpr() counts the repeated 2023-24 rows once", {
+  # Ofgem's 2023-24 summary tab: Cadent and UKPN, notional gearing, 2023-24.
+  r <- ofgem_rfpr(report = "2023-24", licensee = c("Cadent", "UKPN"),
+                  table = "rore")
+  r <- r[r$gearing == "notional" & r$period == "2023-24", ]
+  v <- function(lic, m) r$value[r$licensee == lic & r$measure == m]
+  expect_equal(v("Cadent", "RoRE - Operational performance"), 0.0379415, tolerance = 1e-6)
+  expect_equal(v("Cadent", "RoRE - including financing and tax"), 0.0845513, tolerance = 1e-6)
+  expect_equal(v("UKPN", "RoRE - Operational performance"), 0.08678, tolerance = 1e-4)
+  expect_equal(v("UKPN", "RoRE - including financing and tax"), 0.15364, tolerance = 1e-4)
+})
+
 test_that("ofgem_rfpr() reproduces Ofgem's presentation tab", {
   # RIIO-2 period total RoRE at notional gearing, as shown in the
   # 'RoRE by licensee 2024-25' tab of the 2024-25 file.

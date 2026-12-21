@@ -84,6 +84,8 @@ parse_backup <- function(m, sheet, report, source_id) {
   area <- NA_character_
   ycols <- NULL
   last_unit <- ""
+  block_start <- NA_integer_
+  copies <- 0
   for (r in seq_len(nrow(m))) {
     lab <- squash(m[r, 2])
     # Year header rows hold "RIIO-2 period" and "Cumulative to YYYY".
@@ -102,10 +104,12 @@ parse_backup <- function(m, sheet, report, source_id) {
       next
     }
     if (grepl("^RoRE based on Notional Gearing", lab)) {
-      table <- "rore"; gearing <- "notional"; area <- NA_character_; last_unit <- ""; next
+      table <- "rore"; gearing <- "notional"; area <- NA_character_; last_unit <- ""
+      block_start <- r; copies <- 0; next
     }
     if (grepl("^RoRE based on Actual Gearing", lab)) {
-      table <- "rore"; gearing <- "actual"; area <- NA_character_; last_unit <- ""; next
+      table <- "rore"; gearing <- "actual"; area <- NA_character_; last_unit <- ""
+      block_start <- r; copies <- 0; next
     }
     if (grepl("^RoRE input values", lab)) {
       table <- "rore_inputs"; gearing <- NA_character_; area <- NA_character_; last_unit <- ""; next
@@ -121,6 +125,17 @@ parse_backup <- function(m, sheet, report, source_id) {
     if (is.na(table) || is.null(ycols) || !nzchar(lab)) next
     vals <- suppressWarnings(as.numeric(m[r, ycols$col]))
     if (all(is.na(vals))) next
+    # In the 2023-24 file, the Cadent and UKPN sheets repeat one component
+    # (an ODI, a penalty) in a row with no label or the label "0", and the
+    # sheet's totals count it twice. Ofgem's own summary tab counts it once,
+    # so the totals here leave the copy out.
+    if (identical(table, "rore") && lab %in% c("RoRE - Operational performance",
+                                               "RoRE - including financing and tax")) {
+      if (lab == "RoRE - Operational performance") {
+        copies <- rore_copies(m, block_start, r, ycols$col)
+      }
+      vals <- vals - copies
+    }
     # A few rows (for example total RoRE on some ED sheets) leave the unit
     # cell blank: they share the unit of the rows above them.
     if (nzchar(unit)) last_unit <- unit else unit <- last_unit
@@ -133,6 +148,28 @@ parse_backup <- function(m, sheet, report, source_id) {
       cell = paste0(col_letter(ycols$col), r), stringsAsFactors = FALSE)
   }
   do.call(rbind, out)
+}
+
+# Sum of the rows between `from` and `to` that have no label (or "0") and
+# repeat the values of a labelled row in the same block.
+rore_copies <- function(m, from, to, cols) {
+  rows <- seq.int(from + 1L, to - 1L)
+  labs <- vapply(rows, function(i) squash(m[i, 2]), character(1))
+  vals <- lapply(rows, function(i) suppressWarnings(as.numeric(m[i, cols])))
+  blank <- labs %in% c("", "0", NA)
+  live <- vapply(vals, function(v) any(!is.na(v) & v != 0), logical(1))
+  out <- 0
+  for (i in which(blank & live)) {
+    twin <- vapply(which(!blank), function(j) isTRUE(all.equal(vals[[i]], vals[[j]])),
+                   logical(1))
+    if (any(twin)) {
+      v <- vals[[i]]
+      v[is.na(v)] <- 0
+      out <- out + v
+      message("RoRE copy row ", i + from, " left out of the totals")
+    }
+  }
+  out
 }
 
 # Parse the "RAV-Gearing" summary sheet.

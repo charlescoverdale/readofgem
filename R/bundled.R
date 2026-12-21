@@ -48,6 +48,14 @@ ofgem_finish <- function(d, dataset) {
 #' transmission, and from April 2023 to March 2028 for electricity
 #' distribution, so the electricity distribution rows start in 2023-24.
 #'
+#' "Allowed Equity Return" excludes the Business Plan Incentive, which is a
+#' component of operational performance here; Ofgem's summary tables show
+#' "Allowed Equity Return + BPI". Each report restates earlier years, so
+#' compare figures within one `report`. In the 2023-24 report the Cadent and
+#' UKPN sheets repeat one component (an ODI and a penalty) in an unlabelled
+#' row that their totals count twice; the operational and total RoRE here
+#' count it once, as Ofgem's own 2023-24 summary does.
+#'
 #' @param licensee Optional licensee code(s), for example `"Cadent"`,
 #'   `"NGET"` or `"UKPN"`. `"Sector"` gives the sector aggregate. Case is
 #'   ignored.
@@ -108,7 +116,9 @@ ofgem_rfpr <- function(licensee = NULL, sector = NULL, table = NULL,
 #' each year, so the single value here is the one Ofgem quoted at the
 #' decision; `estimate_type` and `note` say which. Cost of equity is
 #' post-tax at the notional gearing. Each row carries the URL and the table
-#' or page of its source.
+#' or page of its source. One value, the RIIO-2 WACC after the 2021 appeal,
+#' is not stated by the CMA and comes from the UK Regulators Network's
+#' annual cost of capital report; its `note` shows the arithmetic.
 #'
 #' @param price_control Optional price control(s), for example `"RIIO-ED2"`
 #'   or `"RIIO-GD3"`.

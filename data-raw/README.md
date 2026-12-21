@@ -25,16 +25,23 @@ The workbooks' presentation tabs show one view (notional gearing, RIIO-2
 period). Each value in that view is compared with the value extracted from
 the backup sheets, as is the totex tab and the RAV-Gearing summary. 109 of
 112 checks agree exactly. The three differences are all in the 2023-24
-file and are differences inside Ofgem's workbook:
+file and come from inside Ofgem's workbook:
 
-| Check | Licensee | Presentation tab | Backup sheet |
+| Check | Licensee | Presentation tab | Bundled |
 |---|---|---|---|
-| Operational RoRE, RIIO-2 period | UKPN | 0.078744 | 0.078675 |
-| Total RoRE, RIIO-2 period | UKPN | 0.099045 | 0.098977 |
+| Operational RoRE, RIIO-2 period | Cadent | 0.043188 | 0.042892 |
+| Total RoRE, RIIO-2 period | Cadent | 0.075953 | 0.075656 |
 | Equity RAV (RAV-Gearing tab vs mean of yearly values) | NGED | 3,642.46 | 3,659.19 |
 
-Both UKPN figures round to the same one-decimal percentage. The bundled
-table keeps the backup sheet values. The 2024-25 file agrees in full.
+In the 2023-24 file the Cadent sheet repeats the Collaborative streetworks
+ODI in an unlabelled row, and the UKPN sheet repeats Penalties and fines in
+a row labelled "0". Each sheet's totals count the repeated item twice.
+`rfpr.R` finds rows with no label whose values equal a labelled row in the
+same RoRE block and leaves them out of the operational and total RoRE.
+Ofgem's presentation tab does the same for UKPN and for Cadent's 2023-24
+column (3.79% operational, 8.46% total), but its RIIO-2 period column for
+Cadent keeps the repeated item, hence the first two differences. The 2024-25
+file has no repeated rows and agrees in full.
 
 ## Ownership
 
