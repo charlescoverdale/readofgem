@@ -1,0 +1,35 @@
+Package: readofgem
+Title: Download and Tidy Data from 'Ofgem', the GB Energy Regulator
+Version: 0.1.0
+Authors@R:
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
+Description: Access public data from 'Ofgem', the energy regulator for Great
+    Britain <https://www.ofgem.gov.uk>. Downloads and tidies the default
+    tariff (price) cap levels by region, payment method and fuel together
+    with the cost stack behind them, the catalogue of charts on the 'Ofgem'
+    data portal and the data behind any one chart, and the domestic debt
+    and arrears indicators. Bundles curated tables built from 'Ofgem'
+    publications: regulatory financial performance of network companies
+    under the RIIO-2 price controls (return on regulatory equity, totex
+    performance, regulatory asset value and gearing), allowed cost of
+    capital from RIIO-1 to RIIO-3 including the outcomes of appeals to the
+    Competition and Markets Authority, and network licensees and their owners,
+    each value with its source. Also computes annual household energy
+    bills under any price cap period.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Depends: R (>= 4.1.0)
+Imports:
+    cli (>= 3.6.0),
+    httr2 (>= 1.0.0),
+    tools
+Suggests:
+    readxl (>= 1.4.0),
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/charlescoverdale/readofgem
+BugReports: https://github.com/charlescoverdale/readofgem/issues
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

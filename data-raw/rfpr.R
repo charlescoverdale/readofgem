@@ -1,0 +1,267 @@
+# Build the RIIO-2 regulatory financial performance (RFPR) table.
+#
+# Source: Ofgem's RIIO-2 RFPR supporting data files, one per reporting
+# year. The presentation tabs ("RoRE by licensee", "RoRE by sector") are
+# driven by dropdowns (notional or actual gearing; cumulative to date or the
+# full RIIO-2 period), so readxl sees only the cached view. The licensee
+# backup sheets (Cadent, NGN, ..., UKPN, plus sector sheets GD, ET, ED and
+# the NGGT sheet GT) hold every view in full: each year, cumulative to date
+# and the RIIO-2 period, at notional and at actual gearing. This script
+# reads those sheets, records the cell of every value, and checks the
+# result against the cached presentation view.
+#
+# Run from the package root: source("data-raw/rfpr.R"). Needs readxl.
+
+RFPR_FILES <- data.frame(
+  source_id = c("rfpr_2023_24", "rfpr_2024_25"),
+  report = c("2023-24", "2024-25"),
+  url = c(
+    "https://www.ofgem.gov.uk/sites/default/files/2025-02/RIIO-2-Regulatory-financial-performance-data-file-2023-24.xlsx",
+    "https://www.ofgem.gov.uk/sites/default/files/2026-02/RIIO-2-Supporting-Data-File-RFPR-2024-25.xlsx"
+  ),
+  page = c(
+    "https://www.ofgem.gov.uk/data/riio-2-regulatory-performance-data-2024",
+    "https://www.ofgem.gov.uk/data/riio-2-regulatory-performance-data-2025"
+  ),
+  stringsAsFactors = FALSE
+)
+
+RFPR_SHEETS <- data.frame(
+  sheet = c("GD", "Cadent", "NGN", "SGN", "WWU", "GT", "ET", "NGET", "SPT",
+            "SHET", "ED", "ENWL", "NGED", "NPg", "SPEN", "SSE", "UKPN"),
+  sector = c(rep("GD", 5), "GT", rep("ET", 4), rep("ED", 7)),
+  licensee = c("Sector", "Cadent", "NGN", "SGN", "WWU", "NGGT", "Sector",
+               "NGET", "SPT", "SHET", "Sector", "ENWL", "NGED", "NPg", "SPEN",
+               "SSE", "UKPN"),
+  stringsAsFactors = FALSE
+)
+
+col_letter <- function(j) {
+  out <- character(length(j))
+  for (k in seq_along(j)) {
+    n <- j[k]
+    s <- ""
+    while (n > 0) {
+      r <- (n - 1) %% 26
+      s <- paste0(LETTERS[r + 1], s)
+      n <- (n - 1) %/% 26
+    }
+    out[k] <- s
+  }
+  out
+}
+
+read_mat <- function(path, sheet) {
+  x <- suppressMessages(readxl::read_excel(path, sheet = sheet, col_names = FALSE,
+                                           col_types = "text", .name_repair = "minimal"))
+  m <- as.matrix(as.data.frame(x, stringsAsFactors = FALSE))
+  dimnames(m) <- NULL
+  m[is.na(m)] <- ""
+  trimws(m)
+}
+
+squash <- function(x) trimws(gsub("[[:space:]]+", " ", x))
+
+fy <- function(y) {
+  y <- suppressWarnings(as.integer(y))
+  sprintf("%d-%02d", y - 1L, y %% 100L)
+}
+
+unit_label <- function(u) {
+  u <- squash(u)
+  ifelse(u == "%", "ratio",
+         ifelse(grepl("^\u00a3m", u),
+                paste0("GBPm 20", sub("^\u00a3m\\s*([0-9]{2})/([0-9]{2}).*$", "\\1-\\2", u), " prices"),
+                u))
+}
+
+# Parse one licensee or sector backup sheet.
+parse_backup <- function(m, sheet, report, source_id) {
+  meta <- RFPR_SHEETS[RFPR_SHEETS$sheet == sheet, ]
+  out <- list()
+  table <- NA_character_
+  gearing <- NA_character_
+  area <- NA_character_
+  ycols <- NULL
+  last_unit <- ""
+  for (r in seq_len(nrow(m))) {
+    lab <- squash(m[r, 2])
+    # Year header rows hold "RIIO-2 period" and "Cumulative to YYYY".
+    if (any(m[r, ] == "RIIO-2 period") && any(grepl("^Cumulative to", m[r, ]))) {
+      yc <- which(grepl("^[0-9]{4}$", m[r, ]) | m[r, ] == "RIIO-2 period" |
+                    grepl("^Cumulative to", m[r, ]))
+      status <- tolower(m[r - 1, yc])
+      lab_y <- m[r, yc]
+      period <- ifelse(grepl("^[0-9]{4}$", lab_y), fy(lab_y),
+                       ifelse(lab_y == "RIIO-2 period", "RIIO-2 period",
+                              paste("Cumulative to", fy(sub("^Cumulative to ", "", lab_y)))))
+      status <- ifelse(grepl("^[0-9]{4}$", lab_y), sub("s$", "", status),
+                       ifelse(lab_y == "RIIO-2 period", "actual and forecast", "actual"))
+      ycols <- data.frame(col = yc, period = period, status = status,
+                          stringsAsFactors = FALSE)
+      next
+    }
+    if (grepl("^RoRE based on Notional Gearing", lab)) {
+      table <- "rore"; gearing <- "notional"; area <- NA_character_; last_unit <- ""; next
+    }
+    if (grepl("^RoRE based on Actual Gearing", lab)) {
+      table <- "rore"; gearing <- "actual"; area <- NA_character_; last_unit <- ""; next
+    }
+    if (grepl("^RoRE input values", lab)) {
+      table <- "rore_inputs"; gearing <- NA_character_; area <- NA_character_; last_unit <- ""; next
+    }
+    if (grepl("^Totex - ", lab)) {
+      table <- "totex"; gearing <- NA_character_
+      a <- sub("^Totex - ", "", lab)
+      area <- if (meta$licensee == "Sector" || a %in% c(sheet, meta$licensee, "NGGT TO")) NA_character_ else a
+      last_unit <- ""
+      next
+    }
+    unit <- m[r, 3]
+    if (is.na(table) || is.null(ycols) || !nzchar(lab)) next
+    vals <- suppressWarnings(as.numeric(m[r, ycols$col]))
+    if (all(is.na(vals))) next
+    # A few rows (for example total RoRE on some ED sheets) leave the unit
+    # cell blank: they share the unit of the rows above them.
+    if (nzchar(unit)) last_unit <- unit else unit <- last_unit
+    if (!nzchar(unit)) next
+    out[[length(out) + 1]] <- data.frame(
+      report = report, sector = meta$sector, licensee = meta$licensee,
+      area = area, table = table, gearing = gearing, measure = lab,
+      period = ycols$period, status = ycols$status, unit = unit_label(unit),
+      value = vals, source_id = source_id, sheet = sheet,
+      cell = paste0(col_letter(ycols$col), r), stringsAsFactors = FALSE)
+  }
+  do.call(rbind, out)
+}
+
+# Parse the "RAV-Gearing" summary sheet.
+parse_rav <- function(m, report, source_id, cum_label) {
+  out <- list()
+  hdr <- NULL
+  for (r in seq_len(nrow(m))) {
+    a <- squash(m[r, 1])
+    if (a == "Industry") {
+      hdr <- data.frame(col = which(nzchar(m[r, ]))[-1], name = m[r, which(nzchar(m[r, ]))[-1]],
+                        stringsAsFactors = FALSE)
+      next
+    }
+    if (is.null(hdr) || !nzchar(a) || grepl("^[0-9]\\.", a) || a %in% c("RAV1", "Gearing")) next
+    vals <- suppressWarnings(as.numeric(m[r, hdr$col]))
+    if (all(is.na(vals))) next
+    lic <- sub(" \\(TO\\)$", "", hdr$name)
+    lic[lic == "NGGT"] <- "NGGT"
+    sector <- RFPR_SHEETS$sector[match(lic, RFPR_SHEETS$licensee)]
+    is_sector_avg <- grepl("^Sector Average", a)
+    period <- if (grepl("^Cumulative", a)) cum_label else "RIIO-2 period"
+    unit <- if (grepl("gearing|Variance", a, ignore.case = TRUE)) "ratio" else NA_character_
+    d <- data.frame(
+      report = report, sector = sector, licensee = lic, area = NA_character_,
+      table = "rav_gearing", gearing = NA_character_, measure = a, period = period,
+      status = if (period == "RIIO-2 period") "actual and forecast" else "actual",
+      unit = unit, value = vals, source_id = source_id, sheet = "RAV-Gearing",
+      cell = paste0(col_letter(hdr$col), r), stringsAsFactors = FALSE)
+    if (is_sector_avg) {
+      # Sector averages sit under the first licensee column of each sector.
+      d$sector <- c(GD = "GD", ET = "ET", GT = "GT", ED = "ED")[sector]
+      d$licensee <- "Sector"
+    }
+    out[[length(out) + 1]] <- d[!is.na(d$value), ]
+  }
+  do.call(rbind, out)
+}
+
+build_rfpr <- function(dir = tempfile("rfpr_")) {
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  all <- list()
+  checks <- list()
+  files <- RFPR_FILES
+  files$sha256 <- NA_character_
+  files$retrieved <- as.character(Sys.Date())
+  for (i in seq_len(nrow(files))) {
+    path <- file.path(dir, basename(files$url[i]))
+    if (!file.exists(path)) utils::download.file(files$url[i], path, mode = "wb", quiet = TRUE)
+    files$sha256[i] <- unname(tools::sha256sum(path))
+    files$file[i] <- basename(files$url[i])
+    sheets <- readxl::excel_sheets(path)
+    rows <- lapply(RFPR_SHEETS$sheet, function(s) {
+      parse_backup(read_mat(path, s), s, files$report[i], files$source_id[i])
+    })
+    d <- do.call(rbind, rows)
+    yr <- as.integer(substr(files$report[i], 1, 4)) + 1L
+    cum <- paste("Cumulative to", fy(yr))
+    rav <- parse_rav(read_mat(path, "RAV-Gearing"), files$report[i], files$source_id[i], cum)
+    # RAV values are in each sector's RFPR price base.
+    rav$unit[is.na(rav$unit)] <- ifelse(rav$sector[is.na(rav$unit)] == "ED",
+                                        "GBPm 2020-21 prices", "GBPm 2018-19 prices")
+    all[[i]] <- rbind(d, rav)
+
+    # Check: cached presentation view (notional gearing, RIIO-2 period).
+    pres <- sheets[grepl("^RoRE (by licensee|position)", sheets)][1]
+    pm <- read_mat(path, pres)
+    hr <- which(pm[, 2] == "RoRE based on Notional Gearing")[1]
+    lic_cols <- which(nzchar(pm[hr, ]))[-1]
+    lic_cols <- lic_cols[lic_cols < 20]
+    lic <- sub(" \\(TO\\)$", "", pm[hr, lic_cols])
+    want <- c("Operational RoRE" = "RoRE - Operational performance",
+              "Total RoRE" = "RoRE - including financing and tax")
+    for (k in names(want)) {
+      pr <- which(startsWith(squash(pm[, 2]), k))[1]
+      shown <- suppressWarnings(as.numeric(pm[pr, lic_cols]))
+      ours <- vapply(lic, function(l) {
+        v <- d$value[d$licensee == l & d$table == "rore" & d$gearing == "notional" &
+                       d$period == "RIIO-2 period" & d$measure == want[[k]]]
+        if (length(v)) v[1] else NA_real_
+      }, numeric(1))
+      checks[[length(checks) + 1]] <- data.frame(
+        report = files$report[i], check = paste(pres, k, "vs backup", want[[k]]),
+        licensee = lic, shown = shown, extracted = ours,
+        ok = abs(shown - ours) < 1e-9, stringsAsFactors = FALSE)
+    }
+    # Check: % totex out(under)performance on the totex tab vs backup.
+    tm <- read_mat(path, sheets[grepl("totex performance", sheets, ignore.case = TRUE)][1])
+    for (r in which(grepl("^% Totex", tm[, 2]))) {
+      hrow <- max(which(tm[seq_len(r), 2] == "RIIO-2 period"))
+      cols <- which(nzchar(tm[hrow, ]))[-1]
+      nm <- sub(" \\(TO\\)$", "", tm[hrow, cols])
+      keep <- !grepl("^Total", nm)
+      shown <- suppressWarnings(as.numeric(tm[r, cols[keep]]))
+      ours <- vapply(nm[keep], function(l) {
+        v <- d$value[d$licensee == l & d$table == "totex" & is.na(d$area) &
+                       d$period == "RIIO-2 period" & grepl("^% Totex", d$measure)]
+        if (length(v)) v[1] else NA_real_
+      }, numeric(1))
+      checks[[length(checks) + 1]] <- data.frame(
+        report = files$report[i], check = "Totex tab % out(under)performance vs backup",
+        licensee = nm[keep], shown = shown, extracted = ours,
+        ok = abs(shown - ours) < 1e-9, stringsAsFactors = FALSE)
+    }
+    # Check: RAV-Gearing equity element = mean of yearly notional equity RAV.
+    eq <- d[d$table == "rore_inputs" & grepl("^NPV-neutral equity (RAV based on notional|element of RAV)", d$measure) &
+              grepl("^[0-9]{4}-", d$period), ]
+    m_eq <- tapply(eq$value, eq$licensee, mean)
+    rv <- rav[rav$measure == "NPV-neutral equity element of RAV", ]
+    checks[[length(checks) + 1]] <- data.frame(
+      report = files$report[i], check = "RAV-Gearing equity element vs mean yearly notional equity RAV",
+      licensee = rv$licensee, shown = rv$value, extracted = as.numeric(m_eq[rv$licensee]),
+      ok = abs(rv$value - as.numeric(m_eq[rv$licensee])) < 1e-6, stringsAsFactors = FALSE)
+  }
+  rfpr <- tidy_measures(do.call(rbind, all))
+  rownames(rfpr) <- NULL
+  list(rfpr = rfpr, checks = do.call(rbind, checks), files = files)
+}
+
+# Harmonise measure labels across sheets and years: the 2024-25 file adds
+# licence condition references ("- (SpC 4.2)") to ODI rows, and gas and
+# electricity sheets capitalise the same ODI differently. Rows labelled "0"
+# are empty template lines. Blank cells (for example cumulative equity RAV)
+# are dropped.
+tidy_measures <- function(d) {
+  d <- d[d$measure != "0" & !is.na(d$value), ]
+  d$measure <- squash(sub("\\s*-?\\s*\\(SpC [0-9.]+\\)$", "", d$measure))
+  key <- tolower(d$measure)
+  first <- d$measure[!duplicated(key)]
+  names(first) <- key[!duplicated(key)]
+  d$measure <- unname(first[key])
+  d
+}

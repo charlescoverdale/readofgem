@@ -1,0 +1,33 @@
+url: https://charlescoverdale.github.io/readofgem/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left:  [intro, reference, news]
+    right: [search, github]
+
+reference:
+  - title: Price cap
+    contents:
+      - ofgem_price_cap
+      - ofgem_bill
+  - title: Data portal
+    contents:
+      - ofgem_indicators
+      - ofgem_indicator
+      - ofgem_debt
+  - title: Network companies (bundled)
+    contents:
+      - ofgem_rfpr
+      - ofgem_riio
+      - ofgem_companies
+      - ofgem_sources
+  - title: Cache
+    contents:
+      - ofgem_cache_info
+      - ofgem_clear_cache
+  - title: Package
+    contents:
+      - readofgem-package
