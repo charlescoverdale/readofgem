@@ -97,3 +97,15 @@ test_that("period vectors can mix dates, labels and latest", {
   b <- ofgem_bill(data = levels, period = c("2019-02-01", "latest"))
   expect_identical(b$period, c("January 2019 - March 2019", "April 2019 - September 2019"))
 })
+
+test_that("region names are normalised and aliases accepted", {
+  expect_identical(readofgem:::ofgem_fix_region(c("N Wales and Mersey ", "Southern Western", "South Wales", "London")),
+                   c("Merseyside and Northern Wales", "South Western", "Southern Wales", "London"))
+  m <- cap_sheet()
+  m[2:5, 2] <- sub("North West", "N Wales and Mersey", m[2:5, 2])
+  lev <- readofgem:::ofgem_parse_cap_levels(m, "other")
+  levels <- readofgem:::ofgem_cap_levels_tidy(lev, cap_components())
+  expect_true("Merseyside and Northern Wales" %in% levels$region)
+  b <- ofgem_bill(data = levels, region = c("north wales", "N Wales and Mersey", "GB"))
+  expect_identical(b$region, c("Merseyside and Northern Wales", "Merseyside and Northern Wales", "GB average"))
+})

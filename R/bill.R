@@ -89,7 +89,8 @@ ofgem_bill <- function(elec_kwh = 2500, gas_kwh = 9500, region = "GB average",
     cli::cli_abort("{.arg data} must be the levels table from {.fn ofgem_price_cap}.",
                    call = NULL)
   }
-  region <- ofgem_match_arg(region, unique(lev$region), "region")
+  region <- ofgem_match_arg(region, unique(lev$region), "region",
+                            aliases = OFGEM_REGION_ALIASES)
   lev <- lev[lev$payment_method == payment_method & lev$region %in% region, , drop = FALSE]
 
   periods <- unique(lev[, c("period", "start", "end")])

@@ -21,9 +21,34 @@ OFGEM_BENCHMARK_KWH <- data.frame(
 
 #' @noRd
 OFGEM_REGIONS <- c("North West", "Northern", "Yorkshire", "Northern Scotland",
-                   "Southern", "Southern Scotland", "N Wales and Mersey",
-                   "London", "South East", "Eastern", "East Midlands",
-                   "Midlands", "Southern Western", "South Wales")
+                   "Southern", "Southern Scotland",
+                   "Merseyside and Northern Wales", "London", "South East",
+                   "Eastern", "East Midlands", "Midlands", "South Western",
+                   "Southern Wales")
+
+#' Annex 9 abbreviates three region names. Use the names on Ofgem's
+#' "standing charges and unit rates by region" page instead, and accept the
+#' workbook's spellings and common variants as input (see ofgem_bill()).
+#' @noRd
+OFGEM_REGION_FIX <- c("N Wales and Mersey" = "Merseyside and Northern Wales",
+                      "Southern Western" = "South Western",
+                      "South Wales" = "Southern Wales")
+OFGEM_REGION_ALIASES <- c("n wales and mersey" = "merseyside and northern wales",
+                          "north wales and mersey" = "merseyside and northern wales",
+                          "north wales" = "merseyside and northern wales",
+                          "merseyside" = "merseyside and northern wales",
+                          "southern western" = "south western",
+                          "south west" = "south western",
+                          "south wales" = "southern wales",
+                          "gb" = "gb average", "great britain" = "gb average")
+
+#' @noRd
+ofgem_fix_region <- function(x) {
+  x <- trimws(x)
+  hit <- x %in% names(OFGEM_REGION_FIX)
+  x[hit] <- unname(OFGEM_REGION_FIX[x[hit]])
+  x
+}
 
 #' Cost stack codes used in Annex 9, with labels and groups.
 #' @noRd
@@ -160,7 +185,7 @@ ofgem_parse_cap_levels <- function(m, payment_method) {
     end = rep(per$end, each = length(rows)),
     fuel_code = rep(fuel_code, times = length(pcols)),
     consumption = rep(tolower(cons), times = length(pcols)),
-    region = trimws(rep(region, times = length(pcols))),
+    region = ofgem_fix_region(rep(region, times = length(pcols))),
     value = ofgem_as_number(as.vector(vals)),
     stringsAsFactors = FALSE
   )
