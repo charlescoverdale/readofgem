@@ -1,0 +1,294 @@
+---
+title: "Getting started with readofgem"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with readofgem}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+source("_style.R")
+vignette_setup("readofgem")
+library(ggplot2)
+```
+
+readofgem reads public data from Ofgem, the energy regulator for Great
+Britain. Ofgem has no data API: the price cap comes as a spreadsheet that
+is renamed every quarter, the data portal draws its charts with a
+third-party service, and network performance is reported in workbooks
+driven by dropdowns. The package finds the current files, reads them and
+returns plain data frames.
+
+There are four families of functions:
+
+| Family | Functions | Source |
+|---|---|---|
+| Price cap | `ofgem_price_cap()`, `ofgem_bill()` | Downloaded |
+| Data portal | `ofgem_indicators()`, `ofgem_indicator()`, `ofgem_debt()` | Downloaded |
+| Network companies | `ofgem_rfpr()`, `ofgem_riio()`, `ofgem_companies()`, `ofgem_sources()` | Bundled |
+| Cache | `ofgem_cache_info()`, `ofgem_clear_cache()` | Local |
+
+Downloads are cached for 24 hours. The network company tables ship with
+the package and work offline.
+
+```{r packages}
+library(readofgem)
+```
+
+## The price cap
+
+Since January 2019 Ofgem has capped what suppliers can charge households on
+standard variable tariffs. `ofgem_price_cap()` downloads the latest cap
+workbook (it needs the readxl package) and returns every period since:
+
+```{r cap}
+cap <- ofgem_price_cap()
+range(cap$start)
+length(unique(cap$period))
+```
+
+Each row is one period, region, payment method and fuel. The cap is set as
+an annual cost in pounds at nil consumption (the standing charge) and at a
+benchmark consumption; the standing charge and unit rate follow from the
+two, in pence and excluding VAT:
+
+```{r cap-latest}
+latest <- cap[cap$start == max(cap$start) & cap$region == "GB average" &
+                cap$metering %in% c("single_rate", NA), ]
+latest[, c("payment_method", "fuel", "standing_charge_p_day",
+           "unit_rate_p_kwh", "vat_rate")]
+```
+
+`payment_method` uses Ofgem's categories: `"other"` is direct debit, then
+standard credit and prepayment. There are 14 regions plus the GB average,
+and electricity comes as single-rate or multi-register (Economy 7 style)
+metering.
+
+## What a household pays
+
+`ofgem_bill()` turns the cap into an annual bill for any consumption,
+region, payment method and period. The defaults are Ofgem's current
+typical consumption (2,500 kWh of electricity and 9,500 kWh of gas), direct
+debit and the GB average:
+
+```{r bill}
+ofgem_bill()[, c("period", "electricity_gbp", "gas_gbp", "total_gbp")]
+```
+
+`period = "all"` gives the whole history at the same consumption, which
+makes the periods comparable even though Ofgem's own benchmark consumption
+has changed twice:
+
+```{r bills}
+bills <- ofgem_bill(period = "all", data = cap)
+bills[c(1, which.max(bills$total_gbp), nrow(bills)), c("period", "total_gbp")]
+```
+
+```{r bills-chart, echo = FALSE, fig.height = 4.4, fig.alt = "Annual dual fuel bill under the price cap for a household using 2,500 kWh of electricity and 9,500 kWh of gas, paying by direct debit, from January 2019 to March 2027. The bill stays between about GBP 900 and GBP 1,100 until March 2022, rises to a peak of GBP 3,582 in January to March 2023, falls back to between about GBP 1,400 and GBP 1,700 from mid 2023 to the end of 2026, and rises to GBP 2,166 in January to March 2027."}
+peak <- bills[which.max(bills$total_gbp), ]
+last <- bills[nrow(bills), ]
+first <- bills[1, ]
+ggplot(bills) +
+  annotate("rect", xmin = as.Date("2022-10-01"), xmax = as.Date("2023-07-01"),
+           ymin = -Inf, ymax = Inf, fill = "#f1f3f6") +
+  annotate("text", x = as.Date("2023-07-20"), y = 3350, hjust = 0,
+           family = "Lato", size = 3, colour = muted, lineheight = 1,
+           label = "Energy Price Guarantee in force:\nmost households paid less than the cap") +
+  geom_segment(aes(x = start, xend = end + 1, y = total_gbp, yend = total_gbp),
+               colour = accent, linewidth = 1.1) +
+  annotate("text", x = peak$start - 20, y = peak$total_gbp, hjust = 1,
+           family = "Lato", fontface = "bold", size = 3.3, colour = accent,
+           label = paste0(gbp(peak$total_gbp), "\nJan to Mar 2023")) +
+  annotate("text", x = first$start, y = first$total_gbp + 180, hjust = 0,
+           family = "Lato", size = 3.2, colour = ink,
+           label = gbp(first$total_gbp)) +
+  annotate("text", x = last$end, y = last$total_gbp + 180, hjust = 1,
+           family = "Lato", fontface = "bold", size = 3.3, colour = accent,
+           label = gbp(last$total_gbp)) +
+  scale_y_continuous(labels = \(x) gbp(x), limits = c(0, 3800),
+                     breaks = seq(0, 3500, 500), expand = c(0, 0)) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y",
+               expand = expansion(add = c(20, 20))) +
+  labs(title = "The typical bill under the cap peaked in early 2023",
+       subtitle = wrap("Annual dual fuel bill at 2,500 kWh of electricity and 9,500 kWh of gas, direct debit, GB average, including VAT. Each line is one cap period."),
+       x = NULL, y = NULL,
+       caption = "Source: Ofgem default tariff cap levels, via readofgem::ofgem_bill()") +
+  theme_ofgem()
+```
+
+The cap is a maximum on standard variable tariffs, not what every household
+paid: from October 2022 to June 2023 the government's Energy Price
+Guarantee held bills below it.
+
+### Where the money goes
+
+`ofgem_price_cap("components")` returns the cost stack behind the cap for
+the GB average, by fuel and payment method, at nil and benchmark
+consumption. For the latest dual fuel bill by direct debit:
+
+```{r stack}
+stack <- ofgem_price_cap("components")
+now <- stack[stack$start == max(stack$start) & stack$payment_method == "other" &
+               stack$fuel == "dual_fuel" & stack$consumption == "benchmark", ]
+by_group <- aggregate(value_gbp ~ group, now[now$group != "total", ], sum)
+by_group$share <- round(100 * by_group$value_gbp / sum(by_group$value_gbp), 1)
+by_group[order(-by_group$value_gbp), ]
+```
+
+The groups follow Ofgem's cost categories: wholesale energy, network
+charges, policy costs, operating costs, smart metering, the margin (EBIT)
+and headroom, and the allowances Ofgem adds for particular costs, such as
+levelisation between payment methods.
+
+## The data portal
+
+Ofgem's data portal has around 190 charts on the retail and wholesale
+markets, the networks and Ofgem's schemes. `ofgem_indicators()` returns
+the catalogue, with the portal's sector, fuel and programme tags:
+
+```{r indicators}
+charts <- ofgem_indicators()
+nrow(charts)
+table(charts$sector)
+hits <- charts[grepl("suppliers", charts$title, ignore.case = TRUE),
+               c("chart_id", "title")]
+nrow(hits)
+head(hits, 3)
+```
+
+Pass a `chart_id` to `ofgem_indicator()` for the data behind the chart, in
+long format with dates parsed:
+
+```{r suppliers}
+suppliers <- ofgem_indicator("-7wWeiqwF")
+attr(suppliers, "title")
+total <- suppliers[suppliers$series == "Total", ]
+total[c(which.max(total$value), nrow(total)), c("date", "value")]
+```
+
+```{r suppliers-chart, echo = FALSE, fig.height = 4.2, fig.alt = "Number of active domestic energy suppliers in Great Britain from December 2004 to June 2026. The total is around a dozen in the mid 2000s, peaks at 70 in 2018, halves from 49 in June 2021 to 24 in March 2022, and stands at 17 in June 2026."}
+top <- total[which.max(total$value), ]
+end <- total[nrow(total), ]
+ggplot(total, aes(date, value)) +
+  geom_line(colour = accent, linewidth = 1.1) +
+  annotate("text", x = top$date, y = top$value + 4, family = "Lato",
+           fontface = "bold", size = 3.3, colour = accent,
+           label = paste0(top$value, " in ", format(top$date, "%Y"))) +
+  annotate("text", x = end$date, y = end$value - 6, hjust = 1, family = "Lato",
+           fontface = "bold", size = 3.3, colour = accent,
+           label = paste0(end$value, " in ", format(end$date, "%B %Y"))) +
+  scale_y_continuous(limits = c(0, 80), expand = c(0, 0)) +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  labs(title = "Most domestic energy suppliers have gone",
+       subtitle = wrap("Number of active domestic suppliers of gas, electricity or both in Great Britain. Half of them left in the nine months to March 2022, as wholesale prices rose."),
+       x = NULL, y = NULL,
+       caption = "Source: Ofgem data portal, via readofgem::ofgem_indicator(\"-7wWeiqwF\")") +
+  theme_ofgem()
+```
+
+### Household debt
+
+The domestic debt and arrears indicators sit on their own page.
+`ofgem_debt()` reads them all, or the ones whose names match a pattern:
+
+```{r debt}
+debt <- ofgem_debt("total financial value")
+unique(debt$series)
+tail(debt[, c("category", "series", "value")], 3)
+```
+
+## Network companies
+
+The companies that own Britain's gas and electricity networks are
+regulated monopolies. Ofgem sets their allowed revenue in multi-year RIIO
+price controls, including an allowed return on equity, and each year
+reports the return on regulatory equity (RoRE) each company earned. Three
+bundled tables cover this, and a fourth records where every value came
+from.
+
+`ofgem_rfpr()` holds the RIIO-2 regulatory financial performance data,
+read from every view of the 2023-24 and 2024-25 reports:
+
+```{r rfpr}
+rfpr <- ofgem_rfpr()
+table(rfpr$table)
+```
+
+Sector averages for 2024-25 at notional gearing, as percentages:
+
+```{r rore}
+rore <- ofgem_rfpr(table = "rore", licensee = "Sector")
+keep <- c("Allowed Equity Return", "RoRE - Operational performance",
+          "RoRE - including financing and tax")
+rore <- rore[rore$gearing == "notional" & rore$period == "2024-25" &
+               rore$measure %in% keep, c("sector", "measure", "value")]
+rore$value <- round(100 * rore$value, 2)
+rore <- reshape(rore, idvar = "sector", timevar = "measure", direction = "wide")
+names(rore) <- sub("^value\\.", "", names(rore))
+rore
+```
+
+Operational performance compares a company's costs and incentive rewards
+with its allowances. Financing and tax performance adds the difference
+between the interest and tax it pays and what the price control allowed
+for them.
+
+`ofgem_riio()` has the allowed cost of capital set at each price control,
+from RIIO-1 to RIIO-3, with the outcome of any appeal to the Competition
+and Markets Authority:
+
+```{r riio}
+coe <- ofgem_riio(parameter = "cost_of_equity", sector = "GD")
+coe[, c("price_control", "value", "basis", "decision", "appeal")]
+```
+
+RIIO-1 values are real in RPI terms and later ones in CPIH terms. RPI has
+run above CPIH, so a RIIO-1 return would look higher in CPIH terms than it
+does here. The values agree with those tabulated in the UK Regulators
+Network's annual cost of capital reports.
+
+`ofgem_companies()` lists the licensees, their Companies House numbers and
+their owners, and `ofgem_sources()` gives the URL, file, retrieval date and
+checksum behind every bundled value:
+
+```{r companies}
+ofgem_companies("GD")[, c("group", "licensee", "owner_group")]
+ofgem_sources("riio")[1:3, c("source_id", "publisher", "published")]
+```
+
+## Caching
+
+Downloaded files are kept in `tools::R_user_dir("readofgem", "cache")` and
+reused for 24 hours. If Ofgem cannot be reached, a cached copy is used with
+a warning. `ofgem_cache_info()` lists the files and `ofgem_clear_cache()`
+deletes them. Three options change the defaults:
+
+```{r options, eval = FALSE}
+options(
+  readofgem.cache_dir = "~/ofgem-cache",  # where downloads go
+  readofgem.cache_max_age = 24 * 7,       # hours before a refresh
+  readofgem.delay = 1                     # seconds between requests
+)
+```
+
+## Further reading
+
+- Ofgem, [Energy price cap](https://www.ofgem.gov.uk/energy-price-cap): the
+  methodology and the cap levels for each period.
+- Ofgem, [Network price controls](https://www.ofgem.gov.uk/energy-policy-and-regulation/policy-and-regulatory-programmes/network-price-controls-2021-2028-riio-2):
+  RIIO-2 decisions and the annual financial performance reports.
+- UK Regulators Network, [annual cost of capital reports](https://ukrn.org.uk):
+  allowed returns across UK regulators, Ofgem's included.
+- National Audit Office (2020), [*Electricity networks*](https://www.nao.org.uk/wp-content/uploads/2020/01/Electricity-networks.pdf):
+  how returns under RIIO-1 compared with Ofgem's expectations.
+
+The showcase article on the package website, *Bills, debt and network
+returns in five charts*, puts these functions together.
+
+## Licence
+
+Ofgem publishes these data under the Open Government Licence v3.0. Credit
+them as: *Contains Ofgem data licensed under the Open Government Licence
+v3.0.* Ofgem states that its retail and wholesale market indicators are not
+intended for commercial use.

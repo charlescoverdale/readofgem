@@ -54,6 +54,7 @@ again (default 24).
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://charlescoverdale.github.io/readofgem/}
   \item \url{https://github.com/charlescoverdale/readofgem}
   \item Report bugs at \url{https://github.com/charlescoverdale/readofgem/issues}
 }

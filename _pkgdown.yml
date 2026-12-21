@@ -5,26 +5,44 @@ template:
 
 navbar:
   structure:
-    left:  [intro, reference, news]
+    left:  [intro, reference, articles, news]
     right: [search, github]
+  components:
+    github:
+      icon: fa-github
+      href: https://github.com/charlescoverdale/readofgem
+      aria-label: GitHub
+
+articles:
+  - title: "Get started"
+    navbar: ~
+    contents:
+      - readofgem
+  - title: "Showcase"
+    contents:
+      - articles/bills-and-returns
 
 reference:
   - title: Price cap
+    desc: "Cap levels, unit rates, the cost stack and annual bills"
     contents:
       - ofgem_price_cap
       - ofgem_bill
   - title: Data portal
+    desc: "Charts on the Ofgem data portal and the debt and arrears indicators"
     contents:
       - ofgem_indicators
       - ofgem_indicator
       - ofgem_debt
-  - title: Network companies (bundled)
+  - title: Network companies
+    desc: "Bundled tables: RIIO-2 financial performance, allowed returns, owners and sources"
     contents:
       - ofgem_rfpr
       - ofgem_riio
       - ofgem_companies
       - ofgem_sources
   - title: Cache
+    desc: "Inspect and clear the local cache"
     contents:
       - ofgem_cache_info
       - ofgem_clear_cache

@@ -11,3 +11,8 @@
 ^pkgdown$
 ^Rplots\.pdf$
 ^\.[^/]+$
+^vignettes/articles$
+^vignettes/.*\.Rmd\.orig$
+^vignettes/precompute\.R$
+^vignettes/_style\.R$
+^codemeta\.json$

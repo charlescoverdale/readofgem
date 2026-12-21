@@ -1,0 +1,26 @@
+bibentry(
+  bibtype  = "Manual",
+  title    = "readofgem: Download and Tidy Data from 'Ofgem', the GB Energy Regulator",
+  author   = person("Charles", "Coverdale"),
+  year     = format(Sys.Date(), "%Y"),
+  note     = sprintf("R package version %s", meta$Version),
+  url      = "https://github.com/charlescoverdale/readofgem",
+  textVersion = sprintf(
+    "Coverdale, C. (%s). readofgem: Download and Tidy Data from 'Ofgem', the GB Energy Regulator. R package version %s. https://github.com/charlescoverdale/readofgem",
+    format(Sys.Date(), "%Y"),
+    meta$Version
+  ),
+  header   = "To cite the 'readofgem' R package in publications:"
+)
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "Energy price cap (default tariff policy), RIIO network price controls and the Ofgem data portal",
+  author   = person("Ofgem", role = "aut"),
+  organization = "Office of Gas and Electricity Markets",
+  address  = "London",
+  year     = format(Sys.Date(), "%Y"),
+  url      = "https://www.ofgem.gov.uk",
+  note     = "Contains Ofgem data licensed under the Open Government Licence v3.0",
+  header   = "Please also credit the data, as the Open Government Licence requires:"
+)

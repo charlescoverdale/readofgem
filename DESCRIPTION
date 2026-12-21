@@ -26,10 +26,14 @@ Imports:
     httr2 (>= 1.0.0),
     tools
 Suggests:
+    knitr,
     readxl (>= 1.4.0),
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
-URL: https://github.com/charlescoverdale/readofgem
+URL: https://charlescoverdale.github.io/readofgem/,
+    https://github.com/charlescoverdale/readofgem
 BugReports: https://github.com/charlescoverdale/readofgem/issues
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0

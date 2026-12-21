@@ -1,0 +1,527 @@
+---
+title: "Bills, debt and network returns in five charts"
+description: >
+  What a household's energy bill pays for, why the standing charge has
+  climbed, how energy debt kept rising after prices fell, and what the
+  companies that own the networks were allowed to earn and did earn: five
+  charts from Ofgem's data, each a few lines of readofgem.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 4.6,
+  fig.align = "center",
+  fig.path = "figures/bills-",
+  dev = "ragg_png",
+  dpi = 200,
+  out.width = "100%",
+  warning = FALSE,
+  message = FALSE
+)
+options(width = 80)
+
+# Plain full-width images with real alt text, no "plot of chunk" captions.
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x,
+          htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
+})
+
+library(ggplot2)
+
+# House style for every chart in this article.
+ink    <- "#1d2733"
+muted  <- "#6b7684"
+accent <- "#1f5c99"
+warm   <- "#c4442f"
+greys  <- c("#9aa3ad", "#b9c0c8", "#d3d8dd", "#e6e9ec")
+minus  <- function(x) gsub("-", "\u2212", x)
+gbp    <- function(x, d = 0) paste0("GBP ", formatC(x, format = "f", digits = d, big.mark = ","))
+pct    <- function(x, d = 1) paste0(formatC(100 * x, format = "f", digits = d), "%")
+pp     <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
+
+# Wrap subtitles to the figure width.
+wrap <- function(x, width = 92) paste(strwrap(x, width), collapse = "\n")
+
+theme_showcase <- function(base = 11) {
+  theme_minimal(base_size = base, base_family = "Lato") +
+    theme(
+      plot.title = element_text(face = "bold", size = rel(1.35), colour = ink,
+                                margin = margin(b = 4)),
+      plot.subtitle = element_text(colour = muted, margin = margin(b = 14),
+                                   lineheight = 1.15),
+      plot.caption = element_text(colour = muted, size = rel(0.75), hjust = 0,
+                                  margin = margin(t = 12)),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      axis.text = element_text(colour = muted),
+      axis.title = element_text(colour = muted, size = rel(0.85)),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = "#e8ebef", linewidth = 0.4),
+      strip.text = element_text(face = "bold", colour = ink, hjust = 0),
+      legend.position = "none",
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(18, 22, 14, 18)
+    )
+}
+```
+
+Ofgem regulates both ends of a household energy bill: the price cap on
+what suppliers charge, and the price controls on the companies that own
+the gas and electricity networks. This article tells five stories from
+its data. Each starts from the readofgem calls that fetch it. The chart
+styling is left out to keep the page readable; the
+[full source](https://github.com/charlescoverdale/readofgem/blob/main/vignettes/articles/bills-and-returns.Rmd.orig)
+has every line.
+
+```{r libs}
+library(readofgem)
+```
+
+## 1. What a bill pays for
+
+The price cap comes with the cost stack behind it: wholesale energy,
+network charges, policy costs, operating costs, the supplier's margin and
+a set of smaller allowances. Ofgem publishes each at nil consumption and
+at its benchmark consumption, and the cap is a straight line between the
+two, so the stack can be worked out for any household. Here it is for one
+using 2,500 kWh of electricity and 9,500 kWh of gas a year, Ofgem's
+current typical consumption, in every period since April 2019.
+
+```{r hero-data}
+cap   <- ofgem_price_cap()
+stack <- ofgem_price_cap("components")
+
+# Direct debit, single-rate electricity and gas, GB average
+use <- c(electricity = 2500, gas = 9500)
+keep <- stack$payment_method == "other" & stack$fuel %in% names(use) &
+  stack$metering %in% c("single_rate", NA) & stack$start >= as.Date("2019-04-01")
+s <- reshape(stack[keep, c("start", "end", "fuel", "component", "group",
+                           "consumption", "value_gbp")],
+             idvar = c("start", "end", "fuel", "component", "group"),
+             timevar = "consumption", direction = "wide")
+s$value_gbp.nil[is.na(s$value_gbp.nil)] <- 0
+
+# The benchmark consumption and VAT rate in force in each period
+bench <- unique(cap[cap$region == "GB average" & cap$payment_method == "other" &
+                      cap$metering %in% c("single_rate", NA),
+                    c("start", "fuel", "benchmark_kwh", "vat_rate")])
+s <- merge(s, bench)
+s$gbp <- s$value_gbp.nil +
+  (s$value_gbp.benchmark - s$value_gbp.nil) * use[s$fuel] / s$benchmark_kwh
+
+# VAT on each fuel's total, then sum the two fuels by cost group
+tot <- s[s$component == "Total excluding VAT", ]
+vat <- data.frame(start = tot$start, end = tot$end, group = "vat",
+                  gbp = tot$gbp * tot$vat_rate)
+parts <- rbind(s[s$group != "total", c("start", "end", "group", "gbp")], vat)
+bill <- aggregate(gbp ~ start + end + group, parts, sum)
+
+# The result reproduces ofgem_bill() at the same consumption
+check <- ofgem_bill(period = unique(format(bill$start)), data = cap)
+max(abs(tapply(bill$gbp, bill$start, sum) - check$total_gbp))
+```
+
+```{r hero-figures, include = FALSE}
+lab <- c(wholesale = "Wholesale energy", network = "Network costs",
+         operating = "Operating costs", policy = "Policy costs",
+         vat = "VAT")
+bill$cat <- ifelse(bill$group %in% names(lab), lab[bill$group], "Margin and other allowances")
+b <- aggregate(gbp ~ start + end + cat, bill, sum)
+net <- b[b$cat == "Network costs", ]; net <- net[order(net$start), ]
+whl <- b[b$cat == "Wholesale energy", ]; whl <- whl[order(whl$start), ]
+net_first <- net$gbp[1]; net_last <- net$gbp[nrow(net)]
+whl_peak <- whl[which.max(whl$gbp), ]
+tot_by <- aggregate(gbp ~ start, b, sum)
+net_share_first <- net_first / tot_by$gbp[1]
+net_share_last <- net_last / tot_by$gbp[nrow(tot_by)]
+pol <- b[b$cat == "Policy costs", ]; pol <- pol[order(pol$start), ]
+pol_drop <- pol[pol$start == as.Date("2026-04-01"), "gbp"] -
+  pol[pol$start == as.Date("2026-01-01"), "gbp"]
+```
+
+```{r hero-chart, echo = FALSE, fig.height = 5.4, fig.alt = "Stacked chart of the annual dual fuel bill under the price cap from April 2019 to March 2027, for a household using 2,500 kWh of electricity and 9,500 kWh of gas, split into wholesale energy, network costs, operating costs, policy costs, margin and other allowances, and VAT. Wholesale energy, in red, swells from about GBP 430 to a peak of about GBP 2,590 in January to March 2023 and falls back. Network costs, in blue, rise steadily from about GBP 220 to about GBP 417 a year."}
+order <- c("Wholesale energy", "VAT", "Margin and other allowances",
+           "Policy costs", "Operating costs", "Network costs")
+b$cat <- factor(b$cat, levels = order)
+b <- b[order(b$start, b$cat), ]
+b$ymax <- ave(b$gbp, b$start, FUN = cumsum)
+b$ymin <- b$ymax - b$gbp
+fills <- c("Network costs" = accent, "Operating costs" = greys[1],
+           "Policy costs" = greys[2], "Margin and other allowances" = greys[3],
+           "VAT" = greys[4], "Wholesale energy" = warm)
+last <- b[b$start == max(b$start), ]
+last$mid <- (last$ymin + last$ymax) / 2
+# Spread the labels so that none is closer than 130 to the one below
+last <- last[order(last$mid), ]
+for (i in seq_len(nrow(last))[-1]) last$mid[i] <- max(last$mid[i], last$mid[i - 1] + 130)
+peak_top <- max(b$ymax)
+
+ggplot(b) +
+  geom_rect(aes(xmin = start, xmax = end + 1, ymin = ymin, ymax = ymax, fill = cat),
+            colour = "white", linewidth = 0.15) +
+  geom_text(data = last, aes(x = end + 25, y = mid, label = cat, colour = cat),
+            hjust = 0, family = "Lato", size = 3.2, fontface = "bold") +
+  annotate("text", x = whl_peak$start - 15, y = peak_top - 120, hjust = 1,
+           family = "Lato", size = 3.2, colour = warm, lineheight = 1,
+           label = paste0("Wholesale energy alone:\n", gbp(whl_peak$gbp),
+                          " in Jan to Mar 2023")) +
+  scale_fill_manual(values = fills) +
+  scale_colour_manual(values = c("Network costs" = accent, "Operating costs" = muted,
+                                 "Policy costs" = muted,
+                                 "Margin and other allowances" = muted,
+                                 "VAT" = muted, "Wholesale energy" = warm)) +
+  scale_y_continuous(labels = \(x) gbp(x), breaks = seq(0, 3500, 500),
+                     expand = c(0, 0), limits = c(0, 3700)) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y",
+               expand = expansion(add = c(15, 15))) +
+  coord_cartesian(clip = "off") +
+  labs(title = "Wholesale energy made the crisis; network costs have nearly doubled",
+       subtitle = wrap(paste0("What the capped annual dual fuel bill pays for, April 2019 to March 2027, at 2,500 kWh of electricity and 9,500 kWh of gas, direct debit, GB average. Network costs rose from ", gbp(net_first), " to ", gbp(net_last), " a year.")),
+       x = NULL, y = NULL,
+       caption = "Source: Ofgem default tariff cap, Annex 9 cost stack, via readofgem::ofgem_price_cap()") +
+  theme_showcase() +
+  theme(plot.margin = margin(18, 175, 14, 18))
+```
+
+Wholesale energy took the bill from about GBP 1,000 to GBP 3,582 in the
+first quarter of 2023, when it alone came to `r gbp(whl_peak$gbp)`. The
+slower story is underneath. Network costs, the charges for the wires and
+pipes, rose from `r gbp(net_first)` a year in April 2019 to
+`r gbp(net_last)` in early 2027, about a fifth of the bill at both ends
+(`r pct(net_share_first, 0)` and `r pct(net_share_last, 0)`). Policy costs fell by
+`r gbp(-pol_drop)` in April 2026, when the government took 75% of the
+domestic cost of the Renewables Obligation off electricity bills and
+stopped funding the Energy Company Obligation through bills (Ofgem 2026).
+
+## 2. The standing charge
+
+The cap's standing charge is what a household pays before using any
+energy. For electricity it has risen far faster than the unit rate.
+
+```{r standing-data}
+sc <- cap[cap$region == "GB average" & cap$payment_method == "other" &
+            cap$metering %in% c("single_rate", NA),
+          c("start", "end", "fuel", "standing_charge_p_day", "unit_rate_p_kwh")]
+sc <- sc[order(sc$fuel, sc$start), ]
+sc[sc$start %in% range(sc$start), ]
+
+# What moved the electricity standing charge in April 2022?
+nil <- stack[stack$payment_method == "other" & stack$fuel == "electricity" &
+               stack$metering %in% c("single_rate", NA) &
+               stack$consumption == "nil" &
+               stack$start %in% as.Date(c("2021-10-01", "2022-04-01")) &
+               stack$component %in% c("Network costs", "Total excluding VAT"),
+             c("start", "component", "value_gbp")]
+nil
+```
+
+```{r standing-figures, include = FALSE}
+e <- sc[sc$fuel == "electricity", ]
+g <- sc[sc$fuel == "gas", ]
+ratio_e <- e$standing_charge_p_day[nrow(e)] / e$standing_charge_p_day[1]
+ratio_g <- g$standing_charge_p_day[nrow(g)] / g$standing_charge_p_day[1]
+d_net <- diff(nil$value_gbp[nil$component == "Network costs"])
+d_tot <- diff(nil$value_gbp[nil$component == "Total excluding VAT"])
+```
+
+```{r standing-chart, echo = FALSE, fig.alt = "Standing charges under the price cap, GB average, direct debit, excluding VAT, from January 2019 to March 2027. The electricity standing charge, in blue, sits near 22 to 24 pence a day until March 2022, jumps to 43 pence in April 2022 and reaches about 55 pence a day by 2027. The gas standing charge, in grey, moves between about 25 and 33 pence a day throughout."}
+sc$lab <- ifelse(sc$fuel == "electricity", "Electricity", "Gas")
+ends <- sc[ave(as.numeric(sc$start), sc$fuel, FUN = max) == as.numeric(sc$start), ]
+starts <- sc[ave(as.numeric(sc$start), sc$fuel, FUN = min) == as.numeric(sc$start), ]
+ggplot(sc) +
+  geom_segment(aes(x = start, xend = end + 1, y = standing_charge_p_day,
+                   yend = standing_charge_p_day, colour = fuel), linewidth = 1.2) +
+  geom_text(data = ends, aes(x = end + 20, y = standing_charge_p_day,
+                             label = paste0(lab, ": ", sprintf("%.1fp", standing_charge_p_day)),
+                             colour = fuel),
+            hjust = 0, family = "Lato", fontface = "bold", size = 3.3) +
+  geom_text(data = starts, aes(x = start, y = standing_charge_p_day + ifelse(fuel == "gas", 3, -3),
+                               label = sprintf("%.1fp", standing_charge_p_day), colour = fuel),
+            hjust = 0, family = "Lato", size = 3.1) +
+  annotate("text", x = as.Date("2022-03-15"), y = 47, hjust = 1, family = "Lato",
+           size = 3.1, colour = muted, lineheight = 1,
+           label = "April 2022: network charges\nmove into the standing charge") +
+  scale_colour_manual(values = c(electricity = accent, gas = greys[1])) +
+  scale_y_continuous(labels = \(x) paste0(x, "p"), limits = c(0, 62),
+                     breaks = seq(0, 60, 10), expand = c(0, 0)) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y",
+               expand = expansion(add = c(15, 15))) +
+  coord_cartesian(clip = "off") +
+  labs(title = "The electricity standing charge is two and a half times its 2019 level",
+       subtitle = wrap("Daily standing charge under the price cap in pence, GB average, direct debit, single-rate electricity, excluding VAT."),
+       x = NULL, y = NULL,
+       caption = "Source: Ofgem default tariff cap levels, via readofgem::ofgem_price_cap()") +
+  theme_showcase() +
+  theme(plot.margin = margin(18, 120, 14, 18))
+```
+
+The electricity standing charge went from
+`r sprintf("%.1f", e$standing_charge_p_day[1])` pence a day in January 2019
+to `r sprintf("%.1f", e$standing_charge_p_day[nrow(e)])` pence in early 2027,
+`r sprintf("%.1f", ratio_e)` times as much; the gas standing charge rose by
+`r pct(ratio_g - 1, 0)`. Most of the step came in April 2022, when Ofgem's
+Targeted Charging Review (Ofgem 2019) began to recover the residual
+network charges, which pay for the existing network rather than for any
+one household's use of it, through a fixed daily charge instead of unit
+rates. The network element
+of the electricity standing charge went from
+`r gbp(nil$value_gbp[1])` to `r gbp(nil$value_gbp[3])` a year that quarter:
+`r gbp(d_net)` of the `r gbp(d_tot)` rise in the whole standing charge.
+Network costs that were paid in proportion to use are now paid in equal
+shares, which raises bills for households that use little electricity
+and lowers them for those that use a lot.
+
+## 3. Household debt
+
+Prices came down from their 2023 peak. Household energy debt did not.
+
+```{r debt-data}
+debt <- ofgem_debt("total financial value")
+debt <- debt[debt$series != "Total Debt and Arrears - Elec & Gas (£bn)", ]
+debt$type <- ifelse(grepl("arrears", debt$series), "arrears", "debt")
+debt <- debt[, c("category", "date", "type", "value")]
+tail(debt[order(debt$date), ], 4)
+```
+
+```{r debt-figures, include = FALSE}
+w <- reshape(debt[, c("date", "type", "value")], idvar = "date",
+             timevar = "type", direction = "wide")
+w$total <- w$value.arrears + w$value.debt
+w <- w[order(w$date), ]
+first <- w[1, ]; last <- w[nrow(w), ]
+q1_23 <- w[w$date == as.Date("2023-01-01"), ]
+arrears_share <- last$value.arrears / last$total
+```
+
+```{r debt-chart, echo = FALSE, fig.alt = "Stacked area chart of household energy debt and arrears in Great Britain, quarterly from the first quarter of 2018 to the third quarter of 2026, in billions of pounds. The total rises from about GBP 1.1 billion in 2018 to GBP 2.2 billion at the start of 2023, when bills peaked, and keeps rising to GBP 5.1 billion in the third quarter of 2026. Arrears with no repayment arrangement, in blue, make up most of the growth."}
+long <- rbind(data.frame(date = w$date, type = "debt", value = w$value.debt),
+              data.frame(date = w$date, type = "arrears", value = w$value.arrears))
+long$type <- factor(long$type, levels = c("debt", "arrears"))
+ggplot(long, aes(date, value, fill = type)) +
+  annotate("rect", xmin = as.Date("2022-10-01"), xmax = as.Date("2023-07-01"),
+           ymin = 0, ymax = Inf, fill = "#f1f3f6") +
+  annotate("text", x = as.Date("2022-09-15"), y = 4.6, hjust = 1, family = "Lato",
+           size = 3.1, colour = muted, lineheight = 1,
+           label = "Bills at their peak,\nOct 2022 to Jun 2023") +
+  geom_area(position = "stack") +
+  annotate("text", x = as.Date("2025-01-01"), y = 1.9, family = "Lato",
+           fontface = "bold", size = 3.3, colour = "white",
+           label = "Arrears: no repayment plan") +
+  annotate("text", x = as.Date("2025-09-01"), y = 3.95, family = "Lato",
+           fontface = "bold", size = 3.3, colour = ink,
+           label = "Debt being repaid") +
+  annotate("text", x = last$date, y = last$total + 0.25, hjust = 1, family = "Lato",
+           fontface = "bold", size = 3.3, colour = accent,
+           label = paste0("GBP ", sprintf("%.2f", last$total), "bn")) +
+  scale_fill_manual(values = c(debt = greys[2], arrears = accent)) +
+  scale_y_continuous(labels = \(x) paste0("GBP ", x, "bn"), limits = c(0, 5.6),
+                     expand = c(0, 0)) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y", expand = c(0, 0)) +
+  labs(title = "Energy debt has more than doubled since bills peaked",
+       subtitle = wrap("Money owed to suppliers by households in Great Britain, electricity and gas. Arrears are bills unpaid for more than 91 days with no repayment arrangement; debt is being repaid under one."),
+       x = NULL, y = NULL,
+       caption = "Source: Ofgem debt and arrears indicators, via readofgem::ofgem_debt()") +
+  theme_showcase()
+```
+
+Households owed suppliers `r paste0("GBP ", sprintf("%.2f", first$total), "bn")`
+at the start of 2018 and `r paste0("GBP ", sprintf("%.2f", q1_23$total), "bn")`
+when bills peaked in early 2023. By the third quarter of 2026 the figure
+was `r paste0("GBP ", sprintf("%.2f", last$total), "bn")`, and
+`r pct(arrears_share, 0)` of it was arrears with no repayment arrangement. Suppliers
+recover bad debt through the cap's debt-related costs allowance, so the
+debt that one household cannot pay ends up on other households' bills.
+
+## 4. What the networks are allowed to earn
+
+The network companies are regulated monopolies. In each RIIO price
+control Ofgem sets the return on equity that an efficient company should
+earn. `ofgem_riio()` has the allowed cost of equity from RIIO-1 (from 2013;
+2015 for electricity distribution) to RIIO-3 (from 2026), as set at final
+proposals or determinations.
+
+```{r riio-data}
+coe <- ofgem_riio(parameter = "cost_of_equity", appeals = FALSE)
+coe[, c("price_control", "sector", "licensee", "value", "basis")]
+```
+
+```{r riio-figures, include = FALSE}
+coe$generation <- sub("RIIO-(?:T|GD|GT|ED|ET)?([0-9])$", "RIIO-\\1", coe$price_control,
+                      perl = TRUE)
+coe$sector_lab <- c(GD = "Gas distribution", GT = "Gas transmission",
+                    ET = "Electricity transmission", ED = "Electricity distribution")[coe$sector]
+# One value per sector and generation (RIIO-ED1 had two: WPD's was higher)
+one <- coe[!(coe$price_control == "RIIO-ED1" & coe$licensee %in% "WPD") &
+             !(coe$price_control == "RIIO-T1" & coe$sector == "ET" & coe$licensee != "NGET"), ]
+gd <- one[one$sector == "GD", ]
+```
+
+```{r riio-chart, echo = FALSE, fig.height = 4.2, fig.alt = "Allowed cost of equity at each RIIO price control in four panels, one per network sector. Gas distribution: 6.70 percent in RIIO-1, 4.55 percent in RIIO-2, 6.12 percent in RIIO-3. Gas transmission: 6.80, 4.55 and 6.12 percent. Electricity transmission: 7.00, 4.25 and 5.70 percent. Electricity distribution: 6.00 percent in RIIO-1 and 5.23 percent in RIIO-2, with RIIO-3 not yet set. RIIO-1 values are real in RPI terms; later values are real in CPIH terms."}
+one$x <- match(one$generation, c("RIIO-1", "RIIO-2", "RIIO-3"))
+one$sector_lab <- factor(one$sector_lab, levels = c("Gas distribution", "Gas transmission",
+                                                    "Electricity transmission",
+                                                    "Electricity distribution"))
+ggplot(one, aes(x, value)) +
+  annotate("rect", xmin = 0.55, xmax = 1.45, ymin = -Inf, ymax = Inf, fill = "#f1f3f6") +
+  geom_line(colour = accent, linewidth = 0.9) +
+  geom_point(colour = accent, size = 3) +
+  geom_text(aes(y = value + ifelse(x == 2, -0.0032, 0.0032),
+                label = sprintf("%.2f%%", 100 * value)),
+            family = "Lato", fontface = "bold", size = 3.1, colour = accent) +
+  facet_wrap(~ sector_lab, nrow = 1) +
+  scale_x_continuous(breaks = 1:3, labels = c("RIIO-1", "RIIO-2", "RIIO-3"),
+                     limits = c(0.55, 3.45)) +
+  scale_y_continuous(labels = \(x) paste0(100 * x, "%"), limits = c(0.03, 0.078),
+                     breaks = seq(0.03, 0.07, 0.01), expand = c(0, 0)) +
+  labs(title = "Allowed equity returns fell in RIIO-2 and are rising in RIIO-3",
+       subtitle = wrap("Allowed cost of equity set at each price control. RIIO-1 (shaded, 2013 to 2021; 2015 to 2023 for electricity distribution) is real in RPI terms; RIIO-2 and RIIO-3 are real in CPIH terms. RIIO-3 for electricity distribution starts in 2028."),
+       x = NULL, y = NULL,
+       caption = "Source: Ofgem price control final proposals and determinations, via readofgem::ofgem_riio()") +
+  theme_showcase() +
+  theme(panel.grid.major.x = element_blank(), panel.spacing.x = unit(14, "pt"))
+```
+
+For gas distribution the allowance went from `r pct(gd$value[1], 1)` in
+RIIO-GD1 to `r pct(gd$value[2], 2)` in RIIO-GD2, and is
+`r pct(gd$value[3], 2)` in RIIO-GD3. The fall is larger than it looks:
+RIIO-1 returns were set in real terms against RPI, which has run above
+CPIH, the index used since, so a RIIO-1 return expressed against CPIH
+would be higher. The Competition and Markets Authority upheld the RIIO-2
+cost of equity on appeal in 2021 while removing the deduction for
+expected outperformance (CMA 2021), and the gas distribution companies'
+appeals against RIIO-3 in 2026 did not challenge the cost of capital. The
+values match those tabulated in the UK Regulators Network's annual cost of
+capital reports (UKRN 2024).
+
+## 5. What they earned
+
+Each year Ofgem reports the return on regulatory equity (RoRE) each
+licensee earned. `ofgem_rfpr()` has every figure behind the dropdowns of
+the RIIO-2 financial performance workbooks. Here are returns over the
+whole of RIIO-2 (actual to 2024-25 and the companies' forecasts after
+that), at notional gearing so that companies are compared on the capital
+structure Ofgem assumed:
+
+```{r rore-data}
+keep <- c("Allowed Equity Return", "RoRE - Operational performance",
+          "RoRE - including financing and tax")
+rore <- ofgem_rfpr(table = "rore", report = "2024-25")
+rore <- rore[rore$gearing == "notional" & rore$period == "RIIO-2 period" &
+               rore$measure %in% keep, c("sector", "licensee", "measure", "value")]
+w <- reshape(rore, idvar = c("sector", "licensee"), timevar = "measure",
+             direction = "wide")
+names(w)[3:5] <- c("allowed", "operational", "with_financing")
+w[w$licensee == "Sector", ]
+```
+
+```{r rore-figures, include = FALSE}
+co <- w[w$licensee != "Sector", ]
+n_beat <- sum(co$with_financing > co$allowed)
+n_co <- nrow(co)
+below <- co[co$with_financing <= co$allowed, ]
+# Sector averages; gas transmission has one licensee, NGGT
+sec <- w[w$licensee == "Sector" | w$sector == "GT", ]
+sec$fin <- sec$with_financing - sec$operational
+sec$op_gap <- sec$operational - sec$allowed
+dp <- ofgem_rfpr(table = "rore", report = "2024-25", licensee = c("Sector", "NGGT"))
+dp <- dp[dp$gearing == "notional" & dp$period == "RIIO-2 period" &
+           dp$measure == "Debt performance - at notional gearing", ]
+dpv <- setNames(dp$value, dp$sector)
+words <- c("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+           "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen")
+peak_yr <- ofgem_rfpr(table = "rore", report = "2024-25", licensee = c("Sector", "NGGT"))
+peak_yr <- peak_yr[peak_yr$gearing == "notional" & grepl("^20", peak_yr$period) &
+                     peak_yr$status == "actual" &
+                     peak_yr$measure == "RoRE - including financing and tax", ]
+peak_yr <- peak_yr[which.max(peak_yr$value), ]
+```
+
+```{r rore-chart, echo = FALSE, fig.height = 5.6, fig.alt = "Dot chart of return on regulatory equity over RIIO-2 for 14 network companies, at notional gearing, actual and forecast. For each licensee a grey tick marks the allowed equity return, about 4.8 percent for electricity transmission, 5.1 percent for gas and 5.5 percent for electricity distribution; a hollow blue dot marks operational performance and a solid blue dot the return including financing and tax. The solid dot is above the allowed return for 13 of the 14 companies, between 7.0 and 11.5 percent, the exception being Wales and West Utilities at 3.6 percent."}
+co$sector_lab <- c(GD = "Gas distribution", GT = "Gas transmission",
+                   ET = "Electricity transmission", ED = "Electricity distribution")[co$sector]
+co$sector_lab <- factor(co$sector_lab, levels = c("Electricity distribution",
+                                                  "Electricity transmission",
+                                                  "Gas distribution", "Gas transmission"))
+co$licensee <- factor(co$licensee, levels = rev(co$licensee[order(co$sector_lab, -co$with_financing)]))
+ggplot(co, aes(y = licensee)) +
+  geom_segment(aes(x = operational, xend = with_financing, yend = licensee),
+               colour = "#b9cde3", linewidth = 1.6) +
+  geom_point(aes(x = allowed), shape = 124, size = 5, colour = muted) +
+  geom_point(aes(x = operational), shape = 21, size = 2.8, fill = "white",
+             colour = accent, stroke = 1.1) +
+  geom_point(aes(x = with_financing, colour = with_financing > allowed), size = 3) +
+  geom_text(aes(x = pmax(with_financing, operational) + 0.004,
+                label = sprintf("%.1f%%", 100 * with_financing),
+                colour = with_financing > allowed),
+            hjust = 0, family = "Lato", size = 3, fontface = "bold") +
+  facet_grid(sector_lab ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  scale_colour_manual(values = c(`TRUE` = accent, `FALSE` = warm)) +
+  scale_x_continuous(labels = \(x) paste0(100 * x, "%"), limits = c(0.02, 0.13),
+                     breaks = seq(0.02, 0.12, 0.02)) +
+  labs(title = paste(words[n_beat], "of", tolower(words[n_co]), "network companies are on course to beat their allowance"),
+       subtitle = wrap("Return on regulatory equity over RIIO-2 at notional gearing, actual and forecast. Grey tick: allowed equity return (before the Business Plan Incentive, which counts in operational performance). Hollow dot: operational performance. Solid dot: including financing and tax."),
+       x = NULL, y = NULL,
+       caption = "Source: Ofgem RIIO-2 Regulatory Financial Performance Reporting 2024-25, via readofgem::ofgem_rfpr()") +
+  theme_showcase() +
+  theme(strip.placement = "outside",
+        strip.text.y.left = element_text(angle = 0, hjust = 1, vjust = 1, face = "bold",
+                                         colour = ink, size = rel(0.85)),
+        panel.grid.major.y = element_blank(),
+        panel.spacing.y = unit(10, "pt"))
+```
+
+`r words[n_beat]` of the `r tolower(words[n_co])` companies expect to beat
+their allowed return over RIIO-2; the exception is `r below$licensee`, at
+`r pct(below$with_financing, 1)` against `r pct(below$allowed, 1)`. Most
+of the outperformance is not operational. In every sector, financing and
+tax added more than operations did: for gas distribution, operational
+performance was `r pp(-sec$op_gap[sec$sector == "GD"])` percentage points
+*below* the allowance, and financing and tax lifted the return by
+`r pp(sec$fin[sec$sector == "GD"])` percentage points. Most of that gain is
+debt performance: `r pp(dpv["GD"])` of the `r pp(sec$fin[sec$sector == "GD"])`
+points in gas distribution, `r pp(dpv["ET"])` in electricity transmission and
+`r pp(dpv["ED"])` in electricity distribution. RIIO-2 allowances are real and the regulatory asset value is
+indexed to CPIH, so when inflation surged in 2022 and 2023 the asset base
+grew with it while much of the companies' debt carried fixed nominal
+interest. The best single year was `r peak_yr$period` in
+`r c(GD = "gas distribution", ET = "electricity transmission", ED = "electricity distribution", GT = "gas transmission")[peak_yr$sector]`,
+at `r pct(peak_yr$value, 1)`.
+
+None of this is new. When Ofgem designed RIIO-1 it expected returns on
+regulatory equity of roughly 2.5% to 10.5%, with only the best companies
+near the top; the nine electricity network companies went on to forecast
+an average of 9.2% (NAO 2020). Citizens Advice (2017) put the excess
+profit over RIIO-1 at GBP 7.5bn, with an average return of 10% and no
+company below 7%, and the Cost of Energy Review cited Ofgem's forecast
+averages of 9% for electricity distribution and 10.2% for transmission
+(Helm 2017). In its RIIO-3 decisions Ofgem accepted that, in aggregate,
+network companies have typically outperformed under previous price
+controls (Ofgem 2025, para 3.116). RIIO-1 returns are real in RPI terms,
+so they are not directly comparable with the CPIH-real figures above.
+
+## Notes
+
+The price cap is a maximum on standard variable tariffs; from October
+2022 to June 2023 most households paid the lower Energy Price Guarantee.
+Bills here are in nominal pounds. The RoRE figures for later years of
+RIIO-2 are the companies' own forecasts.
+
+## Sources
+
+- Citizens Advice (2017). [*Energy consumers' missing billions: the profits of energy network companies*](https://assets.ctfassets.net/mfz4nbgura3g/7aQ6Ze8PYU8v1cJ7hsk6nK/029ae3f18860d60a0d22d7c9168e28c8/EnergyConsumersMissingBillions.pdf). July 2017.
+- Competition and Markets Authority (2021). [*Energy Licence Modification Appeals 2021: summary of final determination*](https://assets.publishing.service.gov.uk/media/61791296d3bf7f55ff1fc099/Energy_appeals_-_Summary_of_final_determination_28.10.21.pdf). 28 October 2021.
+- Helm, D. (2017). [*Cost of Energy Review*](https://assets.publishing.service.gov.uk/media/5a749c26ed915d0e8e39997a/Cost_of_Energy_Review.pdf). Department for Business, Energy and Industrial Strategy, October 2017. Chapter 8.
+- National Audit Office (2020). [*Electricity networks*](https://www.nao.org.uk/wp-content/uploads/2020/01/Electricity-networks.pdf). HC 42, 30 January 2020. Paragraphs 2.7 to 2.9.
+- Ofgem (2019). [*Targeted Charging Review: decision and impact assessment*](https://www.ofgem.gov.uk/decision/targeted-charging-review-decision-and-impact-assessment). 21 November 2019.
+- Ofgem (2025). [*RIIO-3 final determinations: finance annex*](https://www.ofgem.gov.uk/sites/default/files/2025-12/RIIO-3-Final-Determinations-Finance-Annex.pdf). 4 December 2025, corrected 13 February 2026.
+- Ofgem (2026). [*Changes to ECO and RO in the energy price cap from April 2026*](https://www.ofgem.gov.uk/transparency-document/changes-eco-and-ro-energy-price-cap-april-2026).
+- UK Regulators Network (2024). [*Annual cost of capital report, 2024 edition*](https://ukrn.org.uk/app/uploads/2024/10/UKRN-Annual-Cost-of-Capital-Report-2024-final-Oct-2024.pdf). October 2024. Table 2.
+
+The data come from Ofgem's default tariff cap workbook, its debt and arrears
+indicators, its RIIO-2 Regulatory Financial Performance Reporting files and
+its price control decisions; `ofgem_sources()` lists the files behind the
+bundled tables. Contains Ofgem data licensed under the Open Government
+Licence v3.0.
