@@ -1,0 +1,383 @@
+# readofgem: full API reference
+
+> Access public data from 'Ofgem', the energy regulator for Great Britain.
+
+- Version: 0.1.0
+- Install: `remotes::install_github("charlescoverdale/readofgem")`
+- GitHub: https://github.com/charlescoverdale/readofgem
+- Reference site: https://charlescoverdale.github.io/readofgem/
+
+This file is a self-contained reference for LLM agents: every exported
+function with its signature, arguments, return value, and example.
+
+---
+
+## `ofgem_bill()`
+
+**Annual energy bill under the price cap**
+
+Computes the annual bill a household would pay at the default tariff cap for given consumption, region and payment method, in any cap period. Each fuel's bill is the annual standing charge (the cap at nil consumption) plus consumption times the unit rate, plus VAT at the rate Ofgem applied in that period.
+
+**Usage**
+
+```r
+ofgem_bill(
+  elec_kwh = 2500,
+  gas_kwh = 9500,
+  region = "GB average",
+  payment_method = "direct_debit",
+  period = "latest",
+  metering = "single_rate",
+  vat = TRUE,
+  data = NULL
+)
+```
+
+**Arguments**
+
+- `elec_kwh`: Annual electricity use in kWh, or `NULL` for no electricity supply.
+- `gas_kwh`: Annual gas use in kWh, or `NULL` for no gas supply (no gas standing charge).
+- `region`: One or more charge restriction regions, or `"GB average"` (default). Case-insensitive; see the `region` column of `ofgem_price_cap()`.
+- `payment_method`: `"direct_debit"` (default; Ofgem's "Other Payment Method"), `"standard_credit"` or `"prepayment"`.
+- `period`: `"latest"` (default), `"all"`, or a vector of period labels as in `ofgem_price_cap()`, dates (each matched to the period containing it) and `"latest"`, in any mix.
+- `metering`: `"single_rate"` (default) or `"multi_register"`.
+- `vat`: If `TRUE` (default), include VAT.
+- `data`: Optional levels table from `ofgem_price_cap()`, to avoid downloading again.
+
+**Returns**
+
+A data frame with one row per period and region: `period`, `start`, `end`, `region`, `payment_method`, `metering`, `elec_kwh`, `gas_kwh`, `electricity_gbp`, `gas_gbp`, `total_gbp` and `vat`.
+
+**Example**
+
+```r
+op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
+if (requireNamespace("readxl", quietly = TRUE)) {
+  bill <- try(ofgem_bill())
+  if (!inherits(bill, "try-error")) print(bill)
+}
+options(op)
+```
+
+---
+
+## `ofgem_cache_info()`
+
+**Inspect the readofgem cache**
+
+Lists the files that live functions have downloaded from Ofgem. The cache lives in `tools::R_user_dir("readofgem", "cache")` unless the `readofgem.cache_dir` option points elsewhere.
+
+**Usage**
+
+```r
+ofgem_cache_info()
+```
+
+**Returns**
+
+A list with elements `dir`, `n_files`, `size_bytes` and `files` (a data frame of file name, size in bytes and modification time).
+
+**Example**
+
+```r
+op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
+ofgem_cache_info()
+options(op)
+```
+
+---
+
+## `ofgem_clear_cache()`
+
+**Clear the readofgem cache**
+
+Deletes every file that live functions have downloaded. The next call to a live function downloads afresh.
+
+**Usage**
+
+```r
+ofgem_clear_cache()
+```
+
+**Returns**
+
+Invisibly, the number of files removed.
+
+**Example**
+
+```r
+op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
+ofgem_clear_cache()
+options(op)
+```
+
+---
+
+## `ofgem_companies()`
+
+**Network licensees and their owners**
+
+Gas and electricity network licensees in Great Britain, with the group each belongs to, the licence areas it covers and its ultimate owners.
+
+**Usage**
+
+```r
+ofgem_companies(sector = NULL)
+```
+
+**Arguments**
+
+- `sector`: Optional sector(s): `"GD"`, `"GT"`, `"ET"` or `"ED"`. Full names are also accepted.
+
+**Returns**
+
+A data frame with one row per licensee and columns `sector`, `group` (the short code used by `ofgem_rfpr()` and `ofgem_riio()`), `licensee` (the licensed company), `company_number` (Companies House), `licence_area`, `area_codes` (the licence area codes used in the `area` column of `ofgem_rfpr()`, where a group reports by area), `owner_group`, `owner_detail`, `source_id`, `source_url`, `source_date` and `note`.
+
+**Example**
+
+```r
+ofgem_companies(sector = "ED")[, c("group", "licensee", "owner_group")]
+```
+
+---
+
+## `ofgem_debt()`
+
+**Domestic debt and arrears indicators**
+
+Downloads the charts on Ofgem's debt and arrears indicators page: average debt with and without a repayment arrangement, the number of accounts repaying a debt, prepayment repayment rates and plan lengths, disconnections for debt, smart prepayment self-disconnections and the total value of domestic debt and arrears. Most series are quarterly from Q3 2012; some are by supplier.
+
+**Usage**
+
+```r
+ofgem_debt(indicator = NULL, refresh = FALSE)
+```
+
+**Arguments**
+
+- `indicator`: Optional text to keep only indicators whose title contains it (case-insensitive), for example `"disconnection"`.
+- `refresh`: If `TRUE`, download again even if cached copies are fresh.
+
+**Returns**
+
+A data frame with columns `indicator` (chart title), `chart_id`, `category`, `date`, `series` and `value`. `category` keeps the original first column (for example `"Q3 2012"` or a supplier name); `date` is the first day of the quarter or month where there is one.
+
+**Example**
+
+```r
+op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
+debt <- try(ofgem_debt("arrangement"))
+if (!inherits(debt, "try-error")) head(debt)
+options(op)
+```
+
+---
+
+## `ofgem_indicator()`
+
+**Read the data behind one data portal chart**
+
+Downloads the chart's definition from everviz, the service Ofgem uses to draw portal charts, and returns its data table in long form.
+
+**Usage**
+
+```r
+ofgem_indicator(id, refresh = FALSE)
+```
+
+**Arguments**
+
+- `id`: A chart id, the `chart_id` column of `ofgem_indicators()` (for example `"sWt-9ss37"`).
+- `refresh`: If `TRUE`, download again even if a cached copy is fresh.
+
+**Returns**
+
+A data frame with columns `chart_id`, `category`, `date`, `series` and `value`, with the chart title in `attr(x, "title")`.
+
+**Example**
+
+```r
+op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
+gas <- try(ofgem_indicator("sWt-9ss37"))
+if (!inherits(gas, "try-error")) head(gas)
+options(op)
+```
+
+---
+
+## `ofgem_indicators()`
+
+**Catalogue of Ofgem data portal charts**
+
+Lists the charts on the Ofgem data portal (retail and wholesale market indicators, network performance and scheme statistics), from the listing API behind the portal's search page. Each chart's data can be read with `ofgem_indicator()`.
+
+**Usage**
+
+```r
+ofgem_indicators(
+  sector = NULL,
+  fuel = NULL,
+  programme = NULL,
+  scheme = NULL,
+  tags = TRUE,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `sector, fuel, programme, scheme`: Optional filters: industry sector (for example `"Supply and Retail Market"`), fuel type (`"Electricity"`, `"Gas"`), programme (for example `"Default Tariff Cap"`) and scheme (for example `"FIT"`, `"ECO"`).
+- `tags`: If `TRUE`, add columns with each chart's facet tags.
+- `refresh`: If `TRUE`, query Ofgem again even if cached results are fresh.
+
+**Returns**
+
+A data frame with one row per chart: `id` (Ofgem node id), `chart_id` (pass to `ofgem_indicator()`), `title`, `description` and, with `tags = TRUE`, `sector`, `fuel`, `programme` and `scheme` (semicolon-separated where a chart has several tags).
+
+**Example**
+
+```r
+op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
+charts <- try(ofgem_indicators(sector = "retail", tags = FALSE))
+if (!inherits(charts, "try-error")) head(charts[, c("chart_id", "title")])
+options(op)
+```
+
+---
+
+## `ofgem_price_cap()`
+
+**Energy price cap levels and cost stack**
+
+Downloads the latest Annex 9 workbook ("Levelisation allowance methodology and levelised cap levels") from Ofgem's price cap page and returns the default tariff cap from January 2019 to the latest announced period.
+
+**Usage**
+
+```r
+ofgem_price_cap(table = c("levels", "components"), refresh = FALSE)
+```
+
+**Arguments**
+
+- `table`: `"levels"` (default) or `"components"`.
+- `refresh`: If `TRUE`, download again even if a cached copy is fresh.
+
+**Returns**
+
+A data frame. For `"levels"`: `period`, `start`, `end`, `payment_method` (`"other"`, Ofgem's "Other Payment Method", mainly direct debit and the headline cap; `"standard_credit"`; `"prepayment"`), `fuel`, `metering`, `region`, `nil_gbp` and `benchmark_gbp` (GBP per customer per year, excluding VAT), `benchmark_kwh`, `standing_charge_p_day` and `unit_rate_p_kwh` (pence, excluding VAT) and `vat_rate`. For `"components"`: `period`, `start`, `end`, `indicative`, `payment_method`, `fuel` (including `"dual_fuel"`), `metering`, `consumption` (`"nil"` or `"benchmark"`), `component_code`, `component`, `group` and `value_gbp`. The source URL is stored in `attr(x, "source")`.
+
+**Example**
+
+```r
+op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
+if (requireNamespace("readxl", quietly = TRUE)) {
+  cap <- try(ofgem_price_cap())
+  if (!inherits(cap, "try-error")) {
+    head(cap[cap$region == "GB average" & cap$payment_method == "other", ])
+  }
+}
+options(op)
+```
+
+---
+
+## `ofgem_rfpr()`
+
+**RIIO-2 regulatory financial performance by licensee**
+
+Return on regulatory equity (RoRE), its components and inputs, totex performance, and RAV and gearing for every RIIO-2 network licensee, from Ofgem's Regulatory Financial Performance Reporting (RFPR) supporting data files.
+
+**Usage**
+
+```r
+ofgem_rfpr(licensee = NULL, sector = NULL, table = NULL, report = "latest")
+```
+
+**Arguments**
+
+- `licensee`: Optional licensee code(s), for example `"Cadent"`, `"NGET"` or `"UKPN"`. `"Sector"` gives the sector aggregate. Case is ignored.
+- `sector`: Optional sector(s): `"GD"` (gas distribution), `"GT"` (gas transmission), `"ET"` (electricity transmission) or `"ED"` (electricity distribution). Full names are also accepted.
+- `table`: Optional table(s): `"rore"` (RoRE and its components, as ratios), `"rore_inputs"` (the same in GBP m, with equity RAV), `"totex"` (totex allowance, actuals and out- or underperformance, by licence area where reported) or `"rav_gearing"` (RAV and gearing summary).
+- `report`: Reporting year: `"latest"` (the default, currently `"2024-25"`), `"2023-24"`, `"2024-25"` or `"all"`.
+
+**Returns**
+
+A data frame with columns `report`, `sector`, `licensee`, `area` (licence area for totex rows that report one, otherwise `NA`), `table`, `gearing` (`"notional"` or `"actual"` for RoRE rows), `measure`, `period` (a financial year such as `"2024-25"`, `"Cumulative to 2024-25"` or `"RIIO-2 period"`), `status` (`"actual"`, `"forecast"` or `"actual and forecast"`), `unit`, `value`, `source_id`, `sheet` and `cell`.
+
+**Example**
+
+```r
+# Total RoRE over the RIIO-2 period at notional gearing
+r <- ofgem_rfpr(table = "rore")
+r[r$gearing == "notional" & r$period == "RIIO-2 period" &
+    r$measure == "RoRE - including financing and tax",
+  c("sector", "licensee", "value")]
+```
+
+---
+
+## `ofgem_riio()`
+
+**RIIO allowed cost of capital**
+
+Ofgem's allowed cost of equity, cost of debt, WACC and notional gearing for each RIIO price control: RIIO-1 (T1, GD1, ED1), RIIO-2 (T2, GD2, ED2) and RIIO-3 (ET3, GT3, GD3; final determinations of 4 December 2025), with the outcomes of appeals to the Competition and Markets Authority (CMA) as separate, tagged rows.
+
+**Usage**
+
+```r
+ofgem_riio(
+  price_control = NULL,
+  sector = NULL,
+  parameter = NULL,
+  appeals = TRUE
+)
+```
+
+**Arguments**
+
+- `price_control`: Optional price control(s), for example `"RIIO-ED2"` or `"RIIO-GD3"`.
+- `sector`: Optional sector(s): `"GD"`, `"GT"`, `"ET"` or `"ED"`. Full names are also accepted.
+- `parameter`: Optional parameter(s): `"cost_of_equity"`, `"cost_of_debt"`, `"wacc_vanilla"`, `"notional_gearing"` or `"outperformance_adjustment"` (and any others listed in the table).
+- `appeals`: If `TRUE` (the default), include rows from CMA appeal decisions. Their `decision` column names the appeal.
+
+**Returns**
+
+A data frame with columns `price_control`, `sector`, `licensee` (`NA` where a value applies to the whole sector, otherwise the licensees or licence areas it applies to, as named in the decision and separated by `"; "`; WPD is now NGED), `parameter`, `value` (a ratio: 0.05 is 5%), `basis`, `estimate_type`, `decision`, `decision_date`, `appeal` (`TRUE` for CMA rows), `source_id`, `source_url`, `source_ref` and `note`.
+
+**Example**
+
+```r
+w <- ofgem_riio(parameter = "cost_of_equity")
+w[, c("price_control", "sector", "value", "basis", "decision")]
+```
+
+---
+
+## `ofgem_sources()`
+
+**Sources for the bundled tables**
+
+Provenance for every value in `ofgem_rfpr()`, `ofgem_riio()` and `ofgem_companies()`: the publisher's URL, the file, where in it the values sit, the date it was retrieved and, for downloaded files, a SHA-256 checksum. Join on `source_id`.
+
+**Usage**
+
+```r
+ofgem_sources(dataset = NULL)
+```
+
+**Arguments**
+
+- `dataset`: Optional dataset(s): `"rfpr"`, `"riio"` or `"companies"`.
+
+**Returns**
+
+A data frame with columns `source_id`, `dataset`, `title`, `publisher`, `url`, `page_url`, `file`, `location`, `published`, `retrieved` and `sha256`.
+
+**Example**
+
+```r
+ofgem_sources("rfpr")[, c("source_id", "file", "retrieved")]
+```
+
+---
+

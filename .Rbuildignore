@@ -16,3 +16,4 @@
 ^vignettes/precompute\.R$
 ^vignettes/_style\.R$
 ^codemeta\.json$
+^llms-full\.txt$
