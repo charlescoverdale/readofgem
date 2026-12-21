@@ -38,5 +38,5 @@ table keeps the backup sheet values. The 2024-25 file agrees in full.
 
 ## Ownership
 
-Owners change. Re-check `companies.csv` against the cited accounts before
-each release; `source_date` records when each row was last checked.
+`source_date` in `companies.csv` records the date each row's owners were
+checked against the cited accounts or filings.
