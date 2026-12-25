@@ -11,9 +11,9 @@ Description: Access public data from 'Ofgem', the energy regulator for Great
     data portal and the data behind any one chart, and the domestic debt
     and arrears indicators. Bundles curated tables built from 'Ofgem'
     publications: regulatory financial performance of network companies
-    under the RIIO-2 price controls (return on regulatory equity, totex
+    under the 'RIIO-2' price controls (return on regulatory equity, totex
     performance, regulatory asset value and gearing), allowed cost of
-    capital from RIIO-1 to RIIO-3 including the outcomes of appeals to the
+    capital from 'RIIO-1' to 'RIIO-3' including the outcomes of appeals to the
     Competition and Markets Authority, and network licensees and their owners,
     each value with its source. Also computes annual household energy
     bills under any price cap period.
