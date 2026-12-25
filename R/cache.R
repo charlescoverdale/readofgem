@@ -24,7 +24,7 @@ ofgem_cache_dir <- function() {
 #' options(op)
 ofgem_cache_info <- function() {
   d <- ofgem_cache_dir()
-  paths <- list.files(d, full.names = TRUE)
+  paths <- .ofgem_cache_files(d)
   if (length(paths) == 0L) {
     files <- data.frame(name = character(0L), size_bytes = numeric(0L),
                         modified = as.POSIXct(character(0L)),
@@ -40,10 +40,32 @@ ofgem_cache_info <- function() {
        files = files)
 }
 
+# The files in the cache folder that this package wrote. The default folder
+# is the package's own. A folder set with options(readofgem.cache_dir = )
+# may also hold the user's work, so there only files with the names this
+# package gives them count.
+.ofgem_cache_files <- function(dir) {
+  files <- list.files(dir, full.names = TRUE)
+  own <- tools::R_user_dir("readofgem", "cache")
+  if (normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)) {
+    return(files)
+  }
+  pattern <- "^(www\\.ofgem\\.gov\\.uk|app\\.everviz\\.com)_"
+  files[grepl(pattern, basename(files)) & !dir.exists(files)]
+}
+
+# How many other files and folders are in the cache folder.
+.ofgem_cache_others <- function(dir) {
+  length(setdiff(list.files(dir), basename(.ofgem_cache_files(dir))))
+}
+
 #' Clear the readofgem cache
 #'
 #' Deletes every file that live functions have downloaded. The next call
 #' to a live function downloads afresh.
+#'
+#' In a folder set with `options(readofgem.cache_dir = )`, only files that
+#' readofgem downloaded are deleted. Anything else there is left alone.
 #'
 #' @return Invisibly, the number of files removed.
 #' @family cache
@@ -54,9 +76,13 @@ ofgem_cache_info <- function() {
 #' options(op)
 ofgem_clear_cache <- function() {
   d <- ofgem_cache_dir()
-  files <- list.files(d, full.names = TRUE)
+  files <- .ofgem_cache_files(d)
+  others <- .ofgem_cache_others(d)
   n <- length(files)
   if (n > 0L) unlink(files, recursive = TRUE, force = TRUE)
   cli::cli_inform("Removed {n} cached file{?s} from {.path {d}}.")
+  if (others > 0L) {
+    cli::cli_inform("Left {others} other file{?s} or folder{?s} there alone.")
+  }
   invisible(n)
 }

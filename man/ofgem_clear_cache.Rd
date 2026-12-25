@@ -13,6 +13,10 @@ Invisibly, the number of files removed.
 Deletes every file that live functions have downloaded. The next call
 to a live function downloads afresh.
 }
+\details{
+In a folder set with \code{options(readofgem.cache_dir = )}, only files that
+readofgem downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_clear_cache()

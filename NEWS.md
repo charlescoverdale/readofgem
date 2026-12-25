@@ -1,3 +1,13 @@
+# readofgem (development version)
+
+## Bug fixes
+
+* `ofgem_clear_cache()` deletes only files that readofgem downloaded. If you
+  had pointed `options(readofgem.cache_dir = )` at a folder that held your
+  own work, it deleted everything in it, including subfolders. The default
+  cache folder was never affected. `ofgem_cache_info()` counts the same
+  files.
+
 # readofgem 0.1.0
 
 First release.

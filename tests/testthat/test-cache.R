@@ -3,7 +3,7 @@ test_that("cache info and clearing work in a temporary directory", {
   on.exit(options(old))
   d <- readofgem:::ofgem_cache_dir()
   expect_true(dir.exists(d))
-  writeLines("x", file.path(d, "a.txt"))
+  writeLines("x", file.path(d, "www.ofgem.gov.uk_a.txt"))
   info <- ofgem_cache_info()
   expect_identical(info$n_files, 1L)
   expect_true(info$size_bytes > 0)
