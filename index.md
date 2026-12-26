@@ -59,7 +59,7 @@ different place:
 ``` r
 
 # Without this package
-page <- readLines("https://www.ofgem.gov.uk/.../energy-price-cap-default-tariff-levels")
+page <- readLines("https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/...")
 # ... find this quarter's Annex 9 link among dozens of files, download it,
 #     find the sheets for each payment method, split keys like
 #     "ElecSingle_Other_Benchmark_London", work out which benchmark

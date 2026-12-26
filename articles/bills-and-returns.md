@@ -284,9 +284,9 @@ RIIO-2 are the companies’ own forecasts.
 
 ## Sources
 
-- Citizens Advice (2017). [*Energy consumers’ missing billions: the
-  profits of energy network
-  companies*](https://assets.ctfassets.net/mfz4nbgura3g/7aQ6Ze8PYU8v1cJ7hsk6nK/029ae3f18860d60a0d22d7c9168e28c8/EnergyConsumersMissingBillions.pdf).
+- Citizens Advice (2017). [*Energy Consumers’ Missing Billions: the
+  profits gifted to energy
+  networks*](https://assets.ctfassets.net/mfz4nbgura3g/7aQ6Ze8PYU8v1cJ7hsk6nK/029ae3f18860d60a0d22d7c9168e28c8/EnergyConsumersMissingBillions.pdf).
   July 2017.
 - Competition and Markets Authority (2021). [*Energy Licence
   Modification Appeals 2021: summary of final
@@ -304,12 +304,12 @@ RIIO-2 are the companies’ own forecasts.
   21 November 2019.
 - Ofgem (2025). [*RIIO-3 final determinations: finance
   annex*](https://www.ofgem.gov.uk/sites/default/files/2025-12/RIIO-3-Final-Determinations-Finance-Annex.pdf).
-  4 December 2025, corrected 13 February 2026.
+  4 December 2025; the file read was last changed on 13 February 2026.
 - Ofgem (2026). [*Changes to ECO and RO in the energy price cap from
   April
   2026*](https://www.ofgem.gov.uk/transparency-document/changes-eco-and-ro-energy-price-cap-april-2026).
-- UK Regulators Network (2024). [*Annual cost of capital report, 2024
-  edition*](https://ukrn.org.uk/app/uploads/2024/10/UKRN-Annual-Cost-of-Capital-Report-2024-final-Oct-2024.pdf).
+- UK Regulators Network (2024). [*Cost of Capital: Annual Update
+  Report*](https://ukrn.org.uk/app/uploads/2024/10/UKRN-Annual-Cost-of-Capital-Report-2024-final-Oct-2024.pdf).
   October 2024. Table 2.
 
 The data come from Ofgem’s default tariff cap workbook, its debt and
