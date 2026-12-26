@@ -283,14 +283,14 @@ RIIO-2 are the companies' own forecasts.
 
 ## Sources
 
-- Citizens Advice (2017). [*Energy consumers' missing billions: the profits of energy network companies*](https://assets.ctfassets.net/mfz4nbgura3g/7aQ6Ze8PYU8v1cJ7hsk6nK/029ae3f18860d60a0d22d7c9168e28c8/EnergyConsumersMissingBillions.pdf). July 2017.
+- Citizens Advice (2017). [*Energy Consumers' Missing Billions: the profits gifted to energy networks*](https://assets.ctfassets.net/mfz4nbgura3g/7aQ6Ze8PYU8v1cJ7hsk6nK/029ae3f18860d60a0d22d7c9168e28c8/EnergyConsumersMissingBillions.pdf). July 2017.
 - Competition and Markets Authority (2021). [*Energy Licence Modification Appeals 2021: summary of final determination*](https://assets.publishing.service.gov.uk/media/61791296d3bf7f55ff1fc099/Energy_appeals_-_Summary_of_final_determination_28.10.21.pdf). 28 October 2021.
 - Helm, D. (2017). [*Cost of Energy Review*](https://assets.publishing.service.gov.uk/media/5a749c26ed915d0e8e39997a/Cost_of_Energy_Review.pdf). Department for Business, Energy and Industrial Strategy, October 2017. Chapter 8.
 - National Audit Office (2020). [*Electricity networks*](https://www.nao.org.uk/wp-content/uploads/2020/01/Electricity-networks.pdf). HC 42, 30 January 2020. Paragraphs 2.7 to 2.9.
 - Ofgem (2019). [*Targeted Charging Review: decision and impact assessment*](https://www.ofgem.gov.uk/decision/targeted-charging-review-decision-and-impact-assessment). 21 November 2019.
-- Ofgem (2025). [*RIIO-3 final determinations: finance annex*](https://www.ofgem.gov.uk/sites/default/files/2025-12/RIIO-3-Final-Determinations-Finance-Annex.pdf). 4 December 2025, corrected 13 February 2026.
+- Ofgem (2025). [*RIIO-3 final determinations: finance annex*](https://www.ofgem.gov.uk/sites/default/files/2025-12/RIIO-3-Final-Determinations-Finance-Annex.pdf). 4 December 2025; the file read was last changed on 13 February 2026.
 - Ofgem (2026). [*Changes to ECO and RO in the energy price cap from April 2026*](https://www.ofgem.gov.uk/transparency-document/changes-eco-and-ro-energy-price-cap-april-2026).
-- UK Regulators Network (2024). [*Annual cost of capital report, 2024 edition*](https://ukrn.org.uk/app/uploads/2024/10/UKRN-Annual-Cost-of-Capital-Report-2024-final-Oct-2024.pdf). October 2024. Table 2.
+- UK Regulators Network (2024). [*Cost of Capital: Annual Update Report*](https://ukrn.org.uk/app/uploads/2024/10/UKRN-Annual-Cost-of-Capital-Report-2024-final-Oct-2024.pdf). October 2024. Table 2.
 
 The data come from Ofgem's default tariff cap workbook, its debt and arrears
 indicators, its RIIO-2 Regulatory Financial Performance Reporting files and
