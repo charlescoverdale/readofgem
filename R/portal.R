@@ -368,7 +368,7 @@ ofgem_parse_category_date <- function(x, date_format = NA_character_) {
 #'
 #' The unit is not part of the chart's data. It is usually in the label of
 #' the chart's vertical axis, which `axis` gives as published ("p/therm
-#' (GBp)", "GBP \u00a3 million (2017/18 price base)"). Otherwise look in the
+#' (GBp)", "GBP £ million (2017/18 price base)"). Otherwise look in the
 #' chart's title or in `series`. A few charts have two axes: `axis` then
 #' gives both labels, since the chart does not say reliably which series is
 #' on which.

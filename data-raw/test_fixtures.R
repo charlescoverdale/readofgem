@@ -62,7 +62,7 @@ cap_page <- ofgem_read_text(ofgem_fetch(OFGEM_PRICE_CAP_PAGE, ext = "html"))
 links <- regmatches(cap_page, gregexpr("<a [^>]*href=\"[^\"]+\\.xls[xm]?\"[^>]*>", cap_page))[[1L]]
 writeLines(c("<!DOCTYPE html>", "<html>", links, "</html>"), file.path(out, "price_cap.html"), useBytes = TRUE)
 
-# Workbook: the five sheets that are read, with nine of the cap periods ---
+# Workbook: the five sheets that are read, with eight of the cap periods ---
 book <- ofgem_fetch(ofgem_annex9_candidates(ofgem_price_cap_files())$url[1L])
 periods <- as.Date(c("2018-10-01", "2019-01-01", "2019-04-01", "2019-10-01", "2022-04-01",
                      "2025-01-01", "2026-01-01", "2026-10-01", "2027-01-01"))

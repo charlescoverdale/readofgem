@@ -35,7 +35,7 @@ financial years, seasons ("2019 summer") and other labels give \code{NA} in
 
 The unit is not part of the chart's data. It is usually in the label of
 the chart's vertical axis, which \code{axis} gives as published ("p/therm
-(GBp)", "GBP \u00a3 million (2017/18 price base)"). Otherwise look in the
+(GBp)", "GBP £ million (2017/18 price base)"). Otherwise look in the
 chart's title or in \code{series}. A few charts have two axes: \code{axis} then
 gives both labels, since the chart does not say reliably which series is
 on which.

@@ -1,4 +1,4 @@
-# fixtures/annex9.xlsx holds nine cap periods of the workbook Ofgem published
+# fixtures/annex9.xlsx holds eight cap periods of the workbook Ofgem published
 # in November 2026. Expected values are those Ofgem announced.
 
 real_cap <- local({

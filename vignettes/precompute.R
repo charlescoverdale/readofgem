@@ -1,11 +1,12 @@
-# Pre-render the vignettes, which download data from Ofgem.
+# Pre-render the vignettes and README.md, which download data from Ofgem.
 #
-# Run from the package root, with readofgem installed:
+# Run from the package root, with this version of readofgem installed:
 #   Rscript vignettes/precompute.R
 #
 # This knits each .Rmd.orig into the .Rmd that ships with the package, so
 # neither CRAN nor the pkgdown build touches the network. Figures are
-# committed alongside the .Rmd files.
+# committed alongside the .Rmd files. Then read the results: words about the
+# numbers, and the alt texts of the charts, may need changing too.
 
 library(knitr)
 
@@ -22,5 +23,8 @@ for (orig in orig_files) {
     knit(basename(orig), output = sub("\\.orig$", "", basename(orig)))
   })
 }
+
+message("Rendering README.Rmd")
+rmarkdown::render("README.Rmd", quiet = TRUE)
 
 message("Done. Commit the .Rmd files and their figures/ directories.")

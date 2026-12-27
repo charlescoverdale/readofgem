@@ -1,12 +1,72 @@
 # readofgem (development version)
 
+Every function was checked against Ofgem's own files. The price cap levels,
+the portal's figures and the bundled returns were right; what follows was
+not.
+
+## Changes to the results
+
+* `ofgem_price_cap()` and `ofgem_bill()`: the payment method Ofgem calls
+  "Other" is now `"direct_debit"`. `ofgem_bill()` still accepts `"other"`.
+* `ofgem_price_cap("components")`: the first cap period is January to March
+  2019. It was given as October 2018 to March 2019, the label in Ofgem's
+  workbook, and marked as never having applied.
+* The cap levels and bills have a new column, `indicative`. It marks the
+  prepayment levels for January to September 2019, which never applied: a
+  different cap covered prepayment meters then. `ofgem_bill()` warns when it
+  uses one.
+* `ofgem_indicator()` and `ofgem_debt()` return the chart's axis title in a
+  new column, `axis`. It is often the only place that gives the units. The
+  title attribute is now the chart's own; for some charts it was the title
+  of an axis.
+* `ofgem_indicator()` keeps the gaps in a chart as rows with a missing
+  value, and warns if a value is not a number. Month ranges written with
+  spaces ("Oct - Dec 2022") are dated like those without.
+* `ofgem_indicators()` lists every entry on the portal. One was hidden
+  because Ofgem links two entries to the same chart. Tags are plain text,
+  joined by "; ".
+* `ofgem_rfpr()`: the `cell` column named the cell one row too high in 29 of
+  the 36 sheets, and one column out as well in the two RAV and gearing
+  sheets. Each value now names its own cell, and all were compared
+  with the workbooks again. The values are unchanged.
+  Five SHET rows for 2023-24 that the workbook labels as 2009-10 prices are
+  given as 2018-19 prices, which is what they are.
+* `ofgem_riio()`: four rows credited the CMA with cost of capital decisions
+  on RIIO-GD3 that it did not make. They are gone.
+* `ofgem_companies()` was rebuilt from each company's latest accounts, with
+  the date of each source. Wales & West Utilities now has its full list of
+  owners.
+
 ## Bug fixes
 
+* `ofgem_price_cap()` no longer falls back to an older workbook without
+  saying so if the newest cannot be read.
+* The price cap workbook is read correctly in any language setting. Month
+  names were read in the user's own language.
+* An empty filter is an error that lists the choices. `ofgem_rfpr(sector =
+  character(0))` returned an empty table, and `ofgem_indicators(sector = "")`
+  part of the catalogue.
+* A web page sent in place of a file, or a download cut short, no longer
+  replaces a good cached file.
+* Requests are spaced out as `readofgem.delay` says, and a server that asks
+  for a long wait gives an error straight away instead of a silent pause.
 * `ofgem_clear_cache()` deletes only files that readofgem downloaded. If you
   had pointed `options(readofgem.cache_dir = )` at a folder that held your
   own work, it deleted everything in it, including subfolders. The default
   cache folder was never affected. `ofgem_cache_info()` counts the same
   files.
+
+## Documentation
+
+* The article said the jump in the electricity standing charge in April 2022
+  came from a change to network charging alone. Ofgem gives two causes: the
+  cost of failed suppliers and that change. It now says so and cites both of
+  Ofgem's documents.
+* `?ofgem_riio` said that all RIIO-3 values are real. The cost of debt and
+  the WACC are semi-nominal.
+* The help, README and guides give the right dates for the Energy Price
+  Guarantee and for the period without VAT on electricity.
+* readofgem now needs httr2 1.2.2 or later, and jsonlite.
 
 # readofgem 0.1.0
 
@@ -35,7 +95,7 @@ First release.
 * `ofgem_rfpr()`: RIIO-2 regulatory financial performance from the
   2023-24 and 2024-25 reports, every view behind the workbooks' dropdowns.
   Where the 2023-24 Cadent and UKPN sheets repeat a component in an
-  unlabelled row, the RoRE totals count it once, as Ofgem's summary does.
+  unlabelled row, the RoRE totals count it once.
 * `ofgem_riio()`: allowed cost of capital, RIIO-1 to RIIO-3, with CMA
   appeal outcomes.
 * `ofgem_companies()`: network licensees and their owners.

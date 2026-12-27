@@ -2,7 +2,7 @@
 
 > Access public data from 'Ofgem', the energy regulator for Great Britain.
 
-- Version: 0.1.0
+- Version: 0.1.0.9000
 - Install: `remotes::install_github("charlescoverdale/readofgem")`
 - GitHub: https://github.com/charlescoverdale/readofgem
 - Reference site: https://charlescoverdale.github.io/readofgem/
@@ -39,14 +39,14 @@ ofgem_bill(
 - `gas_kwh`: Annual gas use in kWh, or `NULL` for no gas supply (no gas standing charge).
 - `region`: One or more charge restriction regions, or `"GB average"` (default). Case-insensitive; see the `region` column of `ofgem_price_cap()`.
 - `payment_method`: `"direct_debit"` (default; Ofgem's "Other Payment Method"), `"standard_credit"` or `"prepayment"`.
-- `period`: `"latest"` (default), `"all"`, or a vector of period labels as in `ofgem_price_cap()`, dates (each matched to the period containing it) and `"latest"`, in any mix.
+- `period`: `"latest"` (default), `"all"`, or a vector of period labels as in `ofgem_price_cap()`, dates (each matched to the period containing it) and `"latest"`, in any mix. The latest period is the last one announced, which may not have begun.
 - `metering`: `"single_rate"` (default) or `"multi_register"`.
 - `vat`: If `TRUE` (default), include VAT.
 - `data`: Optional levels table from `ofgem_price_cap()`, to avoid downloading again.
 
 **Returns**
 
-A data frame with one row per period and region: `period`, `start`, `end`, `region`, `payment_method`, `metering`, `elec_kwh`, `gas_kwh`, `electricity_gbp`, `gas_gbp`, `total_gbp` and `vat`.
+A data frame with one row per period and region: `period`, `start`, `end`, `indicative`, `region`, `payment_method`, `metering`, `elec_kwh`, `gas_kwh`, `electricity_gbp`, `gas_gbp`, `total_gbp` and `vat`.
 
 **Example**
 
@@ -65,7 +65,7 @@ options(op)
 
 **Inspect the readofgem cache**
 
-Lists the files that live functions have downloaded from Ofgem. The cache lives in `tools::R_user_dir("readofgem", "cache")` unless the `readofgem.cache_dir` option points elsewhere.
+Lists the files that live functions have downloaded from Ofgem. The cache lives in `tools::R_user_dir("readofgem", "cache")` unless the `readofgem.cache_dir` option points elsewhere. A saved file is used for 24 hours, or for the number of hours in the `readofgem.cache_max_age` option; `refresh = TRUE` in any function that downloads fetches a new one.
 
 **Usage**
 
@@ -160,7 +160,7 @@ ofgem_debt(indicator = NULL, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns `indicator` (chart title), `chart_id`, `category`, `date`, `series` and `value`. `category` keeps the original first column (for example `"Q3 2012"` or a supplier name); `date` is the first day of the quarter or month where there is one.
+A data frame with columns `indicator` (chart title), `chart_id`, `category`, `date`, `series`, `value` and `axis` (the label of the chart's vertical axis, which usually gives the unit). `category` keeps the original first column (for example `"Q3 2012"` or a supplier name); `date` is the first day of the quarter or month where there is one.
 
 **Example**
 
@@ -192,7 +192,7 @@ ofgem_indicator(id, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns `chart_id`, `category`, `date`, `series` and `value`, with the chart title in `attr(x, "title")`.
+A data frame with columns `chart_id`, `category`, `date`, `series`, `value` and `axis`. `attr(x, "title")` is the chart's title, `attr(x, "as_of")` Ofgem's note on how current the data are (for example "Information correct as of November 2026"; `NA` if there is none) and `attr(x, "source")` the address the data came from.
 
 **Example**
 
@@ -232,7 +232,7 @@ ofgem_indicators(
 
 **Returns**
 
-A data frame with one row per chart: `id` (Ofgem node id), `chart_id` (pass to `ofgem_indicator()`), `title`, `description` and, with `tags = TRUE`, `sector`, `fuel`, `programme` and `scheme` (semicolon-separated where a chart has several tags).
+A data frame with one row per entry: `id` (Ofgem node id), `chart_id` (pass to `ofgem_indicator()`), `title`, `description` and, with `tags = TRUE`, `sector`, `fuel`, `programme` and `scheme` (semicolon-separated where a chart has several tags).
 
 **Example**
 
@@ -264,7 +264,7 @@ ofgem_price_cap(table = c("levels", "components"), refresh = FALSE)
 
 **Returns**
 
-A data frame. For `"levels"`: `period`, `start`, `end`, `payment_method` (`"other"`, Ofgem's "Other Payment Method", mainly direct debit and the headline cap; `"standard_credit"`; `"prepayment"`), `fuel`, `metering`, `region`, `nil_gbp` and `benchmark_gbp` (GBP per customer per year, excluding VAT), `benchmark_kwh`, `standing_charge_p_day` and `unit_rate_p_kwh` (pence, excluding VAT) and `vat_rate`. For `"components"`: `period`, `start`, `end`, `indicative`, `payment_method`, `fuel` (including `"dual_fuel"`), `metering`, `consumption` (`"nil"` or `"benchmark"`), `component_code`, `component`, `group` and `value_gbp`. The source URL is stored in `attr(x, "source")`.
+A data frame with the address of the workbook in `attr(x, "source")`. For `"levels"`: `period`, `start`, `end`, `indicative` (`TRUE` where nobody was charged under the level), `payment_method` (`"direct_debit"`, `"standard_credit"` or `"prepayment"`), `fuel`, `metering`, `region`, `nil_gbp` and `benchmark_gbp` (GBP per customer per year, excluding VAT), `benchmark_kwh`, `standing_charge_p_day` and `unit_rate_p_kwh` (pence, excluding VAT) and `vat_rate`. For `"components"`: `period`, `start`, `end`, `indicative`, `payment_method`, `fuel` (including `"dual_fuel"`), `metering`, `consumption` (`"nil"` or `"benchmark"`), `component_code`, `component`, `group` and `value_gbp`.
 
 **Example**
 
@@ -273,7 +273,7 @@ op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 if (requireNamespace("readxl", quietly = TRUE)) {
   cap <- try(ofgem_price_cap())
   if (!inherits(cap, "try-error")) {
-    head(cap[cap$region == "GB average" & cap$payment_method == "other", ])
+    head(cap[cap$region == "GB average" & cap$payment_method == "direct_debit", ])
   }
 }
 options(op)
@@ -298,7 +298,7 @@ ofgem_rfpr(licensee = NULL, sector = NULL, table = NULL, report = "latest")
 - `licensee`: Optional licensee code(s), for example `"Cadent"`, `"NGET"` or `"UKPN"`. `"Sector"` gives the sector aggregate. Case is ignored.
 - `sector`: Optional sector(s): `"GD"` (gas distribution), `"GT"` (gas transmission), `"ET"` (electricity transmission) or `"ED"` (electricity distribution). Full names are also accepted.
 - `table`: Optional table(s): `"rore"` (RoRE and its components, as ratios), `"rore_inputs"` (the same in GBP m, with equity RAV), `"totex"` (totex allowance, actuals and out- or underperformance, by licence area where reported) or `"rav_gearing"` (RAV and gearing summary).
-- `report`: Reporting year: `"latest"` (the default, currently `"2024-25"`), `"2023-24"`, `"2024-25"` or `"all"`.
+- `report`: Reporting year(s): `"latest"` (the default, currently `"2024-25"`), `"2023-24"`, `"2024-25"` or `"all"`.
 
 **Returns**
 
@@ -337,7 +337,7 @@ ofgem_riio(
 
 - `price_control`: Optional price control(s), for example `"RIIO-ED2"` or `"RIIO-GD3"`.
 - `sector`: Optional sector(s): `"GD"`, `"GT"`, `"ET"` or `"ED"`. Full names are also accepted.
-- `parameter`: Optional parameter(s): `"cost_of_equity"`, `"cost_of_debt"`, `"wacc_vanilla"`, `"notional_gearing"` or `"outperformance_adjustment"` (and any others listed in the table).
+- `parameter`: Optional parameter(s): `"cost_of_equity"`, `"outperformance_adjustment"` (the RIIO-2 deduction from the cost of equity), `"allowed_return_on_equity"` (the cost of equity less the deduction), `"cost_of_debt"`, `"wacc_vanilla"` or `"notional_gearing"`.
 - `appeals`: If `TRUE` (the default), include rows from CMA appeal decisions. Their `decision` column names the appeal.
 
 **Returns**
@@ -357,7 +357,7 @@ w[, c("price_control", "sector", "value", "basis", "decision")]
 
 **Sources for the bundled tables**
 
-Provenance for every value in `ofgem_rfpr()`, `ofgem_riio()` and `ofgem_companies()`: the publisher's URL, the file, where in it the values sit, the date it was retrieved and, for downloaded files, a SHA-256 checksum. Join on `source_id`.
+The documents behind `ofgem_rfpr()`, `ofgem_riio()` and `ofgem_companies()`: the publisher's URL, where in the document the values sit, the date it was retrieved and, for the two workbooks behind `ofgem_rfpr()`, the file name and a SHA-256 checksum. Join on `source_id`.
 
 **Usage**
 

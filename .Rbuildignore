@@ -1,7 +1,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
-^README\.md$
+^README\.R?md$
 ^\.github$
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
@@ -16,4 +16,4 @@
 ^vignettes/precompute\.R$
 ^vignettes/_style\.R$
 ^codemeta\.json$
-^llms-full\.txt$
+^llms.*\.txt$
