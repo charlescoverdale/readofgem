@@ -1,4 +1,11 @@
-# HTTP helpers
+# Requests, downloads and cached files.
+#
+# Three rules hold throughout:
+#   - a download replaces the saved copy only once it is complete and is the
+#     kind of file expected;
+#   - when a saved copy has to be used because Ofgem did not answer, a warning
+#     says so and gives its date;
+#   - a request is never repeated for longer than a user would wait.
 
 #' @noRd
 OFGEM_BASE_URL <- "https://www.ofgem.gov.uk"
@@ -10,33 +17,55 @@ ofgem_user_agent <- function() {
 }
 
 #' @noRd
-ofgem_request <- function(url, timeout = 120) {
+ofgem_request <- function(url, stall = 60) {
   delay <- getOption("readofgem.delay", 0.5)
   req <- httr2::request(url)
   req <- httr2::req_user_agent(req, ofgem_user_agent())
-  req <- httr2::req_throttle(req, rate = 1 / delay, realm = "readofgem")
-  req <- httr2::req_timeout(req, timeout)
-  req <- httr2::req_retry(req, max_tries = 3)
+  # Give up when nothing has arrived for `stall` seconds.
+  req <- httr2::req_options(req, connecttimeout = 30, low_speed_limit = 1,
+                            low_speed_time = stall)
+  if (is.numeric(delay) && length(delay) == 1L && !is.na(delay) && delay > 0) {
+    # One request, then a pause: `rate =` would allow a burst first.
+    req <- httr2::req_throttle(req, capacity = 1, fill_time_s = delay,
+                               realm = "readofgem")
+  }
+  req <- httr2::req_retry(
+    req, max_tries = 3L, max_seconds = 60,
+    # httr2 sleeps for as long as the server asks, whatever `max_seconds`
+    # says. Report a long wait and let the user choose.
+    is_transient = function(resp) {
+      wait <- httr2::resp_retry_after(resp)
+      httr2::resp_status(resp) %in% c(429L, 502L, 503L, 504L) &&
+        (is.na(wait) || wait <= 20)
+    },
+    backoff = function(i) 2^i
+  )
   httr2::req_error(req, is_error = function(resp) FALSE)
 }
 
-#' Turn a URL into a safe, readable cache file name.
+#' File name in the cache for a URL: the readable end of the address, then a
+#' checksum of all of it. Chart ids that differ only in case or punctuation
+#' ("ab-C", "ab_c") therefore never share a file.
 #' @noRd
 ofgem_cache_name <- function(url, ext = NULL) {
-  x <- sub("^https?://", "", url)
-  x <- gsub("[^A-Za-z0-9.]+", "_", x)
-  x <- gsub("_+", "_", x)
-  if (nchar(x) > 150L) {
-    # Keep the tail (file name) and a checksum of the whole URL.
-    sum <- sum(as.integer(charToRaw(url)) * seq_len(nchar(url, type = "bytes")))
-    x <- paste0(substr(x, 1L, 60L), "_", sum %% 1e9, "_",
-                substr(x, nchar(x) - 80L, nchar(x)))
-  }
-  if (!is.null(ext) && !grepl(paste0("\\.", ext, "$"), x)) x <- paste0(x, ".", ext)
-  x
+  host <- sub("^https?://([^/]+).*$", "\\1", url)
+  tail <- gsub("[^A-Za-z0-9.]+", "_", sub("^https?://[^/]+/?", "", url))
+  if (is.null(ext)) ext <- tolower(tools::file_ext(sub("[?#].*$", "", url)))
+  tail <- sub(paste0("\\.", ext, "$"), "", tail)
+  tail <- gsub("^_+|_+$", "", substr(tail, max(1L, nchar(tail) - 59L), nchar(tail)))
+  paste0(host, "_", tail, "_", ofgem_checksum(url), if (nzchar(ext)) paste0(".", ext))
 }
 
-#' Is a cached file younger than the maximum age?
+#' First twelve digits of the MD5 checksum of a string.
+#' @noRd
+ofgem_checksum <- function(x) {
+  tmp <- tempfile("readofgem_")
+  on.exit(unlink(tmp))
+  writeBin(charToRaw(enc2utf8(x)), tmp)
+  substr(unname(tools::md5sum(tmp)), 1L, 12L)
+}
+
+#' Is a cached file younger than the maximum age, in hours?
 #' @noRd
 ofgem_is_fresh <- function(path, max_age = getOption("readofgem.cache_max_age", 24)) {
   if (!file.exists(path) || file.size(path) == 0L) return(FALSE)
@@ -46,50 +75,99 @@ ofgem_is_fresh <- function(path, max_age = getOption("readofgem.cache_max_age", 
 
 #' Download a URL into the cache and return the local path.
 #'
-#' Uses the cached copy when it is fresh. If Ofgem cannot be reached and a
-#' stale copy exists, warns and returns the stale copy; otherwise aborts
-#' with an informative error.
+#' Uses the cached copy when it is fresh. If Ofgem cannot be reached and an
+#' older copy exists, warns and returns that; otherwise aborts. Errors have
+#' class "readofgem_error" and one of
+#'   readofgem_not_found   nothing at this address (404, 410)
+#'   readofgem_http        any other error status, or a reply that is not the
+#'                         kind of file asked for
+#'   readofgem_connection  no answer
 #' @noRd
 ofgem_fetch <- function(url, refresh = FALSE, ext = NULL, what = "Ofgem data") {
   path <- file.path(ofgem_cache_dir(), ofgem_cache_name(url, ext))
   if (!isTRUE(refresh) && ofgem_is_fresh(path)) return(path)
 
-  tmp <- paste0(path, ".part")
+  # A name of its own, so that two sessions cannot write to the same file.
+  tmp <- tempfile("readofgem_dl_", tmpdir = dirname(path))
   on.exit(unlink(tmp, force = TRUE), add = TRUE)
-  resp <- tryCatch(
-    httr2::req_perform(ofgem_request(url), path = tmp),
-    error = function(e) e
-  )
+  host <- sub("^https?://([^/]+).*$", "\\1", url)
+  resp <- tryCatch(httr2::req_perform(ofgem_request(url), path = tmp),
+                   error = function(e) e)
 
-  failed <- NULL
+  problem <- NULL
+  hint <- NULL
+  class <- "readofgem_http"
   if (inherits(resp, "error")) {
-    failed <- conditionMessage(resp)
-  } else if (httr2::resp_status(resp) >= 400L) {
-    failed <- paste0("HTTP ", httr2::resp_status(resp), " ",
-                     httr2::resp_status_desc(resp))
-  } else if (!file.exists(tmp) || file.size(tmp) == 0L) {
-    failed <- "empty response"
+    cause <- conditionMessage(resp$parent %||% resp)
+    problem <- paste0("The connection to ", host, " failed: ",
+                      strsplit(cause, "\n", fixed = TRUE)[[1L]][1L])
+    class <- "readofgem_connection"
+  } else {
+    status <- httr2::resp_status(resp)
+    if (status >= 400L) {
+      problem <- paste0(host, " answered with HTTP ", status, ".")
+      if (status %in% c(404L, 410L)) class <- "readofgem_not_found"
+      wait <- httr2::resp_retry_after(resp)
+      if (!is.na(wait)) {
+        hint <- paste("It asks for a wait of", ceiling(wait),
+                      "seconds before the next try.")
+      }
+    } else {
+      # Mocked responses carry the body rather than a file path.
+      if (!file.exists(tmp) && httr2::resp_has_body(resp)) {
+        writeBin(httr2::resp_body_raw(resp), tmp)
+      }
+      problem <- ofgem_bad_file(tmp, tools::file_ext(path))
+    }
   }
 
-  if (!is.null(failed)) {
+  if (!is.null(problem)) {
     if (file.exists(path) && file.size(path) > 0L) {
+      saved <- format(file.info(path)$mtime, "%Y-%m-%d %H:%M")
       cli::cli_warn(c(
-        "Could not refresh {what} from Ofgem; using the cached copy.",
-        "x" = failed,
-        "i" = "Cached {format(file.info(path)$mtime, '%Y-%m-%d %H:%M')}."
-      ))
+        "Could not refresh {what}. Using the copy saved on {saved}.",
+        "x" = "{problem}",
+        "i" = if (!is.null(hint)) "{hint}"
+      ), class = "readofgem_stale")
       return(path)
     }
     cli::cli_abort(c(
-      "Could not download {what} from Ofgem.",
-      "x" = failed,
-      "i" = "URL: {.url {url}}",
-      "i" = "Check your connection, or try again later if Ofgem's site is down."
-    ), call = NULL)
+      "Could not download {what}.",
+      "x" = "{problem}",
+      "i" = if (!is.null(hint)) "{hint}",
+      "i" = "Address: {.url {url}}"
+    ), class = c(class, "readofgem_error"), call = NULL)
   }
 
-  file.copy(tmp, path, overwrite = TRUE)
+  if (!suppressWarnings(file.rename(tmp, path)) &&
+        !file.copy(tmp, path, overwrite = TRUE)) {
+    cli::cli_abort("Could not write to {.path {path}}.", class = "readofgem_error",
+                   call = NULL)
+  }
   path
+}
+
+#' Why a downloaded file is not what its name says, or NULL when it is fine.
+#' @noRd
+ofgem_bad_file <- function(path, ext) {
+  if (!file.exists(path) || file.size(path) == 0L) return("The reply was empty.")
+  start <- readBin(path, "raw", 512L)
+  text <- rawToChar(start[start > as.raw(0L) & start < as.raw(128L)])
+  html <- grepl("^[[:space:]]*<(!doctype|html|head)", text, ignore.case = TRUE)
+  if (ext %in% c("xlsx", "xlsm")) {
+    # A spreadsheet is a zip archive with its index at the end, so one that
+    # was cut short cannot be listed.
+    whole <- tryCatch(nrow(utils::unzip(path, list = TRUE)) > 0L,
+                      error = function(e) FALSE, warning = function(w) FALSE)
+    if (!whole) return("The reply was not a complete spreadsheet.")
+  } else if (ext == "json" && !grepl("^[[:space:]]*[[{]", text)) {
+    return("The reply was not JSON.")
+  } else if (ext == "js" && html) {
+    return("The reply was a web page, not a chart.")
+  } else if (ext == "html" && !grepl("<", text, fixed = TRUE)) {
+    return("The reply was not a web page.")
+  }
+  NULL
 }
 
 #' Read a cached text file as one UTF-8 string.

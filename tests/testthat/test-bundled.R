@@ -30,10 +30,47 @@ test_that("ofgem_rfpr() reproduces Ofgem's presentation tab", {
   expect_equal(round(v$value, 4), c(0.1148, 0.0360))
 })
 
+test_that("each row names the cell it came from", {
+  # Read from the workbooks with openpyxl: report, sheet, cell, row label,
+  # value.
+  cells <- list(
+    list("2024-25", "Cadent", "F12", "Totex outperformance", -0.01848350163307),
+    list("2024-25", "UKPN", "K12", "Allowed Equity Return", 0.05466597611491642),
+    list("2023-24", "GD", "D11", "Allowed Equity Return", 0.045181881),
+    list("2023-24", "SHET", "D96", "Latest Totex actuals/forecast", 602.4218639899834),
+    list("2024-25", "RAV-Gearing", "C7", "NPV-neutral equity element of RAV", 3893.6839342307812)
+  )
+  d <- ofgem_rfpr(report = "all")
+  for (x in cells) {
+    r <- d[d$report == x[[1]] & d$sheet == x[[2]] & d$cell == x[[3]], ]
+    expect_identical(r$measure, x[[4]])
+    expect_equal(r$value, x[[5]])
+  }
+  expect_false(anyDuplicated(d[c("report", "sheet", "cell")]) > 0L)
+})
+
+test_that("money values are in the price base of the price control", {
+  # The 2023-24 workbook labels SHET's totex 2009-10 prices, but the 2024-25
+  # one gives the same spending as 2018-19 prices.
+  d <- ofgem_rfpr(report = "all")
+  expect_setequal(unique(d$unit), c("ratio", "GBPm 2018-19 prices", "GBPm 2020-21 prices"))
+  money <- d[d$unit != "ratio", ]
+  expect_identical(money$unit == "GBPm 2020-21 prices", money$sector == "ED")
+  s <- d[d$licensee == "SHET" & d$table == "totex" & d$period == "2021-22" &
+           d$measure == "Latest Totex actuals/forecast", ]
+  expect_equal(s$value[1], s$value[2], tolerance = 1e-5)
+})
+
 test_that("filters accept sector names and reject unknown values", {
   expect_identical(unique(ofgem_rfpr(sector = "electricity distribution")$sector), "ED")
   expect_error(ofgem_rfpr(licensee = "Nobody"), "Unknown")
   expect_error(ofgem_rfpr(report = "1999-00"), "Unknown")
+  expect_error(ofgem_rfpr(report = NA), "Unknown")
+  expect_error(ofgem_rfpr(licensee = character(0)), "empty")
+  expect_identical(ofgem_rfpr(report = NULL), ofgem_rfpr(report = "all"))
+  expect_identical(ofgem_rfpr(report = c("latest", "2023-24")), ofgem_rfpr(report = "all"))
+  # A valid pair with nothing in common is an empty table, not an unknown value.
+  expect_identical(nrow(ofgem_rfpr(sector = "GD", licensee = "UKPN")), 0L)
 })
 
 test_that("ofgem_riio() covers every price control with sources", {
@@ -47,6 +84,25 @@ test_that("ofgem_riio() covers every price control with sources", {
   expect_equal(coe$value, 0.0612)
   expect_false(any(ofgem_riio(appeals = FALSE)$appeal))
   expect_true(any(w$appeal))
+  expect_error(ofgem_riio(appeals = "yes"), "TRUE")
+})
+
+test_that("ofgem_riio() credits the CMA only with what it decided", {
+  cma <- ofgem_riio()
+  cma <- cma[cma$appeal, ]
+  # The 2026 appeals on RIIO-GD3 were not about the cost of capital.
+  expect_setequal(unique(cma$price_control), c("RIIO-T2", "RIIO-GD2"))
+  expect_identical(unique(cma$decision_date), as.Date("2021-10-28"))
+  wacc <- cma[cma$parameter == "wacc_vanilla", ]
+  expect_identical(unique(wacc$source_id), "ukrn_2024")
+  expect_equal(wacc$value, c(0.0291, 0.0291))
+})
+
+test_that("ofgem_riio() states the basis of the RIIO-3 values", {
+  r3 <- ofgem_riio(c("RIIO-ET3", "RIIO-GT3", "RIIO-GD3"))
+  expect_identical(unique(r3$basis[r3$parameter == "cost_of_debt"]), "semi_nominal")
+  expect_identical(unique(r3$basis[r3$parameter == "cost_of_equity"]), "real_cpih")
+  expect_setequal(r3$basis[r3$parameter == "wacc_vanilla"], c("semi_nominal", "real_cpih", "nominal"))
 })
 
 test_that("ofgem_companies() lists every RFPR licensee group", {
@@ -56,6 +112,12 @@ test_that("ofgem_companies() lists every RFPR licensee group", {
   expect_false(anyDuplicated(co$licensee) > 0)
   expect_true(all(nchar(co$company_number) %in% c(8L)))
   expect_identical(unique(ofgem_companies("GT")$group), "NGGT")
+  expect_true(all(co$source_id %in% ofgem_sources("companies")$source_id))
+  # Every row rests on a document published in 2026.
+  expect_true(all(format(co$source_date, "%Y") == "2026"))
+  # The four owners' shares in note 26 of the accounts to March 2026.
+  wwu <- co$owner_detail[co$group == "WWU"]
+  for (x in c("39%", "36%", "22%", "3%")) expect_match(wwu, x, fixed = TRUE)
 })
 
 test_that("ofgem_sources() describes every source once", {

@@ -1,7 +1,4 @@
-test_that("JSON and HTML unescaping", {
-  expect_identical(readofgem:::ofgem_json_unescape("a\\nb\\u003Cp\\u003E\\/\\\""), "a\nb<p>/\"")
-  expect_identical(readofgem:::ofgem_json_unescape(NA_character_), NA_character_)
-  expect_identical(readofgem:::ofgem_json_unescape(character(0)), character(0))
+test_that("HTML unescaping", {
   expect_identical(readofgem:::ofgem_html_unescape("&quot;x&quot; &amp; &#39;y&#39; &amp;quot;"),
                    "\"x\" & 'y' &quot;")
   expect_identical(readofgem:::ofgem_strip_html("<p>One</p><p>two&nbsp; three</p>"),

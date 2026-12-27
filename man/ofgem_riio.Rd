@@ -19,8 +19,9 @@ or \code{"RIIO-GD3"}.}
 Full names are also accepted.}
 
 \item{parameter}{Optional parameter(s): \code{"cost_of_equity"},
-\code{"cost_of_debt"}, \code{"wacc_vanilla"}, \code{"notional_gearing"} or
-\code{"outperformance_adjustment"} (and any others listed in the table).}
+\code{"outperformance_adjustment"} (the RIIO-2 deduction from the cost of
+equity), \code{"allowed_return_on_equity"} (the cost of equity less the
+deduction), \code{"cost_of_debt"}, \code{"wacc_vanilla"} or \code{"notional_gearing"}.}
 
 \item{appeals}{If \code{TRUE} (the default), include rows from CMA appeal
 decisions. Their \code{decision} column names the appeal.}
@@ -42,15 +43,26 @@ with the outcomes of appeals to the Competition and Markets Authority
 (CMA) as separate, tagged rows.
 }
 \details{
-Values are as published, on the basis stated in \code{basis}. RIIO-1 values
-are real (RPI-deflated); RIIO-2 and RIIO-3 values are real (CPIH-
-deflated). Cost of debt in RIIO-1, RIIO-2 and RIIO-3 is indexed and moves
-each year, so the single value here is the one Ofgem quoted at the
-decision; \code{estimate_type} and \code{note} say which. Cost of equity is
-post-tax at the notional gearing. Each row carries the URL and the table
-or page of its source. One value, the RIIO-2 WACC after the 2021 appeal,
-is not stated by the CMA and comes from the UK Regulators Network's
-annual cost of capital report; its \code{note} shows the arithmetic.
+Values are as published, on the basis stated in \code{basis}, so compare like
+with like. RIIO-1 values are real, deflated by RPI. RIIO-2 values and the
+RIIO-3 cost of equity are real, deflated by CPIH. In RIIO-3 the cost of
+debt, and with it the WACC, is semi-nominal: the part of the debt that is
+not index-linked is allowed a nominal return. Ofgem also gives the RIIO-3
+WACC in real (CPIH) and in nominal terms, as rows of their own.
+
+The cost of debt is indexed and moves each year, so the single value here
+is the one Ofgem quoted at the decision; \code{estimate_type} and \code{note} say
+which. Cost of equity is post-tax at the notional gearing. Each row
+carries the URL and the table or page of its source.
+
+In October 2021 the CMA removed the outperformance deduction from the
+RIIO-2 return on equity for transmission and gas distribution. It did not
+publish a WACC. The one in the table for gas transmission, Cadent and SGN
+Southern (2.91\%) is that of the UK Regulators Network's annual cost of
+capital report. For the other licensees the WACC of December 2020 is the
+only one in the table, and its \code{note} gives the arithmetic without the
+deduction. The appeals on RIIO-GD3, decided in October 2026, were not
+about the cost of capital, so they have no rows.
 }
 \examples{
 w <- ofgem_riio(parameter = "cost_of_equity")

@@ -12,17 +12,17 @@ ofgem_price_cap(table = c("levels", "components"), refresh = FALSE)
 \item{refresh}{If \code{TRUE}, download again even if a cached copy is fresh.}
 }
 \value{
-A data frame. For \code{"levels"}: \code{period}, \code{start}, \code{end},
-\code{payment_method} (\code{"other"}, Ofgem's "Other Payment Method", mainly
-direct debit and the headline cap; \code{"standard_credit"};
+A data frame with the address of the workbook in
+\code{attr(x, "source")}. For \code{"levels"}: \code{period}, \code{start}, \code{end},
+\code{indicative} (\code{TRUE} where nobody was charged under the level),
+\code{payment_method} (\code{"direct_debit"}, \code{"standard_credit"} or
 \code{"prepayment"}), \code{fuel}, \code{metering}, \code{region}, \code{nil_gbp} and
 \code{benchmark_gbp} (GBP per customer per year, excluding VAT),
 \code{benchmark_kwh}, \code{standing_charge_p_day} and \code{unit_rate_p_kwh}
 (pence, excluding VAT) and \code{vat_rate}. For \code{"components"}: \code{period},
 \code{start}, \code{end}, \code{indicative}, \code{payment_method}, \code{fuel} (including
 \code{"dual_fuel"}), \code{metering}, \code{consumption} (\code{"nil"} or \code{"benchmark"}),
-\code{component_code}, \code{component}, \code{group} and \code{value_gbp}. The source
-URL is stored in \code{attr(x, "source")}.
+\code{component_code}, \code{component}, \code{group} and \code{value_gbp}.
 }
 \description{
 Downloads the latest Annex 9 workbook ("Levelisation allowance
@@ -32,9 +32,26 @@ period.
 }
 \details{
 Ofgem renames the workbook between releases, so the link is found by
-pattern on the price cap page and the newest version is used. The
-workbook is cached; see \code{\link[=ofgem_cache_info]{ofgem_cache_info()}}.
+pattern on the price cap page and the newest version is used. If the
+newest cannot be read, an older one is used with a warning that names it.
+The workbook is cached; see \code{\link[=ofgem_cache_info]{ofgem_cache_info()}}.
 }
+\section{Payment methods}{
+
+Ofgem sets three levels. \code{"direct_debit"} is its "Other Payment Method",
+the level behind the headline figure: it covers direct debit and every
+way of paying that is not one of the other two. \code{"standard_credit"} is
+payment on receipt of a bill and \code{"prepayment"} is a prepayment meter.
+
+Until 31 December 2020 prepayment customers were under a separate cap,
+set by the Competition and Markets Authority. The workbook gives
+prepayment levels for those years too. From October 2019 the two caps had
+the same method and the same level. For January to September 2019 the
+workbook shows a level that nobody was charged under, and those rows have
+\code{indicative = TRUE}: at the typical consumption of the time it comes to
+GBP 1,293 a year for April 2019, when the prepayment cap was GBP 1,242.
+}
+
 \section{Levels}{
 
 \code{table = "levels"} reads sheets 2a to 2c, which give the cap for each
@@ -46,13 +63,17 @@ Ofgem then aligned it with typical consumption (2,700, 3,900 and 11,500
 kWh from January 2026; 2,500, 3,400 and 9,500 kWh from July 2026). The
 revisions are read from sheet 1c of the workbook, so later changes are
 picked up. The nil level is the annual standing charge; the unit rate is
-the difference divided by the benchmark consumption. A "GB average" row is the simple mean of the 14 regions,
-as Ofgem computes it. Levels exclude VAT; \code{vat_rate} gives the rate
-Ofgem applied in each period (zero for electricity from October 2026 to
-March 2027).
+the difference divided by the benchmark consumption. A "GB average" row
+is the simple mean of the 14 regions, as Ofgem computes it.
 
-From October 2022 to June 2023 most households paid the lower Energy
-Price Guarantee rather than the cap.
+Levels exclude VAT. \code{vat_rate} is worked out from the workbook's totals
+with and without VAT and differs between fuels and periods: electricity
+has none from October 2026, which Ofgem's rates page says lasts until
+June 2027.
+
+The cap is not always what households paid. From October 2022 to June
+2023 the government's Energy Price Guarantee held most bills below it,
+and prepayment customers had that support until March 2024.
 }
 
 \section{Components}{
@@ -60,14 +81,19 @@ Price Guarantee rather than the cap.
 \code{table = "components"} reads sheet 1b, the GB average cost stack by
 payment method and fuel at nil and benchmark consumption (Ofgem's
 "typical consumption" rows in that sheet are at the benchmark
-consumption of each period). Components are Ofgem's allowance codes: direct fuel and
-capacity market (wholesale), policy, network, operating costs (from
-July 2025 split into core operating costs, debt-related costs and
-industry charges), smart metering, payment method adjustments, EBIT,
-headroom and levelisation. The \code{group} column is a convenience grouping
-added by this package. Periods before January 2019 are Ofgem's
-indicative levels for dates before the cap applied and are flagged in
-\code{indicative}.
+consumption of each period). Components are Ofgem's allowance codes:
+direct fuel and capacity market (wholesale), policy, network, operating
+costs (from July 2025 split into core operating costs, debt-related costs
+and industry charges), smart metering, payment method adjustments, EBIT,
+headroom and levelisation. Network costs include the levy that paid for
+failed suppliers. The \code{group} column is a convenience grouping added by
+this package. Leave out the rows with \code{group == "total"} when you add up.
+
+The sheet goes back to April 2017, before there was a cap. Those periods
+have \code{indicative = TRUE}. It labels the first cap period "October 2018 -
+March 2019", though the cap began on 1 January 2019 and the levels are
+those of January to March 2019. That period has its real dates here, so
+the two tables join on \code{start}.
 }
 
 \examples{
@@ -76,7 +102,7 @@ op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 if (requireNamespace("readxl", quietly = TRUE)) {
   cap <- try(ofgem_price_cap())
   if (!inherits(cap, "try-error")) {
-    head(cap[cap$region == "GB average" & cap$payment_method == "other", ])
+    head(cap[cap$region == "GB average" & cap$payment_method == "direct_debit", ])
   }
 }
 options(op)

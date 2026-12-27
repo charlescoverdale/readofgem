@@ -13,7 +13,9 @@ A list with elements \code{dir}, \code{n_files}, \code{size_bytes} and \code{fil
 \description{
 Lists the files that live functions have downloaded from Ofgem. The
 cache lives in \code{tools::R_user_dir("readofgem", "cache")} unless the
-\code{readofgem.cache_dir} option points elsewhere.
+\code{readofgem.cache_dir} option points elsewhere. A saved file is used for 24
+hours, or for the number of hours in the \code{readofgem.cache_max_age} option;
+\code{refresh = TRUE} in any function that downloads fetches a new one.
 }
 \examples{
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))

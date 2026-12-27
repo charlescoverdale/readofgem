@@ -14,8 +14,9 @@ contains it (case-insensitive), for example \code{"disconnection"}.}
 }
 \value{
 A data frame with columns \code{indicator} (chart title), \code{chart_id},
-\code{category}, \code{date}, \code{series} and \code{value}. \code{category} keeps the
-original first column (for example \code{"Q3 2012"} or a supplier name);
+\code{category}, \code{date}, \code{series}, \code{value} and \code{axis} (the label of the
+chart's vertical axis, which usually gives the unit). \code{category} keeps
+the original first column (for example \code{"Q3 2012"} or a supplier name);
 \code{date} is the first day of the quarter or month where there is one.
 }
 \description{
@@ -27,6 +28,11 @@ total value of domestic debt and arrears. Most series are quarterly from
 Q3 2012; some are by supplier.
 }
 \details{
+Ofgem uses "arrears" for what is owed by customers who have not paid a
+bill for more than 91 days and have no arrangement to repay it, and "debt"
+for what is owed by customers who are repaying it under one. Amounts owed
+are those on the last day of the quarter.
+
 The page's charts are found afresh on each call, so new indicators are
 picked up when Ofgem adds them. Each chart is read with
 \code{\link[=ofgem_indicator]{ofgem_indicator()}}.

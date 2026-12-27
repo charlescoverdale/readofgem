@@ -24,8 +24,12 @@ Gas and electricity network licensees in Great Britain, with the group
 each belongs to, the licence areas it covers and its ultimate owners.
 }
 \details{
-Ownership changes. The \code{source_date} column gives the date the owner
-information was checked against its source.
+Ownership is that stated in each licensee's latest accounts when the
+table was built (December 2026), or in its group's annual report. It
+changes: \code{source_date} is the date of the source.
+
+Independent network operators and offshore transmission owners, which
+also hold licences, are not in the table.
 }
 \examples{
 ofgem_companies(sector = "ED")[, c("group", "licensee", "owner_group")]

@@ -2,7 +2,8 @@
 # ofgem_companies() and ofgem_sources().
 #
 # Run from the package root: source("data-raw/build_sysdata.R"). Needs
-# readxl and an internet connection (it downloads the RFPR workbooks).
+# readxl and an internet connection: it downloads the RFPR workbooks, unless
+# the environment variable READOFGEM_RFPR_DIR names a folder that holds them.
 #
 # Inputs:
 #   data-raw/rfpr.R               parser for the RFPR supporting data files
@@ -29,9 +30,13 @@ read_csv <- function(path) {
 
 # RFPR -------------------------------------------------------------------
 
-b <- build_rfpr(file.path(tempdir(), "readofgem-rfpr"))
+b <- build_rfpr(Sys.getenv("READOFGEM_RFPR_DIR", file.path(tempdir(), "readofgem-rfpr")))
 ofgem_rfpr_data <- b$rfpr
 utils::write.csv(b$checks, "data-raw/rfpr_checks.csv", row.names = FALSE)
+# Three checks fail, and each has been looked into: the two Cadent totals for
+# 2023-24, because the summary tab counts one component twice (see
+# rore_copies()), and NGED's equity RAV for 2023-24, where Ofgem's summary
+# sheet (3,642) differs from the mean of its own yearly figures (3,659).
 cat("RFPR checks passed:", sum(b$checks$ok, na.rm = TRUE), "of", nrow(b$checks), "\n")
 
 rfpr_sources <- data.frame(

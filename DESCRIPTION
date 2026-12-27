@@ -16,20 +16,23 @@ Description: Access public data from 'Ofgem', the energy regulator for Great
     capital from 'RIIO-1' to 'RIIO-3' including the outcomes of appeals to the
     Competition and Markets Authority, and network licensees and their owners,
     each value with its source. Also computes annual household energy
-    bills under any price cap period.
+    bills under the price cap since January 2019.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.1.0)
 Imports:
     cli (>= 3.6.0),
-    httr2 (>= 1.0.0),
-    tools
+    httr2 (>= 1.2.2),
+    jsonlite,
+    tools,
+    utils
 Suggests:
     knitr,
     readxl (>= 1.4.0),
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://charlescoverdale.github.io/readofgem/,

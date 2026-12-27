@@ -29,14 +29,17 @@ notional gearing from RIIO-1 to RIIO-3.
 \item \code{\link[=ofgem_companies]{ofgem_companies()}}: network licensees and their owners.
 }
 
-\code{\link[=ofgem_bill]{ofgem_bill()}} computes an annual bill under any cap period.
+\code{\link[=ofgem_bill]{ofgem_bill()}} computes an annual bill under any cap period from January
+2019.
 }
 \section{Licence and attribution}{
 
 Ofgem publishes its data under the Open Government Licence v3.0. Ofgem
-states that its retail and wholesale market indicators are not intended
-for commercial use. Attribute data as "Contains Ofgem data licensed under
-the Open Government Licence v3.0".
+states that its retail and wholesale market indicators "are not intended
+for use or to be relied on for any commercial purposes", and that the
+workbook behind \code{\link[=ofgem_price_cap]{ofgem_price_cap()}} is not intended for use as an index
+in a financial instrument or contract, or as a benchmark. Attribute data
+as "Contains Ofgem data licensed under the Open Government Licence v3.0".
 }
 
 \section{Options}{

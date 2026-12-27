@@ -4,7 +4,10 @@
 ofgem_cache_dir <- function() {
   d <- getOption("readofgem.cache_dir",
                  default = tools::R_user_dir("readofgem", "cache"))
-  if (!dir.exists(d)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(d) && !dir.create(d, recursive = TRUE, showWarnings = FALSE)) {
+    cli::cli_abort("Could not create the cache folder {.path {d}}.",
+                   class = "readofgem_error", call = NULL)
+  }
   d
 }
 
@@ -12,7 +15,9 @@ ofgem_cache_dir <- function() {
 #'
 #' Lists the files that live functions have downloaded from Ofgem. The
 #' cache lives in `tools::R_user_dir("readofgem", "cache")` unless the
-#' `readofgem.cache_dir` option points elsewhere.
+#' `readofgem.cache_dir` option points elsewhere. A saved file is used for 24
+#' hours, or for the number of hours in the `readofgem.cache_max_age` option;
+#' `refresh = TRUE` in any function that downloads fetches a new one.
 #'
 #' @return A list with elements `dir`, `n_files`, `size_bytes` and `files`
 #'   (a data frame of file name, size in bytes and modification time).
@@ -50,7 +55,7 @@ ofgem_cache_info <- function() {
   if (normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)) {
     return(files)
   }
-  pattern <- "^(www\\.ofgem\\.gov\\.uk|app\\.everviz\\.com)_"
+  pattern <- "^(www\\.ofgem\\.gov\\.uk|app\\.everviz\\.com|readofgem_dl)_"
   files[grepl(pattern, basename(files)) & !dir.exists(files)]
 }
 

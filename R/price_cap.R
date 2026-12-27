@@ -98,8 +98,9 @@ ofgem_parse_period <- function(x) {
   })
   start <- as.Date(vapply(out, `[`, numeric(1L), 1L), origin = "1970-01-01")
   end <- as.Date(vapply(out, `[`, numeric(1L), 2L), origin = "1970-01-01")
-  label <- ifelse(is.na(start), NA_character_,
-                  paste(format(start, "%B %Y"), "-", format(end, "%B %Y")))
+  # month.name, since format(x, "%B") writes months in the user's language.
+  my <- function(d) paste(month.name[as.POSIXlt(d)$mon + 1L], format(d, "%Y"))
+  label <- ifelse(is.na(start), NA_character_, paste(my(start), "-", my(end)))
   data.frame(period = label, start = start, end = end, stringsAsFactors = FALSE)
 }
 
@@ -116,7 +117,7 @@ ofgem_price_cap_files <- function(refresh = FALSE) {
     cli::cli_abort(c(
       "Found no spreadsheet links on Ofgem's price cap page.",
       "i" = "The page layout may have changed: {.url {OFGEM_PRICE_CAP_PAGE}}"
-    ), call = NULL)
+    ), class = "readofgem_error", call = NULL)
   }
   decoded <- ofgem_url_decode(hrefs)
   data.frame(
@@ -139,7 +140,7 @@ ofgem_annex9_candidates <- function(files) {
     cli::cli_abort(c(
       "Found no Annex 9 workbook on Ofgem's price cap page.",
       "i" = "The file naming may have changed: {.url {OFGEM_PRICE_CAP_PAGE}}"
-    ), call = NULL)
+    ), class = "readofgem_error", call = NULL)
   }
   ver <- regmatches(tolower(cand$file), regexec("v([0-9]+)\\.([0-9]+)", tolower(cand$file)))
   cand$version <- vapply(ver, function(v) {
@@ -199,7 +200,7 @@ ofgem_parse_cap_levels <- function(m, payment_method) {
 ofgem_parse_cap_components <- function(m) {
   m[is.na(m)] <- ""
   m <- trimws(m)
-  pay_lab <- c("other payment method" = "other", "standard credit" = "standard_credit",
+  pay_lab <- c("other payment method" = "direct_debit", "standard credit" = "standard_credit",
                "ppm" = "prepayment", "prepayment" = "prepayment")
   fuel_rx <- "^(Electricity: Single-Rate|Electricity: Multi-Register|Gas$|Dual fuel)"
   cons_rx <- "^(Nil|Typical|Benchmark) consumption"
@@ -263,16 +264,40 @@ ofgem_parse_cap_components <- function(m) {
   idx <- match(out$component_code, OFGEM_CAP_COMPONENTS$code)
   out$component <- ifelse(is.na(idx), out$component_code, OFGEM_CAP_COMPONENTS$component[idx])
   out$group <- ifelse(is.na(idx), "other", OFGEM_CAP_COMPONENTS$group[idx])
-  out$indicative <- out$start < as.Date("2019-01-01")
+  # Ofgem labels the first cap period (January to March 2019) in this sheet
+  # as October 2018 to March 2019, the period its costs were assessed for.
+  # Give it the dates it has in the level sheets, so that the tables join.
+  first <- out$start == as.Date("2018-10-01") & out$end == as.Date("2019-03-31")
+  out$start[first] <- OFGEM_CAP_START
+  out$period[first] <- "January 2019 - March 2019"
+  out$indicative <- ofgem_is_indicative(out$start, out$payment_method)
   out[, c("period", "start", "end", "indicative", "payment_method", "fuel",
           "metering", "consumption", "component_code", "component", "group",
           "value_gbp")]
 }
 
+#' First day of the default tariff cap, and the first day on which its
+#' prepayment level is the one customers had. Until 31 December 2020 they
+#' were under a cap set by the Competition and Markets Authority, whose
+#' method was brought into line with this one from 1 October 2019. The
+#' levels agree from then on (GBP 1,217 in October 2019, 1,164 in April 2020
+#' and 1,070 in October 2020 at the typical consumption of the time) but not
+#' before (GBP 1,293 here and 1,242 announced for April 2019).
+#' @noRd
+OFGEM_CAP_START <- as.Date("2019-01-01")
+OFGEM_PPM_START <- as.Date("2019-10-01")
+
+#' Levels that Ofgem publishes but that nobody was charged under.
+#' @noRd
+ofgem_is_indicative <- function(start, payment_method) {
+  start < OFGEM_CAP_START |
+    (payment_method == "prepayment" & start < OFGEM_PPM_START)
+}
+
 #' VAT rate by fuel and period, from the ratio of the totals in 1b.
 #' @noRd
 ofgem_cap_vat <- function(components) {
-  x <- components[components$payment_method == "other" &
+  x <- components[components$payment_method == "direct_debit" &
                     components$consumption == "benchmark" &
                     components$fuel %in% c("electricity", "gas") &
                     (is.na(components$metering) | components$metering == "single_rate") &
@@ -297,6 +322,14 @@ ofgem_price_cap_read <- function(refresh = FALSE) {
       ofgem_price_cap_parse(path)
     }, error = function(e) e)
     if (!inherits(res, "error")) {
+      if (i > 1L) {
+        # Never pass off an older workbook as the latest.
+        older <- cand$file[i]
+        cli::cli_warn(c(
+          "Could not read Ofgem's newest Annex 9 workbook. These levels come from an older one, {.file {older}}, and may miss recent periods.",
+          ofgem_bullets(ofgem_cli_escape(errors), "x")
+        ), class = "readofgem_older_workbook")
+      }
       res$source <- url
       return(res)
     }
@@ -304,9 +337,9 @@ ofgem_price_cap_read <- function(refresh = FALSE) {
   }
   cli::cli_abort(c(
     "Could not read the price cap levels from Ofgem's Annex 9 workbook.",
-    ofgem_bullets(errors, "x"),
+    ofgem_bullets(ofgem_cli_escape(errors), "x"),
     "i" = "The workbook layout may have changed: {.url {OFGEM_PRICE_CAP_PAGE}}"
-  ), call = NULL)
+  ), class = "readofgem_error", call = NULL)
 }
 
 #' Parse a downloaded Annex 9 workbook into levels and components.
@@ -324,7 +357,7 @@ ofgem_price_cap_parse <- function(path) {
   }
   components <- ofgem_parse_cap_components(ofgem_read_sheet(path, s1b))
   lev <- ofgem_rbind(list(
-    ofgem_parse_cap_levels(ofgem_read_sheet(path, s_other), "other"),
+    ofgem_parse_cap_levels(ofgem_read_sheet(path, s_other), "direct_debit"),
     ofgem_parse_cap_levels(ofgem_read_sheet(path, s_sc), "standard_credit"),
     ofgem_parse_cap_levels(ofgem_read_sheet(path, s_ppm), "prepayment")
   ))
@@ -396,7 +429,7 @@ ofgem_benchmark_for <- function(fuel_code, start, bench) {
 #' region; add GB averages, standing charges, unit rates and VAT.
 #' @noRd
 ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) {
-  lev <- lev[lev$start >= as.Date("2019-01-01"), , drop = FALSE]
+  lev <- lev[lev$start >= OFGEM_CAP_START, , drop = FALSE]
   key <- c("period", "start", "end", "payment_method", "fuel_code", "region")
   nil <- lev[lev$consumption == "nil", c(key, "value")]
   ben <- lev[lev$consumption == "benchmark", c(key, "value")]
@@ -431,11 +464,12 @@ ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) 
   w$region <- factor(w$region, levels = c(OFGEM_REGIONS, "GB average",
                                           setdiff(unique(w$region), c(OFGEM_REGIONS, "GB average"))))
   w$payment_method <- factor(w$payment_method,
-                             levels = c("other", "standard_credit", "prepayment"))
+                             levels = c("direct_debit", "standard_credit", "prepayment"))
   w <- w[order(w$start, w$payment_method, w$fuel_code, w$region), , drop = FALSE]
   w$region <- as.character(w$region)
   w$payment_method <- as.character(w$payment_method)
-  out <- w[, c("period", "start", "end", "payment_method", "fuel", "metering",
+  w$indicative <- ofgem_is_indicative(w$start, w$payment_method)
+  out <- w[, c("period", "start", "end", "indicative", "payment_method", "fuel", "metering",
                "region", "nil_gbp", "benchmark_gbp", "benchmark_kwh",
                "standing_charge_p_day", "unit_rate_p_kwh", "vat_rate")]
   rownames(out) <- NULL
@@ -450,8 +484,23 @@ ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) 
 #' period.
 #'
 #' Ofgem renames the workbook between releases, so the link is found by
-#' pattern on the price cap page and the newest version is used. The
-#' workbook is cached; see [ofgem_cache_info()].
+#' pattern on the price cap page and the newest version is used. If the
+#' newest cannot be read, an older one is used with a warning that names it.
+#' The workbook is cached; see [ofgem_cache_info()].
+#'
+#' @section Payment methods:
+#' Ofgem sets three levels. `"direct_debit"` is its "Other Payment Method",
+#' the level behind the headline figure: it covers direct debit and every
+#' way of paying that is not one of the other two. `"standard_credit"` is
+#' payment on receipt of a bill and `"prepayment"` is a prepayment meter.
+#'
+#' Until 31 December 2020 prepayment customers were under a separate cap,
+#' set by the Competition and Markets Authority. The workbook gives
+#' prepayment levels for those years too. From October 2019 the two caps had
+#' the same method and the same level. For January to September 2019 the
+#' workbook shows a level that nobody was charged under, and those rows have
+#' `indicative = TRUE`: at the typical consumption of the time it comes to
+#' GBP 1,293 a year for April 2019, when the prepayment cap was GBP 1,242.
 #'
 #' @section Levels:
 #' `table = "levels"` reads sheets 2a to 2c, which give the cap for each
@@ -463,40 +512,49 @@ ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) 
 #' kWh from January 2026; 2,500, 3,400 and 9,500 kWh from July 2026). The
 #' revisions are read from sheet 1c of the workbook, so later changes are
 #' picked up. The nil level is the annual standing charge; the unit rate is
-#' the difference divided by the benchmark consumption. A "GB average" row is the simple mean of the 14 regions,
-#' as Ofgem computes it. Levels exclude VAT; `vat_rate` gives the rate
-#' Ofgem applied in each period (zero for electricity from October 2026 to
-#' March 2027).
+#' the difference divided by the benchmark consumption. A "GB average" row
+#' is the simple mean of the 14 regions, as Ofgem computes it.
 #'
-#' From October 2022 to June 2023 most households paid the lower Energy
-#' Price Guarantee rather than the cap.
+#' Levels exclude VAT. `vat_rate` is worked out from the workbook's totals
+#' with and without VAT and differs between fuels and periods: electricity
+#' has none from October 2026, which Ofgem's rates page says lasts until
+#' June 2027.
+#'
+#' The cap is not always what households paid. From October 2022 to June
+#' 2023 the government's Energy Price Guarantee held most bills below it,
+#' and prepayment customers had that support until March 2024.
 #'
 #' @section Components:
 #' `table = "components"` reads sheet 1b, the GB average cost stack by
 #' payment method and fuel at nil and benchmark consumption (Ofgem's
 #' "typical consumption" rows in that sheet are at the benchmark
-#' consumption of each period). Components are Ofgem's allowance codes: direct fuel and
-#' capacity market (wholesale), policy, network, operating costs (from
-#' July 2025 split into core operating costs, debt-related costs and
-#' industry charges), smart metering, payment method adjustments, EBIT,
-#' headroom and levelisation. The `group` column is a convenience grouping
-#' added by this package. Periods before January 2019 are Ofgem's
-#' indicative levels for dates before the cap applied and are flagged in
-#' `indicative`.
+#' consumption of each period). Components are Ofgem's allowance codes:
+#' direct fuel and capacity market (wholesale), policy, network, operating
+#' costs (from July 2025 split into core operating costs, debt-related costs
+#' and industry charges), smart metering, payment method adjustments, EBIT,
+#' headroom and levelisation. Network costs include the levy that paid for
+#' failed suppliers. The `group` column is a convenience grouping added by
+#' this package. Leave out the rows with `group == "total"` when you add up.
+#'
+#' The sheet goes back to April 2017, before there was a cap. Those periods
+#' have `indicative = TRUE`. It labels the first cap period "October 2018 -
+#' March 2019", though the cap began on 1 January 2019 and the levels are
+#' those of January to March 2019. That period has its real dates here, so
+#' the two tables join on `start`.
 #'
 #' @param table `"levels"` (default) or `"components"`.
 #' @param refresh If `TRUE`, download again even if a cached copy is fresh.
-#' @return A data frame. For `"levels"`: `period`, `start`, `end`,
-#'   `payment_method` (`"other"`, Ofgem's "Other Payment Method", mainly
-#'   direct debit and the headline cap; `"standard_credit"`;
+#' @return A data frame with the address of the workbook in
+#'   `attr(x, "source")`. For `"levels"`: `period`, `start`, `end`,
+#'   `indicative` (`TRUE` where nobody was charged under the level),
+#'   `payment_method` (`"direct_debit"`, `"standard_credit"` or
 #'   `"prepayment"`), `fuel`, `metering`, `region`, `nil_gbp` and
 #'   `benchmark_gbp` (GBP per customer per year, excluding VAT),
 #'   `benchmark_kwh`, `standing_charge_p_day` and `unit_rate_p_kwh`
 #'   (pence, excluding VAT) and `vat_rate`. For `"components"`: `period`,
 #'   `start`, `end`, `indicative`, `payment_method`, `fuel` (including
 #'   `"dual_fuel"`), `metering`, `consumption` (`"nil"` or `"benchmark"`),
-#'   `component_code`, `component`, `group` and `value_gbp`. The source
-#'   URL is stored in `attr(x, "source")`.
+#'   `component_code`, `component`, `group` and `value_gbp`.
 #' @family price cap
 #' @export
 #' @examples
@@ -505,13 +563,14 @@ ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) 
 #' if (requireNamespace("readxl", quietly = TRUE)) {
 #'   cap <- try(ofgem_price_cap())
 #'   if (!inherits(cap, "try-error")) {
-#'     head(cap[cap$region == "GB average" & cap$payment_method == "other", ])
+#'     head(cap[cap$region == "GB average" & cap$payment_method == "direct_debit", ])
 #'   }
 #' }
 #' options(op)
 #' }
 ofgem_price_cap <- function(table = c("levels", "components"), refresh = FALSE) {
-  table <- match.arg(table)
+  table <- ofgem_one_of(table[1L], c("levels", "components"), "table")
+  ofgem_check_flag(refresh, "refresh")
   res <- ofgem_price_cap_read(refresh = refresh)
   out <- res[[table]]
   attr(out, "source") <- res$source

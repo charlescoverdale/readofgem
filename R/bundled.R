@@ -10,9 +10,11 @@ OFGEM_SECTOR_ALIASES <- c(
   "electricity distribution" = "ed", "electricity_distribution" = "ed"
 )
 
-ofgem_filter <- function(d, col, x, arg, aliases = NULL) {
+ofgem_filter <- function(d, col, x, arg, aliases = NULL, data = d) {
   if (is.null(x)) return(d)
-  choices <- sort(unique(d[[col]][!is.na(d[[col]])]))
+  # The choices are those of the whole table, not of the rows that earlier
+  # filters have left.
+  choices <- sort(unique(data[[col]][!is.na(data[[col]])]))
   keep <- ofgem_match_arg(x, choices, arg, aliases)
   d[d[[col]] %in% keep, , drop = FALSE]
 }
@@ -36,13 +38,15 @@ ofgem_finish <- function(d, dataset) {
 #' period). This table is read from the licensee backup sheets behind those
 #' views, so it holds every view: each year (actual or forecast), cumulative
 #' to the reporting year, and the whole RIIO-2 period, at notional and at
-#' actual gearing. Each row records the sheet and cell it came from; see
+#' actual gearing. Each row names the sheet and cell it came from; see
 #' [ofgem_sources()] for the files.
 #'
 #' Money values are in the price base each sector reports in: 2018-19
-#' prices for gas distribution and transmission (2009-10 prices for some
-#' SHET totex rows, as SHET reports them), 2020-21 prices for electricity
-#' distribution. RoRE rows are ratios (0.07 is 7%).
+#' prices for gas distribution and both transmission sectors, 2020-21 prices
+#' for electricity distribution. RoRE rows are ratios (0.07 is 7%). The
+#' 2023-24 workbook labels five SHET totex rows as 2009-10 prices. The next
+#' workbook gives the same spending as 2018-19 prices, so they are given as
+#' 2018-19 prices here.
 #'
 #' RIIO-2 runs from April 2021 to March 2026 for gas distribution and
 #' transmission, and from April 2023 to March 2028 for electricity
@@ -51,10 +55,16 @@ ofgem_finish <- function(d, dataset) {
 #' "Allowed Equity Return" excludes the Business Plan Incentive, which is a
 #' component of operational performance here; Ofgem's summary tables show
 #' "Allowed Equity Return + BPI". Each report restates earlier years, so
-#' compare figures within one `report`. In the 2023-24 report the Cadent and
-#' UKPN sheets repeat one component (an ODI and a penalty) in an unlabelled
-#' row that their totals count twice; the operational and total RoRE here
-#' count it once, as Ofgem's own 2023-24 summary does.
+#' compare figures within one `report`.
+#'
+#' Every value is that of its cell, with one exception. In the 2023-24
+#' report the Cadent and UKPN sheets repeat one component (an output
+#' delivery incentive and a penalty) in an unlabelled row that their totals
+#' count twice. The operational and total RoRE here count it once, so 14
+#' Cadent values (by up to 0.034 percentage points) and 12 UKPN values (by up
+#' to 0.036) differ from the cell they name. Ofgem's summary for that year
+#' counts UKPN's once but Cadent's twice, and so shows a total RoRE of 7.60%
+#' for Cadent over the RIIO-2 period, where this table has 7.57%.
 #'
 #' @param licensee Optional licensee code(s), for example `"Cadent"`,
 #'   `"NGET"` or `"UKPN"`. `"Sector"` gives the sector aggregate. Case is
@@ -67,7 +77,7 @@ ofgem_finish <- function(d, dataset) {
 #'   `"totex"` (totex allowance, actuals and out- or underperformance, by
 #'   licence area where reported) or `"rav_gearing"` (RAV and gearing
 #'   summary).
-#' @param report Reporting year: `"latest"` (the default, currently
+#' @param report Reporting year(s): `"latest"` (the default, currently
 #'   `"2024-25"`), `"2023-24"`, `"2024-25"` or `"all"`.
 #'
 #' @return A data frame with columns `report`, `sector`, `licensee`,
@@ -90,15 +100,16 @@ ofgem_rfpr <- function(licensee = NULL, sector = NULL, table = NULL,
                        report = "latest") {
   d <- ofgem_rfpr_data
   reports <- sort(unique(d$report))
-  if (length(report) == 1L && tolower(report) == "latest") {
-    report <- reports[length(reports)]
+  if (is.null(report)) report <- "all"
+  report <- ofgem_match_arg(report, c(reports, "latest", "all"), "report")
+  if (!"all" %in% report) {
+    report[report == "latest"] <- reports[length(reports)]
+    d <- d[d$report %in% report, , drop = FALSE]
   }
-  if (!(length(report) == 1L && tolower(report) == "all")) {
-    d <- ofgem_filter(d, "report", report, "report")
-  }
-  d <- ofgem_filter(d, "sector", sector, "sector", OFGEM_SECTOR_ALIASES)
-  d <- ofgem_filter(d, "licensee", licensee, "licensee")
-  d <- ofgem_filter(d, "table", table, "table")
+  all <- ofgem_rfpr_data
+  d <- ofgem_filter(d, "sector", sector, "sector", OFGEM_SECTOR_ALIASES, all)
+  d <- ofgem_filter(d, "licensee", licensee, "licensee", data = all)
+  d <- ofgem_filter(d, "table", table, "table", data = all)
   ofgem_finish(d, "rfpr")
 }
 
@@ -110,23 +121,35 @@ ofgem_rfpr <- function(licensee = NULL, sector = NULL, table = NULL,
 #' with the outcomes of appeals to the Competition and Markets Authority
 #' (CMA) as separate, tagged rows.
 #'
-#' Values are as published, on the basis stated in `basis`. RIIO-1 values
-#' are real (RPI-deflated); RIIO-2 and RIIO-3 values are real (CPIH-
-#' deflated). Cost of debt in RIIO-1, RIIO-2 and RIIO-3 is indexed and moves
-#' each year, so the single value here is the one Ofgem quoted at the
-#' decision; `estimate_type` and `note` say which. Cost of equity is
-#' post-tax at the notional gearing. Each row carries the URL and the table
-#' or page of its source. One value, the RIIO-2 WACC after the 2021 appeal,
-#' is not stated by the CMA and comes from the UK Regulators Network's
-#' annual cost of capital report; its `note` shows the arithmetic.
+#' Values are as published, on the basis stated in `basis`, so compare like
+#' with like. RIIO-1 values are real, deflated by RPI. RIIO-2 values and the
+#' RIIO-3 cost of equity are real, deflated by CPIH. In RIIO-3 the cost of
+#' debt, and with it the WACC, is semi-nominal: the part of the debt that is
+#' not index-linked is allowed a nominal return. Ofgem also gives the RIIO-3
+#' WACC in real (CPIH) and in nominal terms, as rows of their own.
+#'
+#' The cost of debt is indexed and moves each year, so the single value here
+#' is the one Ofgem quoted at the decision; `estimate_type` and `note` say
+#' which. Cost of equity is post-tax at the notional gearing. Each row
+#' carries the URL and the table or page of its source.
+#'
+#' In October 2021 the CMA removed the outperformance deduction from the
+#' RIIO-2 return on equity for transmission and gas distribution. It did not
+#' publish a WACC. The one in the table for gas transmission, Cadent and SGN
+#' Southern (2.91%) is that of the UK Regulators Network's annual cost of
+#' capital report. For the other licensees the WACC of December 2020 is the
+#' only one in the table, and its `note` gives the arithmetic without the
+#' deduction. The appeals on RIIO-GD3, decided in October 2026, were not
+#' about the cost of capital, so they have no rows.
 #'
 #' @param price_control Optional price control(s), for example `"RIIO-ED2"`
 #'   or `"RIIO-GD3"`.
 #' @param sector Optional sector(s): `"GD"`, `"GT"`, `"ET"` or `"ED"`.
 #'   Full names are also accepted.
 #' @param parameter Optional parameter(s): `"cost_of_equity"`,
-#'   `"cost_of_debt"`, `"wacc_vanilla"`, `"notional_gearing"` or
-#'   `"outperformance_adjustment"` (and any others listed in the table).
+#'   `"outperformance_adjustment"` (the RIIO-2 deduction from the cost of
+#'   equity), `"allowed_return_on_equity"` (the cost of equity less the
+#'   deduction), `"cost_of_debt"`, `"wacc_vanilla"` or `"notional_gearing"`.
 #' @param appeals If `TRUE` (the default), include rows from CMA appeal
 #'   decisions. Their `decision` column names the appeal.
 #'
@@ -145,11 +168,12 @@ ofgem_rfpr <- function(licensee = NULL, sector = NULL, table = NULL,
 #' w[, c("price_control", "sector", "value", "basis", "decision")]
 ofgem_riio <- function(price_control = NULL, sector = NULL, parameter = NULL,
                        appeals = TRUE) {
-  d <- ofgem_riio_data
+  ofgem_check_flag(appeals, "appeals")
+  d <- all <- ofgem_riio_data
   d <- ofgem_filter(d, "price_control", price_control, "price_control")
-  d <- ofgem_filter(d, "sector", sector, "sector", OFGEM_SECTOR_ALIASES)
-  d <- ofgem_filter(d, "parameter", parameter, "parameter")
-  if (!isTRUE(appeals)) d <- d[!d$appeal, , drop = FALSE]
+  d <- ofgem_filter(d, "sector", sector, "sector", OFGEM_SECTOR_ALIASES, all)
+  d <- ofgem_filter(d, "parameter", parameter, "parameter", data = all)
+  if (!appeals) d <- d[!d$appeal, , drop = FALSE]
   ofgem_finish(d, "riio")
 }
 
@@ -158,8 +182,12 @@ ofgem_riio <- function(price_control = NULL, sector = NULL, parameter = NULL,
 #' Gas and electricity network licensees in Great Britain, with the group
 #' each belongs to, the licence areas it covers and its ultimate owners.
 #'
-#' Ownership changes. The `source_date` column gives the date the owner
-#' information was checked against its source.
+#' Ownership is that stated in each licensee's latest accounts when the
+#' table was built (December 2026), or in its group's annual report. It
+#' changes: `source_date` is the date of the source.
+#'
+#' Independent network operators and offshore transmission owners, which
+#' also hold licences, are not in the table.
 #'
 #' @param sector Optional sector(s): `"GD"`, `"GT"`, `"ET"` or `"ED"`.
 #'   Full names are also accepted.
@@ -184,10 +212,10 @@ ofgem_companies <- function(sector = NULL) {
 
 #' Sources for the bundled tables
 #'
-#' Provenance for every value in [ofgem_rfpr()], [ofgem_riio()] and
-#' [ofgem_companies()]: the publisher's URL, the file, where in it the
-#' values sit, the date it was retrieved and, for downloaded files, a
-#' SHA-256 checksum. Join on `source_id`.
+#' The documents behind [ofgem_rfpr()], [ofgem_riio()] and
+#' [ofgem_companies()]: the publisher's URL, where in the document the values
+#' sit, the date it was retrieved and, for the two workbooks behind
+#' [ofgem_rfpr()], the file name and a SHA-256 checksum. Join on `source_id`.
 #'
 #' @param dataset Optional dataset(s): `"rfpr"`, `"riio"` or
 #'   `"companies"`.

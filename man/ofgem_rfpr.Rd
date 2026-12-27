@@ -21,7 +21,7 @@ ratios), \code{"rore_inputs"} (the same in GBP m, with equity RAV),
 licence area where reported) or \code{"rav_gearing"} (RAV and gearing
 summary).}
 
-\item{report}{Reporting year: \code{"latest"} (the default, currently
+\item{report}{Reporting year(s): \code{"latest"} (the default, currently
 \code{"2024-25"}), \code{"2023-24"}, \code{"2024-25"} or \code{"all"}.}
 }
 \value{
@@ -45,13 +45,15 @@ The published workbooks show one view at a time, chosen from dropdowns
 period). This table is read from the licensee backup sheets behind those
 views, so it holds every view: each year (actual or forecast), cumulative
 to the reporting year, and the whole RIIO-2 period, at notional and at
-actual gearing. Each row records the sheet and cell it came from; see
+actual gearing. Each row names the sheet and cell it came from; see
 \code{\link[=ofgem_sources]{ofgem_sources()}} for the files.
 
 Money values are in the price base each sector reports in: 2018-19
-prices for gas distribution and transmission (2009-10 prices for some
-SHET totex rows, as SHET reports them), 2020-21 prices for electricity
-distribution. RoRE rows are ratios (0.07 is 7\%).
+prices for gas distribution and both transmission sectors, 2020-21 prices
+for electricity distribution. RoRE rows are ratios (0.07 is 7\%). The
+2023-24 workbook labels five SHET totex rows as 2009-10 prices. The next
+workbook gives the same spending as 2018-19 prices, so they are given as
+2018-19 prices here.
 
 RIIO-2 runs from April 2021 to March 2026 for gas distribution and
 transmission, and from April 2023 to March 2028 for electricity
@@ -60,10 +62,16 @@ distribution, so the electricity distribution rows start in 2023-24.
 "Allowed Equity Return" excludes the Business Plan Incentive, which is a
 component of operational performance here; Ofgem's summary tables show
 "Allowed Equity Return + BPI". Each report restates earlier years, so
-compare figures within one \code{report}. In the 2023-24 report the Cadent and
-UKPN sheets repeat one component (an ODI and a penalty) in an unlabelled
-row that their totals count twice; the operational and total RoRE here
-count it once, as Ofgem's own 2023-24 summary does.
+compare figures within one \code{report}.
+
+Every value is that of its cell, with one exception. In the 2023-24
+report the Cadent and UKPN sheets repeat one component (an output
+delivery incentive and a penalty) in an unlabelled row that their totals
+count twice. The operational and total RoRE here count it once, so 14
+Cadent values (by up to 0.034 percentage points) and 12 UKPN values (by up
+to 0.036) differ from the cell they name. Ofgem's summary for that year
+counts UKPN's once but Cadent's twice, and so shows a total RoRE of 7.60\%
+for Cadent over the RIIO-2 period, where this table has 7.57\%.
 }
 \examples{
 # Total RoRE over the RIIO-2 period at notional gearing

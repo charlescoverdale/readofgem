@@ -34,6 +34,11 @@ ofgem_page_charts <- function(html) {
 #' total value of domestic debt and arrears. Most series are quarterly from
 #' Q3 2012; some are by supplier.
 #'
+#' Ofgem uses "arrears" for what is owed by customers who have not paid a
+#' bill for more than 91 days and have no arrangement to repay it, and "debt"
+#' for what is owed by customers who are repaying it under one. Amounts owed
+#' are those on the last day of the quarter.
+#'
 #' The page's charts are found afresh on each call, so new indicators are
 #' picked up when Ofgem adds them. Each chart is read with
 #' [ofgem_indicator()].
@@ -42,8 +47,9 @@ ofgem_page_charts <- function(html) {
 #'   contains it (case-insensitive), for example `"disconnection"`.
 #' @param refresh If `TRUE`, download again even if cached copies are fresh.
 #' @return A data frame with columns `indicator` (chart title), `chart_id`,
-#'   `category`, `date`, `series` and `value`. `category` keeps the
-#'   original first column (for example `"Q3 2012"` or a supplier name);
+#'   `category`, `date`, `series`, `value` and `axis` (the label of the
+#'   chart's vertical axis, which usually gives the unit). `category` keeps
+#'   the original first column (for example `"Q3 2012"` or a supplier name);
 #'   `date` is the first day of the quarter or month where there is one.
 #' @family data portal
 #' @export
@@ -55,6 +61,13 @@ ofgem_page_charts <- function(html) {
 #' options(op)
 #' }
 ofgem_debt <- function(indicator = NULL, refresh = FALSE) {
+  ofgem_check_flag(refresh, "refresh")
+  if (!is.null(indicator) &&
+        (!is.character(indicator) || length(indicator) == 0L || anyNA(indicator) ||
+           !all(nzchar(trimws(indicator))))) {
+    cli::cli_abort("{.arg indicator} must be text, or {.code NULL} for every indicator.",
+                   call = NULL)
+  }
   html <- ofgem_read_text(ofgem_fetch(OFGEM_DEBT_URL, refresh = refresh, ext = "html",
                                       what = "the debt and arrears page"))
   charts <- ofgem_page_charts(html)
@@ -62,7 +75,7 @@ ofgem_debt <- function(indicator = NULL, refresh = FALSE) {
     cli::cli_abort(c(
       "Found no charts on Ofgem's debt and arrears page.",
       "i" = "The page layout may have changed: {.url {OFGEM_DEBT_URL}}"
-    ), call = NULL)
+    ), class = "readofgem_error", call = NULL)
   }
   if (!is.null(indicator)) {
     keep <- Reduce(`|`, lapply(indicator, function(s) {
@@ -81,7 +94,7 @@ ofgem_debt <- function(indicator = NULL, refresh = FALSE) {
     cbind(indicator = rep(title, nrow(d)), as.data.frame(d), stringsAsFactors = FALSE)
   })
   out <- ofgem_rbind(out)
-  out <- out[, c("indicator", "chart_id", "category", "date", "series", "value")]
+  out <- out[, c("indicator", "chart_id", "category", "date", "series", "value", "axis")]
   attr(out, "source") <- OFGEM_DEBT_URL
   out
 }

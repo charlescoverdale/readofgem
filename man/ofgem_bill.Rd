@@ -31,7 +31,8 @@ Method"), \code{"standard_credit"} or \code{"prepayment"}.}
 
 \item{period}{\code{"latest"} (default), \code{"all"}, or a vector of period
 labels as in \code{\link[=ofgem_price_cap]{ofgem_price_cap()}}, dates (each matched to the period
-containing it) and \code{"latest"}, in any mix.}
+containing it) and \code{"latest"}, in any mix. The latest period is the
+last one announced, which may not have begun.}
 
 \item{metering}{\code{"single_rate"} (default) or \code{"multi_register"}.}
 
@@ -42,8 +43,9 @@ downloading again.}
 }
 \value{
 A data frame with one row per period and region: \code{period},
-\code{start}, \code{end}, \code{region}, \code{payment_method}, \code{metering}, \code{elec_kwh},
-\code{gas_kwh}, \code{electricity_gbp}, \code{gas_gbp}, \code{total_gbp} and \code{vat}.
+\code{start}, \code{end}, \code{indicative}, \code{region}, \code{payment_method}, \code{metering},
+\code{elec_kwh}, \code{gas_kwh}, \code{electricity_gbp}, \code{gas_gbp}, \code{total_gbp} and
+\code{vat}.
 }
 \description{
 Computes the annual bill a household would pay at the default tariff cap
@@ -62,9 +64,12 @@ Economy 7) electricity the unit rate is the average rate implied at the
 multi-register benchmark consumption (4,200 kWh until December 2025), not
 a day and night split.
 
-The result is the cap, which is a maximum on standard variable tariffs.
-From October 2022 to June 2023 most households paid the lower Energy
-Price Guarantee instead.
+The result is the cap, which is a maximum on standard variable and other
+default tariffs. It is not what households paid from October 2022 to June
+2023, when the government's Energy Price Guarantee held most bills below
+it, nor for prepayment customers up to March 2024. A prepayment bill for
+January to September 2019 comes with a warning: a different cap applied
+then (see \code{\link[=ofgem_price_cap]{ofgem_price_cap()}}).
 }
 \examples{
 \donttest{

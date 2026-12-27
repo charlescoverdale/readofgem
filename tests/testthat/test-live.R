@@ -7,11 +7,11 @@ test_that("price cap levels download and match the cost stack", {
   cap <- ofgem_price_cap()
   expect_true(all(c("GB average", "London") %in% cap$region))
   expect_equal(min(cap$start), as.Date("2019-01-01"))
-  expect_setequal(unique(cap$payment_method), c("other", "standard_credit", "prepayment"))
+  expect_setequal(unique(cap$payment_method), c("direct_debit", "standard_credit", "prepayment"))
   # January to March 2025: 24.86p/kWh and 60.97p/day for direct debit
   # electricity, excluding VAT, as published.
   jan25 <- cap[cap$start == as.Date("2025-01-01") & cap$region == "GB average" &
-                 cap$payment_method == "other" & cap$metering %in% "single_rate", ]
+                 cap$payment_method == "direct_debit" & cap$metering %in% "single_rate", ]
   expect_equal(round(jan25$unit_rate_p_kwh * 1.05, 2), 24.86)
   expect_equal(round(jan25$standing_charge_p_day * 1.05, 2), 60.97)
 
@@ -20,10 +20,10 @@ test_that("price cap levels download and match the cost stack", {
   # The bill at each period's benchmark consumption equals the dual fuel
   # total in the cost stack.
   last <- max(cap$start)
-  bm <- cap[cap$start == last & cap$region == "GB average" & cap$payment_method == "other", ]
+  bm <- cap[cap$start == last & cap$region == "GB average" & cap$payment_method == "direct_debit", ]
   b <- ofgem_bill(bm$benchmark_kwh[bm$metering %in% "single_rate"],
                   bm$benchmark_kwh[bm$fuel == "gas"], data = cap)
-  tot <- comp$value_gbp[comp$start == last & comp$payment_method == "other" &
+  tot <- comp$value_gbp[comp$start == last & comp$payment_method == "direct_debit" &
                           comp$fuel == "dual_fuel" & comp$consumption == "benchmark" &
                           comp$component_code == "Total_inc_VAT"]
   expect_equal(b$total_gbp, tot[1], tolerance = 1e-3)
@@ -41,6 +41,7 @@ test_that("data portal catalogue and a chart download", {
   expect_gt(nrow(gas), 100)
   expect_s3_class(gas$date, "Date")
   expect_false(anyNA(gas$date))
+  expect_match(attr(gas, "title"), "Gas demand and supply")
 })
 
 test_that("debt and arrears indicators download", {
@@ -49,4 +50,8 @@ test_that("debt and arrears indicators download", {
   debt <- ofgem_debt()
   expect_gt(length(unique(debt$chart_id)), 5)
   expect_false(anyNA(debt$indicator))
+  # GBP 5.02bn at the end of June 2026.
+  q2 <- debt[grepl("^Total financial value", debt$indicator) & debt$category == "Q2 2026" &
+               grepl("Debt and Arrears", debt$series), ]
+  expect_equal(q2$value, 5.02, tolerance = 0.05)
 })

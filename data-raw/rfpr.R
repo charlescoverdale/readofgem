@@ -51,8 +51,11 @@ col_letter <- function(j) {
   out
 }
 
+# The range starts at A1 because readxl otherwise starts at the first cell in
+# use, and the row and column numbers would not be those of the workbook.
 read_mat <- function(path, sheet) {
   x <- suppressMessages(readxl::read_excel(path, sheet = sheet, col_names = FALSE,
+                                           range = cellranger::cell_limits(c(1L, 1L), c(NA, NA)),
                                            col_types = "text", .name_repair = "minimal"))
   m <- as.matrix(as.data.frame(x, stringsAsFactors = FALSE))
   dimnames(m) <- NULL
@@ -127,8 +130,9 @@ parse_backup <- function(m, sheet, report, source_id) {
     if (all(is.na(vals))) next
     # In the 2023-24 file, the Cadent and UKPN sheets repeat one component
     # (an ODI, a penalty) in a row with no label or the label "0", and the
-    # sheet's totals count it twice. Ofgem's own summary tab counts it once,
-    # so the totals here leave the copy out.
+    # sheet's totals count it twice. The formula in the unlabelled row is that
+    # of the labelled one, so it is a copy, and the totals here leave it out.
+    # Ofgem's summary tab leaves out UKPN's copy but not Cadent's.
     if (identical(table, "rore") && lab %in% c("RoRE - Operational performance",
                                                "RoRE - including financing and tax")) {
       if (lab == "RoRE - Operational performance") {
@@ -140,6 +144,10 @@ parse_backup <- function(m, sheet, report, source_id) {
     # cell blank: they share the unit of the rows above them.
     if (nzchar(unit)) last_unit <- unit else unit <- last_unit
     if (!nzchar(unit)) next
+    # The 2023-24 file labels SHET's totex rows "m 09/10". The label is a slip:
+    # the 2024-25 file gives the same spending (602.4 in 2021-22, 531.6 in
+    # 2022-23) as "m 18/19", the price base of every other RIIO-T2 row.
+    if (sheet == "SHET" && report == "2023-24") unit <- sub("09/10", "18/19", unit, fixed = TRUE)
     out[[length(out) + 1]] <- data.frame(
       report = report, sector = meta$sector, licensee = meta$licensee,
       area = area, table = table, gearing = gearing, measure = lab,
@@ -177,7 +185,7 @@ parse_rav <- function(m, report, source_id, cum_label) {
   out <- list()
   hdr <- NULL
   for (r in seq_len(nrow(m))) {
-    a <- squash(m[r, 1])
+    a <- squash(m[r, 2])
     if (a == "Industry") {
       hdr <- data.frame(col = which(nzchar(m[r, ]))[-1], name = m[r, which(nzchar(m[r, ]))[-1]],
                         stringsAsFactors = FALSE)

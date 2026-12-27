@@ -16,10 +16,10 @@ A data frame with columns \code{source_id}, \code{dataset}, \code{title},
 \code{retrieved} and \code{sha256}.
 }
 \description{
-Provenance for every value in \code{\link[=ofgem_rfpr]{ofgem_rfpr()}}, \code{\link[=ofgem_riio]{ofgem_riio()}} and
-\code{\link[=ofgem_companies]{ofgem_companies()}}: the publisher's URL, the file, where in it the
-values sit, the date it was retrieved and, for downloaded files, a
-SHA-256 checksum. Join on \code{source_id}.
+The documents behind \code{\link[=ofgem_rfpr]{ofgem_rfpr()}}, \code{\link[=ofgem_riio]{ofgem_riio()}} and
+\code{\link[=ofgem_companies]{ofgem_companies()}}: the publisher's URL, where in the document the values
+sit, the date it was retrieved and, for the two workbooks behind
+\code{\link[=ofgem_rfpr]{ofgem_rfpr()}}, the file name and a SHA-256 checksum. Join on \code{source_id}.
 }
 \examples{
 ofgem_sources("rfpr")[, c("source_id", "file", "retrieved")]

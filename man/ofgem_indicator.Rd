@@ -14,7 +14,10 @@ ofgem_indicator(id, refresh = FALSE)
 }
 \value{
 A data frame with columns \code{chart_id}, \code{category}, \code{date},
-\code{series} and \code{value}, with the chart title in \code{attr(x, "title")}.
+\code{series}, \code{value} and \code{axis}. \code{attr(x, "title")} is the chart's title,
+\code{attr(x, "as_of")} Ofgem's note on how current the data are (for example
+"Information correct as of November 2026"; \code{NA} if there is none) and
+\code{attr(x, "source")} the address the data came from.
 }
 \description{
 Downloads the chart's definition from everviz, the service Ofgem uses to
@@ -26,8 +29,22 @@ dates, \code{date} gives them as a \code{Date}: charts that declare a day-first
 (\code{dd/mm/YYYY}) or US month-first (\code{mm/dd/YYYY}) format are read as
 declared (both occur on the portal); undeclared slash dates are read day
 first unless the values show otherwise; quarters map to the first day of
-the quarter and months to the first of the month. Financial years and
-other labels give \code{NA} in \code{date}.
+the quarter, months and ranges of months to the first of the month. Years,
+financial years, seasons ("2019 summer") and other labels give \code{NA} in
+\code{date}, and one chart can mix them with months.
+
+The unit is not part of the chart's data. It is usually in the label of
+the chart's vertical axis, which \code{axis} gives as published ("p/therm
+(GBp)", "GBP \u00a3 million (2017/18 price base)"). Otherwise look in the
+chart's title or in \code{series}. A few charts have two axes: \code{axis} then
+gives both labels, since the chart does not say reliably which series is
+on which.
+
+Rows come in the order of the chart, which is not always the order of
+time. Ofgem's own slips are left as they are: a label can appear twice,
+and one chart holds yearly totals among its months. Check for repeated
+\code{category} and \code{series} pairs before you add up or reshape. Blank cells
+are left out. A cell with a dash has \code{NA} in \code{value}.
 }
 \examples{
 \donttest{

@@ -15,27 +15,6 @@ ofgem_need_readxl <- function(what) {
   invisible(TRUE)
 }
 
-#' Undo JSON string escapes (\n, \", \\, \/, \uXXXX and friends).
-#' @noRd
-ofgem_json_unescape <- function(x) {
-  if (length(x) == 0L) return(character(0L))
-  vapply(x, function(s) {
-    if (is.na(s) || !grepl("\\", s, fixed = TRUE)) return(s)
-    m <- gregexpr("\\\\(u[0-9A-Fa-f]{4}|.)", s, perl = TRUE)
-    esc <- regmatches(s, m)[[1L]]
-    rep <- vapply(esc, function(e) {
-      k <- substr(e, 2L, 2L)
-      switch(k,
-        n = "\n", t = "\t", r = "\r", b = "\b", f = "\f",
-        u = intToUtf8(strtoi(substr(e, 3L, 6L), 16L)),
-        k
-      )
-    }, character(1L), USE.NAMES = FALSE)
-    regmatches(s, m) <- list(rep)
-    s
-  }, character(1L), USE.NAMES = FALSE)
-}
-
 #' Undo the HTML entities Ofgem's pages use.
 #' @noRd
 ofgem_html_unescape <- function(x) {
@@ -106,6 +85,7 @@ ofgem_capture <- function(x, pattern) {
 }
 
 #' Coerce a character vector of numbers (handles "-", blanks, commas, %).
+#' "12%" gives 12. Anything else that is not a number gives NA.
 #' @noRd
 ofgem_as_number <- function(x) {
   x <- trimws(as.character(x))
@@ -138,6 +118,10 @@ ofgem_clean_names <- function(x) {
 #' @noRd
 ofgem_match_arg <- function(x, choices, arg, aliases = NULL) {
   if (is.null(x)) return(NULL)
+  if (length(x) == 0L) {
+    cli::cli_abort(c("{.arg {arg}} is empty.", "i" = "Valid values: {.val {choices}}."),
+                   call = NULL)
+  }
   key <- tolower(trimws(as.character(x)))
   if (!is.null(aliases)) {
     hit <- key %in% names(aliases)
@@ -152,6 +136,31 @@ ofgem_match_arg <- function(x, choices, arg, aliases = NULL) {
     ), call = NULL)
   }
   choices[match(key, lc)]
+}
+
+#' As ofgem_match_arg(), for an argument that takes exactly one value.
+#' @noRd
+ofgem_one_of <- function(x, choices, arg, aliases = NULL) {
+  if (length(x) != 1L) {
+    cli::cli_abort(c("{.arg {arg}} must be a single value.",
+                     "i" = "Valid values: {.val {choices}}."), call = NULL)
+  }
+  ofgem_match_arg(x, choices, arg, aliases)
+}
+
+#' Abort unless an argument is TRUE or FALSE.
+#' @noRd
+ofgem_check_flag <- function(x, arg) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    cli::cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.", call = NULL)
+  }
+  invisible(x)
+}
+
+#' Keep cli from reading braces in text that is not ours.
+#' @noRd
+ofgem_cli_escape <- function(x) {
+  gsub("}", "}}", gsub("{", "{{", x, fixed = TRUE), fixed = TRUE)
 }
 
 #' Name a character vector for cli bullets.
