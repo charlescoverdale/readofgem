@@ -318,12 +318,12 @@ ofgem_parse_category_date <- function(x, date_format = NA_character_) {
           else if (length(unique(b)) == 1L && length(unique(a)) > 1L) TRUE
           else FALSE
     d <- if (us) sprintf("%04d-%02d-%02d", y, a, b) else sprintf("%04d-%02d-%02d", y, b, a)
-    out[is_sl] <- suppressWarnings(as.Date(d, optional = TRUE))
+    out[is_sl] <- as.Date(d, format = "%Y-%m-%d")
   }
 
   # ISO dates.
   iso <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}", x) & is.na(out)
-  out[iso] <- suppressWarnings(as.Date(substr(x[iso], 1L, 10L), optional = TRUE))
+  out[iso] <- as.Date(substr(x[iso], 1L, 10L), format = "%Y-%m-%d")
 
   # Quarters: "Q1 1998", "1998 Q1", "Quarter 2 2024".
   q1 <- regmatches(x, regexec("^(?:Q|Quarter )([1-4])[ -]*([0-9]{4})$", x, perl = TRUE))

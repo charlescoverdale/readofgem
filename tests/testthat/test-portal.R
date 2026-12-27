@@ -167,3 +167,10 @@ test_that("ofgem_debt() gives the unit and checks what it is asked for", {
   expect_error(ofgem_debt(""), "must be text")
   expect_error(ofgem_debt(NA), "must be text")
 })
+
+test_that("a date that cannot exist does not take the others with it", {
+  expect_equal(ofgem_parse_category_date(c("31/02/2020", "01/03/2020"), "dd/mm/YYYY"),
+               as.Date(c(NA, "2020-03-01")))
+  expect_equal(ofgem_parse_category_date(c("2020-13-01", "2020-03-01")),
+               as.Date(c(NA, "2020-03-01")))
+})
