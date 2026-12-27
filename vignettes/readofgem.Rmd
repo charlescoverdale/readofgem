@@ -334,9 +334,9 @@ options(
 
 ## Further reading
 
-- Ofgem, [Energy price cap](https://www.ofgem.gov.uk/energy-price-cap): the
+- Ofgem, [Energy price cap](https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-and-standing-charges-explained): the
   methodology and the cap levels for each period.
-- Ofgem, [Network price controls](https://www.ofgem.gov.uk/energy-policy-and-regulation/policy-and-regulatory-programmes/network-price-controls-2021-2028-riio-2):
+- Ofgem, [Network price controls](https://www.ofgem.gov.uk/energy-regulation/how-we-regulate/energy-network-price-controls):
   RIIO-2 decisions and the annual financial performance reports.
 - UK Regulators Network, [annual cost of capital reports](https://ukrn.org.uk):
   allowed returns across UK regulators, Ofgem's included.
