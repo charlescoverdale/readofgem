@@ -48,7 +48,8 @@ ofgem_bill(
   `"latest"` (default), `"all"`, or a vector of period labels as in
   [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md),
   dates (each matched to the period containing it) and `"latest"`, in
-  any mix.
+  any mix. The latest period is the last one announced, which may not
+  have begun.
 
 - metering:
 
@@ -67,8 +68,8 @@ ofgem_bill(
 ## Value
 
 A data frame with one row per period and region: `period`, `start`,
-`end`, `region`, `payment_method`, `metering`, `elec_kwh`, `gas_kwh`,
-`electricity_gbp`, `gas_gbp`, `total_gbp` and `vat`.
+`end`, `indicative`, `region`, `payment_method`, `metering`, `elec_kwh`,
+`gas_kwh`, `electricity_gbp`, `gas_gbp`, `total_gbp` and `vat`.
 
 ## Details
 
@@ -81,9 +82,13 @@ electricity the unit rate is the average rate implied at the
 multi-register benchmark consumption (4,200 kWh until December 2025),
 not a day and night split.
 
-The result is the cap, which is a maximum on standard variable tariffs.
-From October 2022 to June 2023 most households paid the lower Energy
-Price Guarantee instead.
+The result is the cap, which is a maximum on standard variable and other
+default tariffs. It is not what households paid from October 2022 to
+June 2023, when the government's Energy Price Guarantee held most bills
+below it, nor for prepayment customers up to March 2024. A prepayment
+bill for January to September 2019 comes with a warning: a different cap
+applied then (see
+[`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md)).
 
 ## See also
 
@@ -99,10 +104,12 @@ if (requireNamespace("readxl", quietly = TRUE)) {
   bill <- try(ofgem_bill())
   if (!inherits(bill, "try-error")) print(bill)
 }
-#>                      period      start        end     region payment_method
-#> 1 January 2027 - March 2027 2027-01-01 2027-03-31 GB average          other
-#>      metering elec_kwh gas_kwh electricity_gbp  gas_gbp total_gbp  vat
-#> 1 single_rate     2500    9500        1017.161 1149.198  2166.359 TRUE
+#>                      period      start        end indicative     region
+#> 1 January 2027 - March 2027 2027-01-01 2027-03-31      FALSE GB average
+#>   payment_method    metering elec_kwh gas_kwh electricity_gbp  gas_gbp
+#> 1   direct_debit single_rate     2500    9500        1017.161 1149.198
+#>   total_gbp  vat
+#> 1  2166.359 TRUE
 options(op)
 # }
 ```

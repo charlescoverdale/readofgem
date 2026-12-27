@@ -37,7 +37,7 @@ ofgem_indicators(
 
 ## Value
 
-A data frame with one row per chart: `id` (Ofgem node id), `chart_id`
+A data frame with one row per entry: `id` (Ofgem node id), `chart_id`
 (pass to
 [`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md)),
 `title`, `description` and, with `tags = TRUE`, `sector`, `fuel`,
@@ -47,15 +47,25 @@ tags).
 ## Details
 
 Filters are applied by Ofgem's API. Text is matched to the portal's
-facet labels case-insensitively, and a partial match is accepted (for
-example `sector = "retail"` matches "Supply and Retail Market"). Several
-values within one filter are combined with "or"; different filters are
-combined with "and".
+facet labels case-insensitively. If no label is the same, every label
+that contains the text is used (for example `sector = "retail"` matches
+"Supply and Retail Market", and `sector = "network"` both network
+sectors). Several values within one filter are combined with "or";
+different filters are combined with "and".
 
 With `tags = TRUE` (the default) the catalogue also records each chart's
 sector, fuel, programme and scheme tags. That takes one listing query
 per facet term (about 40 requests), so the first call takes some
 seconds; results are cached. Use `tags = FALSE` for a quick listing.
+Many charts have no tag of some kinds, so a filter leaves out charts
+that Ofgem has not tagged as well as those that do not match.
+
+A few entries point to the wrong chart. At the time of writing "Customer
+satisfaction: Six large electricity suppliers" and the same for gas
+share one `chart_id`, which holds the gas figures. The chart's own title
+is in `attr(x, "title")` of what
+[`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md)
+returns.
 
 Ofgem states that its retail and wholesale market indicators are not
 intended for commercial use. The data are published under the Open

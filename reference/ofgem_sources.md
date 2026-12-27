@@ -1,13 +1,14 @@
 # Sources for the bundled tables
 
-Provenance for every value in
+The documents behind
 [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md),
 [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
 and
 [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md):
-the publisher's URL, the file, where in it the values sit, the date it
-was retrieved and, for downloaded files, a SHA-256 checksum. Join on
-`source_id`.
+the publisher's URL, where in the document the values sit, the date it
+was retrieved and, for the two workbooks behind
+[`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md),
+the file name and a SHA-256 checksum. Join on `source_id`.
 
 ## Usage
 
@@ -42,6 +43,6 @@ ofgem_sources("rfpr")[, c("source_id", "file", "retrieved")]
 #> 1 rfpr_2023_24 RIIO-2-Regulatory-financial-performance-data-file-2023-24.xlsx
 #> 2 rfpr_2024_25                  RIIO-2-Supporting-Data-File-RFPR-2024-25.xlsx
 #>    retrieved
-#> 1 2026-12-21
-#> 2 2026-12-21
+#> 1 2026-12-27
+#> 2 2026-12-27
 ```

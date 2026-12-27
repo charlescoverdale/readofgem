@@ -36,14 +36,18 @@ with provenance in
   network licensees and their owners.
 
 [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md)
-computes an annual bill under any cap period.
+computes an annual bill under any cap period from January 2019.
 
 ## Licence and attribution
 
 Ofgem publishes its data under the Open Government Licence v3.0. Ofgem
-states that its retail and wholesale market indicators are not intended
-for commercial use. Attribute data as "Contains Ofgem data licensed
-under the Open Government Licence v3.0".
+states that its retail and wholesale market indicators "are not intended
+for use or to be relied on for any commercial purposes", and that the
+workbook behind
+[`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md)
+is not intended for use as an index in a financial instrument or
+contract, or as a benchmark. Attribute data as "Contains Ofgem data
+licensed under the Open Government Licence v3.0".
 
 ## Options
 

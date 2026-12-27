@@ -13,7 +13,7 @@ files."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">readofgem</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,7 @@ summary).</p></dd>
 
 
 <dt id="arg-report">report<a class="anchor" aria-label="anchor" href="#arg-report"></a></dt>
-<dd><p>Reporting year: <code>"latest"</code> (the default, currently
+<dd><p>Reporting year(s): <code>"latest"</code> (the default, currently
 <code>"2024-25"</code>), <code>"2023-24"</code>, <code>"2024-25"</code> or <code>"all"</code>.</p></dd>
 
 </dl></div>
@@ -103,22 +103,29 @@ summary).</p></dd>
 period). This table is read from the licensee backup sheets behind those
 views, so it holds every view: each year (actual or forecast), cumulative
 to the reporting year, and the whole RIIO-2 period, at notional and at
-actual gearing. Each row records the sheet and cell it came from; see
+actual gearing. Each row names the sheet and cell it came from; see
 <code><a href="ofgem_sources.html">ofgem_sources()</a></code> for the files.</p>
 <p>Money values are in the price base each sector reports in: 2018-19
-prices for gas distribution and transmission (2009-10 prices for some
-SHET totex rows, as SHET reports them), 2020-21 prices for electricity
-distribution. RoRE rows are ratios (0.07 is 7%).</p>
+prices for gas distribution and both transmission sectors, 2020-21 prices
+for electricity distribution. RoRE rows are ratios (0.07 is 7%). The
+2023-24 workbook labels five SHET totex rows as 2009-10 prices. The next
+workbook gives the same spending as 2018-19 prices, so they are given as
+2018-19 prices here.</p>
 <p>RIIO-2 runs from April 2021 to March 2026 for gas distribution and
 transmission, and from April 2023 to March 2028 for electricity
 distribution, so the electricity distribution rows start in 2023-24.</p>
 <p>"Allowed Equity Return" excludes the Business Plan Incentive, which is a
 component of operational performance here; Ofgem's summary tables show
 "Allowed Equity Return + BPI". Each report restates earlier years, so
-compare figures within one <code>report</code>. In the 2023-24 report the Cadent and
-UKPN sheets repeat one component (an ODI and a penalty) in an unlabelled
-row that their totals count twice; the operational and total RoRE here
-count it once, as Ofgem's own 2023-24 summary does.</p>
+compare figures within one <code>report</code>.</p>
+<p>Every value is that of its cell, with one exception. In the 2023-24
+report the Cadent and UKPN sheets repeat one component (an output
+delivery incentive and a penalty) in an unlabelled row that their totals
+count twice. The operational and total RoRE here count it once, so 14
+Cadent values (by up to 0.034 percentage points) and 12 UKPN values (by up
+to 0.036) differ from the cell they name. Ofgem's summary for that year
+counts UKPN's once but Cadent's twice, and so shows a total RoRE of 7.60%
+for Cadent over the RIIO-2 period, where this table has 7.57%.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

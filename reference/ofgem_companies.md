@@ -32,8 +32,12 @@ where a group reports by area), `owner_group`, `owner_detail`,
 
 ## Details
 
-Ownership changes. The `source_date` column gives the date the owner
-information was checked against its source.
+Ownership is that stated in each licensee's latest accounts when the
+table was built (December 2026), or in its group's annual report. It
+changes: `source_date` is the date of the source.
+
+Independent network operators and offshore transmission owners, which
+also hold licences, are not in the table.
 
 ## See also
 
@@ -61,19 +65,19 @@ ofgem_companies(sector = "ED")[, c("group", "licensee", "owner_group")]
 #> 12  UKPN                                 Eastern Power Networks plc
 #> 13  UKPN                                  London Power Networks plc
 #> 14  UKPN                           South Eastern Power Networks plc
-#>                                            owner_group
-#> 1             Iberdrola 88%, Kansai-led consortium 12%
-#> 2                             National Grid plc (100%)
-#> 3                             National Grid plc (100%)
-#> 4                             National Grid plc (100%)
-#> 5                             National Grid plc (100%)
-#> 6  Berkshire Hathaway Energy (Berkshire Hathaway Inc.)
-#> 7  Berkshire Hathaway Energy (Berkshire Hathaway Inc.)
-#> 8       Iberdrola (ultimate parent, via ScottishPower)
-#> 9       Iberdrola (ultimate parent, via ScottishPower)
-#> 10                                      SSE plc (100%)
-#> 11                                      SSE plc (100%)
-#> 12                                        ENGIE (100%)
-#> 13                                        ENGIE (100%)
-#> 14                                        ENGIE (100%)
+#>                                          owner_group
+#> 1  Iberdrola 88%, Kansai Electric-led consortium 12%
+#> 2                                  National Grid plc
+#> 3                                  National Grid plc
+#> 4                                  National Grid plc
+#> 5                                  National Grid plc
+#> 6                                 Berkshire Hathaway
+#> 7                                 Berkshire Hathaway
+#> 8                  Iberdrola (through ScottishPower)
+#> 9                  Iberdrola (through ScottishPower)
+#> 10                                           SSE plc
+#> 11                                           SSE plc
+#> 12                                      ENGIE (100%)
+#> 13                                      ENGIE (100%)
+#> 14                                      ENGIE (100%)
 ```

@@ -13,7 +13,7 @@ read with ofgem_indicator()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">readofgem</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ fresh.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with one row per chart: <code>id</code> (Ofgem node id),
+    <p>A data frame with one row per entry: <code>id</code> (Ofgem node id),
 <code>chart_id</code> (pass to <code><a href="ofgem_indicator.html">ofgem_indicator()</a></code>), <code>title</code>, <code>description</code> and,
 with <code>tags = TRUE</code>, <code>sector</code>, <code>fuel</code>, <code>programme</code> and <code>scheme</code>
 (semicolon-separated where a chart has several tags).</p>
@@ -94,14 +94,21 @@ with <code>tags = TRUE</code>, <code>sector</code>, <code>fuel</code>, <code>pro
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Filters are applied by Ofgem's API. Text is matched to the portal's
-facet labels case-insensitively, and a partial match is accepted (for
-example <code>sector = "retail"</code> matches "Supply and Retail Market"). Several
+facet labels case-insensitively. If no label is the same, every label that
+contains the text is used (for example <code>sector = "retail"</code> matches "Supply
+and Retail Market", and <code>sector = "network"</code> both network sectors). Several
 values within one filter are combined with "or"; different filters are
 combined with "and".</p>
 <p>With <code>tags = TRUE</code> (the default) the catalogue also records each chart's
 sector, fuel, programme and scheme tags. That takes one listing query per
 facet term (about 40 requests), so the first call takes some seconds;
-results are cached. Use <code>tags = FALSE</code> for a quick listing.</p>
+results are cached. Use <code>tags = FALSE</code> for a quick listing. Many charts
+have no tag of some kinds, so a filter leaves out charts that Ofgem has
+not tagged as well as those that do not match.</p>
+<p>A few entries point to the wrong chart. At the time of writing "Customer
+satisfaction: Six large electricity suppliers" and the same for gas share
+one <code>chart_id</code>, which holds the gas figures. The chart's own title is in
+<code>attr(x, "title")</code> of what <code><a href="ofgem_indicator.html">ofgem_indicator()</a></code> returns.</p>
 <p>Ofgem states that its retail and wholesale market indicators are not
 intended for commercial use. The data are published under the Open
 Government Licence v3.0.</p>

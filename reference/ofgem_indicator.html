@@ -9,7 +9,7 @@ draw portal charts, and returns its data table in long form."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">readofgem</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,10 @@ draw portal charts, and returns its data table in long form.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with columns <code>chart_id</code>, <code>category</code>, <code>date</code>,
-<code>series</code> and <code>value</code>, with the chart title in <code>attr(x, "title")</code>.</p>
+<code>series</code>, <code>value</code> and <code>axis</code>. <code>attr(x, "title")</code> is the chart's title,
+<code>attr(x, "as_of")</code> Ofgem's note on how current the data are (for example
+"Information correct as of November 2026"; <code>NA</code> if there is none) and
+<code>attr(x, "source")</code> the address the data came from.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -76,8 +79,20 @@ dates, <code>date</code> gives them as a <code>Date</code>: charts that declare 
 (<code>dd/mm/YYYY</code>) or US month-first (<code>mm/dd/YYYY</code>) format are read as
 declared (both occur on the portal); undeclared slash dates are read day
 first unless the values show otherwise; quarters map to the first day of
-the quarter and months to the first of the month. Financial years and
-other labels give <code>NA</code> in <code>date</code>.</p>
+the quarter, months and ranges of months to the first of the month. Years,
+financial years, seasons ("2019 summer") and other labels give <code>NA</code> in
+<code>date</code>, and one chart can mix them with months.</p>
+<p>The unit is not part of the chart's data. It is usually in the label of
+the chart's vertical axis, which <code>axis</code> gives as published ("p/therm
+(GBp)", "GBP £ million (2017/18 price base)"). Otherwise look in the
+chart's title or in <code>series</code>. A few charts have two axes: <code>axis</code> then
+gives both labels, since the chart does not say reliably which series is
+on which.</p>
+<p>Rows come in the order of the chart, which is not always the order of
+time. Ofgem's own slips are left as they are: a label can appear twice,
+and one chart holds yearly totals among its months. Check for repeated
+<code>category</code> and <code>series</code> pairs before you add up or reshape. Blank cells
+are left out. A cell with a dash has <code>NA</code> in <code>value</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -92,13 +107,13 @@ other labels give <code>NA</code> in <code>date</code>.</p>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readofgem.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"readofgem"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">gas</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">ofgem_indicator</span><span class="op">(</span><span class="st">"sWt-9ss37"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">gas</span>, <span class="st">"try-error"</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">gas</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    chart_id   category       date series value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 sWt-9ss37 01/10/2009 2009-10-01   UKCS  3.85</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 sWt-9ss37 01/11/2009 2009-11-01   UKCS  3.65</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 sWt-9ss37 01/12/2009 2009-12-01   UKCS  4.08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 sWt-9ss37 01/01/2010 2010-01-01   UKCS  4.02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 sWt-9ss37 01/02/2010 2010-02-01   UKCS  3.68</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 sWt-9ss37 01/03/2010 2010-03-01   UKCS  4.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    chart_id   category       date series value                             axis</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 sWt-9ss37 01/10/2009 2009-10-01   UKCS  3.85 Billion cubic metres (bcm)/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 sWt-9ss37 01/11/2009 2009-11-01   UKCS  3.65 Billion cubic metres (bcm)/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 sWt-9ss37 01/12/2009 2009-12-01   UKCS  4.08 Billion cubic metres (bcm)/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 sWt-9ss37 01/01/2010 2010-01-01   UKCS  4.02 Billion cubic metres (bcm)/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 sWt-9ss37 01/02/2010 2010-02-01   UKCS  3.68 Billion cubic metres (bcm)/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 sWt-9ss37 01/03/2010 2010-03-01   UKCS  4.01 Billion cubic metres (bcm)/month</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

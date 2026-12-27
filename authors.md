@@ -11,14 +11,14 @@ Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/readofgem/blob/main/inst/CITATION)
 
 Coverdale, C. (2026). readofgem: Download and Tidy Data from 'Ofgem',
-the GB Energy Regulator. R package version 0.1.0.
+the GB Energy Regulator. R package version 0.1.0.9000.
 https://github.com/charlescoverdale/readofgem
 
     @Manual{,
       title = {readofgem: Download and Tidy Data from 'Ofgem', the GB Energy Regulator},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.1.0.9000},
       url = {https://github.com/charlescoverdale/readofgem},
     }
 

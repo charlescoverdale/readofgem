@@ -23,24 +23,40 @@ ofgem_price_cap(table = c("levels", "components"), refresh = FALSE)
 
 ## Value
 
-A data frame. For `"levels"`: `period`, `start`, `end`, `payment_method`
-(`"other"`, Ofgem's "Other Payment Method", mainly direct debit and the
-headline cap; `"standard_credit"`; `"prepayment"`), `fuel`, `metering`,
-`region`, `nil_gbp` and `benchmark_gbp` (GBP per customer per year,
-excluding VAT), `benchmark_kwh`, `standing_charge_p_day` and
-`unit_rate_p_kwh` (pence, excluding VAT) and `vat_rate`. For
-`"components"`: `period`, `start`, `end`, `indicative`,
-`payment_method`, `fuel` (including `"dual_fuel"`), `metering`,
-`consumption` (`"nil"` or `"benchmark"`), `component_code`, `component`,
-`group` and `value_gbp`. The source URL is stored in
-`attr(x, "source")`.
+A data frame with the address of the workbook in `attr(x, "source")`.
+For `"levels"`: `period`, `start`, `end`, `indicative` (`TRUE` where
+nobody was charged under the level), `payment_method` (`"direct_debit"`,
+`"standard_credit"` or `"prepayment"`), `fuel`, `metering`, `region`,
+`nil_gbp` and `benchmark_gbp` (GBP per customer per year, excluding
+VAT), `benchmark_kwh`, `standing_charge_p_day` and `unit_rate_p_kwh`
+(pence, excluding VAT) and `vat_rate`. For `"components"`: `period`,
+`start`, `end`, `indicative`, `payment_method`, `fuel` (including
+`"dual_fuel"`), `metering`, `consumption` (`"nil"` or `"benchmark"`),
+`component_code`, `component`, `group` and `value_gbp`.
 
 ## Details
 
 Ofgem renames the workbook between releases, so the link is found by
-pattern on the price cap page and the newest version is used. The
-workbook is cached; see
+pattern on the price cap page and the newest version is used. If the
+newest cannot be read, an older one is used with a warning that names
+it. The workbook is cached; see
 [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md).
+
+## Payment methods
+
+Ofgem sets three levels. `"direct_debit"` is its "Other Payment Method",
+the level behind the headline figure: it covers direct debit and every
+way of paying that is not one of the other two. `"standard_credit"` is
+payment on receipt of a bill and `"prepayment"` is a prepayment meter.
+
+Until 31 December 2020 prepayment customers were under a separate cap,
+set by the Competition and Markets Authority. The workbook gives
+prepayment levels for those years too. From October 2019 the two caps
+had the same method and the same level. For January to September 2019
+the workbook shows a level that nobody was charged under, and those rows
+have `indicative = TRUE`: at the typical consumption of the time it
+comes to GBP 1,293 a year for April 2019, when the prepayment cap was
+GBP 1,242.
 
 ## Levels
 
@@ -54,12 +70,16 @@ kWh from January 2026; 2,500, 3,400 and 9,500 kWh from July 2026). The
 revisions are read from sheet 1c of the workbook, so later changes are
 picked up. The nil level is the annual standing charge; the unit rate is
 the difference divided by the benchmark consumption. A "GB average" row
-is the simple mean of the 14 regions, as Ofgem computes it. Levels
-exclude VAT; `vat_rate` gives the rate Ofgem applied in each period
-(zero for electricity from October 2026 to March 2027).
+is the simple mean of the 14 regions, as Ofgem computes it.
 
-From October 2022 to June 2023 most households paid the lower Energy
-Price Guarantee rather than the cap.
+Levels exclude VAT. `vat_rate` is worked out from the workbook's totals
+with and without VAT and differs between fuels and periods: electricity
+has none from October 2026, which Ofgem's rates page says lasts until
+June 2027.
+
+The cap is not always what households paid. From October 2022 to June
+2023 the government's Energy Price Guarantee held most bills below it,
+and prepayment customers had that support until March 2024.
 
 ## Components
 
@@ -70,10 +90,16 @@ consumption of each period). Components are Ofgem's allowance codes:
 direct fuel and capacity market (wholesale), policy, network, operating
 costs (from July 2025 split into core operating costs, debt-related
 costs and industry charges), smart metering, payment method adjustments,
-EBIT, headroom and levelisation. The `group` column is a convenience
-grouping added by this package. Periods before January 2019 are Ofgem's
-indicative levels for dates before the cap applied and are flagged in
-`indicative`.
+EBIT, headroom and levelisation. Network costs include the levy that
+paid for failed suppliers. The `group` column is a convenience grouping
+added by this package. Leave out the rows with `group == "total"` when
+you add up.
+
+The sheet goes back to April 2017, before there was a cap. Those periods
+have `indicative = TRUE`. It labels the first cap period "October 2018 -
+March 2019", though the cap began on 1 January 2019 and the levels are
+those of January to March 2019. That period has its real dates here, so
+the two tables join on `start`.
 
 ## See also
 
@@ -88,16 +114,16 @@ op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 if (requireNamespace("readxl", quietly = TRUE)) {
   cap <- try(ofgem_price_cap())
   if (!inherits(cap, "try-error")) {
-    head(cap[cap$region == "GB average" & cap$payment_method == "other", ])
+    head(cap[cap$region == "GB average" & cap$payment_method == "direct_debit", ])
   }
 }
-#>                          period      start        end payment_method
-#> 15    January 2019 - March 2019 2019-01-01 2019-03-31          other
-#> 30    January 2019 - March 2019 2019-01-01 2019-03-31          other
-#> 45    January 2019 - March 2019 2019-01-01 2019-03-31          other
-#> 150 April 2019 - September 2019 2019-04-01 2019-09-30          other
-#> 165 April 2019 - September 2019 2019-04-01 2019-09-30          other
-#> 180 April 2019 - September 2019 2019-04-01 2019-09-30          other
+#>                          period      start        end indicative payment_method
+#> 15    January 2019 - March 2019 2019-01-01 2019-03-31      FALSE   direct_debit
+#> 30    January 2019 - March 2019 2019-01-01 2019-03-31      FALSE   direct_debit
+#> 45    January 2019 - March 2019 2019-01-01 2019-03-31      FALSE   direct_debit
+#> 150 April 2019 - September 2019 2019-04-01 2019-09-30      FALSE   direct_debit
+#> 165 April 2019 - September 2019 2019-04-01 2019-09-30      FALSE   direct_debit
+#> 180 April 2019 - September 2019 2019-04-01 2019-09-30      FALSE   direct_debit
 #>            fuel       metering     region  nil_gbp benchmark_gbp benchmark_kwh
 #> 15  electricity multi_register GB average 79.43857      696.0900          4200
 #> 30  electricity    single_rate GB average 79.15429      566.9771          3100

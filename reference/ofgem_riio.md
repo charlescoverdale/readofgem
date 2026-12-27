@@ -30,9 +30,11 @@ ofgem_riio(
 
 - parameter:
 
-  Optional parameter(s): `"cost_of_equity"`, `"cost_of_debt"`,
-  `"wacc_vanilla"`, `"notional_gearing"` or
-  `"outperformance_adjustment"` (and any others listed in the table).
+  Optional parameter(s): `"cost_of_equity"`,
+  `"outperformance_adjustment"` (the RIIO-2 deduction from the cost of
+  equity), `"allowed_return_on_equity"` (the cost of equity less the
+  deduction), `"cost_of_debt"`, `"wacc_vanilla"` or
+  `"notional_gearing"`.
 
 - appeals:
 
@@ -50,15 +52,27 @@ for CMA rows), `source_id`, `source_url`, `source_ref` and `note`.
 
 ## Details
 
-Values are as published, on the basis stated in `basis`. RIIO-1 values
-are real (RPI-deflated); RIIO-2 and RIIO-3 values are real (CPIH-
-deflated). Cost of debt in RIIO-1, RIIO-2 and RIIO-3 is indexed and
-moves each year, so the single value here is the one Ofgem quoted at the
-decision; `estimate_type` and `note` say which. Cost of equity is
-post-tax at the notional gearing. Each row carries the URL and the table
-or page of its source. One value, the RIIO-2 WACC after the 2021 appeal,
-is not stated by the CMA and comes from the UK Regulators Network's
-annual cost of capital report; its `note` shows the arithmetic.
+Values are as published, on the basis stated in `basis`, so compare like
+with like. RIIO-1 values are real, deflated by RPI. RIIO-2 values and
+the RIIO-3 cost of equity are real, deflated by CPIH. In RIIO-3 the cost
+of debt, and with it the WACC, is semi-nominal: the part of the debt
+that is not index-linked is allowed a nominal return. Ofgem also gives
+the RIIO-3 WACC in real (CPIH) and in nominal terms, as rows of their
+own.
+
+The cost of debt is indexed and moves each year, so the single value
+here is the one Ofgem quoted at the decision; `estimate_type` and `note`
+say which. Cost of equity is post-tax at the notional gearing. Each row
+carries the URL and the table or page of its source.
+
+In October 2021 the CMA removed the outperformance deduction from the
+RIIO-2 return on equity for transmission and gas distribution. It did
+not publish a WACC. The one in the table for gas transmission, Cadent
+and SGN Southern (2.91%) is that of the UK Regulators Network's annual
+cost of capital report. For the other licensees the WACC of December
+2020 is the only one in the table, and its `note` gives the arithmetic
+without the deduction. The appeals on RIIO-GD3, decided in October 2026,
+were not about the cost of capital, so they have no rows.
 
 ## See also
 
@@ -87,21 +101,19 @@ w[, c("price_control", "sector", "value", "basis", "decision")]
 #> 12      RIIO-ET3     ET 0.0570 real_cpih
 #> 13      RIIO-GT3     GT 0.0612 real_cpih
 #> 14      RIIO-GD3     GD 0.0612 real_cpih
-#> 15      RIIO-GD3     GD 0.0612 real_cpih
-#>                                                             decision
-#> 1                                              Ofgem final proposals
-#> 2                                 Ofgem final proposals (fast-track)
-#> 3                                 Ofgem final proposals (fast-track)
-#> 4                                              Ofgem final proposals
-#> 5                                              Ofgem final proposals
-#> 6                            Ofgem final determinations (slow-track)
-#> 7             Ofgem fast-track final determination (decision letter)
-#> 8                                         Ofgem final determinations
-#> 9                                         Ofgem final determinations
-#> 10                                        Ofgem final determinations
-#> 11                                        Ofgem final determinations
-#> 12                                        Ofgem final determinations
-#> 13                                        Ofgem final determinations
-#> 14                                        Ofgem final determinations
-#> 15 CMA final determination, Energy Licence Modification Appeals 2026
+#>                                                  decision
+#> 1                                   Ofgem final proposals
+#> 2                      Ofgem final proposals (fast-track)
+#> 3                      Ofgem final proposals (fast-track)
+#> 4                                   Ofgem final proposals
+#> 5                                   Ofgem final proposals
+#> 6                 Ofgem final determinations (slow-track)
+#> 7  Ofgem fast-track final determination (decision letter)
+#> 8                              Ofgem final determinations
+#> 9                              Ofgem final determinations
+#> 10                             Ofgem final determinations
+#> 11                             Ofgem final determinations
+#> 12                             Ofgem final determinations
+#> 13                             Ofgem final determinations
+#> 14                             Ofgem final determinations
 ```

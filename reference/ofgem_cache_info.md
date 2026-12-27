@@ -2,7 +2,10 @@
 
 Lists the files that live functions have downloaded from Ofgem. The
 cache lives in `tools::R_user_dir("readofgem", "cache")` unless the
-`readofgem.cache_dir` option points elsewhere.
+`readofgem.cache_dir` option points elsewhere. A saved file is used for
+24 hours, or for the number of hours in the `readofgem.cache_max_age`
+option; `refresh = TRUE` in any function that downloads fetches a new
+one.
 
 ## Usage
 
@@ -26,7 +29,7 @@ Other cache:
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_cache_info()
 #> $dir
-#> [1] "/tmp/RtmpaMJwFf/readofgem"
+#> [1] "/tmp/RtmpwsJ4sV/readofgem"
 #> 
 #> $n_files
 #> [1] 2
@@ -35,12 +38,12 @@ ofgem_cache_info()
 #> [1] 1849622
 #> 
 #> $files
-#>                                                                                                                                             name
-#> 1 www.ofgem.gov.uk_energy_regulation_domestic_and_non_domestic_energy_pricing_rules_energy_price_cap_energy_price_cap_default_tariff_levels.html
-#> 2                          www.ofgem.gov.uk_sites_default_files_2026_11_annex_9_levelisation_allowance_methodology_and_levelised_cap_levels.xlsx
+#>                                                                                              name
+#> 1  www.ofgem.gov.uk_levelisation_allowance_methodology_and_levelised_cap_levels_36e1bce4092d.xlsx
+#> 2 www.ofgem.gov.uk_ules_energy_price_cap_energy_price_cap_default_tariff_levels_08a78dd0bd21.html
 #>   size_bytes            modified
-#> 1     395674 2026-12-26 18:35:24
-#> 2    1453948 2026-12-26 18:35:24
+#> 1    1453948 2026-12-27 06:22:36
+#> 2     395674 2026-12-27 06:22:36
 #> 
 options(op)
 ```

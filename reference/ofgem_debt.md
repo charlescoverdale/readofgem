@@ -27,11 +27,17 @@ ofgem_debt(indicator = NULL, refresh = FALSE)
 ## Value
 
 A data frame with columns `indicator` (chart title), `chart_id`,
-`category`, `date`, `series` and `value`. `category` keeps the original
-first column (for example `"Q3 2012"` or a supplier name); `date` is the
-first day of the quarter or month where there is one.
+`category`, `date`, `series`, `value` and `axis` (the label of the
+chart's vertical axis, which usually gives the unit). `category` keeps
+the original first column (for example `"Q3 2012"` or a supplier name);
+`date` is the first day of the quarter or month where there is one.
 
 ## Details
+
+Ofgem uses "arrears" for what is owed by customers who have not paid a
+bill for more than 91 days and have no arrangement to repay it, and
+"debt" for what is owed by customers who are repaying it under one.
+Amounts owed are those on the last day of the quarter.
 
 The page's charts are found afresh on each call, so new indicators are
 picked up when Ofgem adds them. Each chart is read with
@@ -57,13 +63,13 @@ if (!inherits(debt, "try-error")) head(debt)
 #> 4 Average debt level where there is no arrangement to repay the debt (arrears)
 #> 5 Average debt level where there is no arrangement to repay the debt (arrears)
 #> 6 Average debt level where there is no arrangement to repay the debt (arrears)
-#>    chart_id category       date      series value
-#> 1 oJdJwK0mD  Q3 2012 2012-07-01 Electricity   440
-#> 2 oJdJwK0mD  Q4 2012 2012-10-01 Electricity   439
-#> 3 oJdJwK0mD  Q1 2013 2013-01-01 Electricity   433
-#> 4 oJdJwK0mD  Q2 2013 2013-04-01 Electricity   450
-#> 5 oJdJwK0mD  Q3 2013 2013-07-01 Electricity   466
-#> 6 oJdJwK0mD  Q4 2013 2013-10-01 Electricity   460
+#>    chart_id category       date      series value               axis
+#> 1 oJdJwK0mD  Q3 2012 2012-07-01 Electricity   440 Average arrears, £
+#> 2 oJdJwK0mD  Q4 2012 2012-10-01 Electricity   439 Average arrears, £
+#> 3 oJdJwK0mD  Q1 2013 2013-01-01 Electricity   433 Average arrears, £
+#> 4 oJdJwK0mD  Q2 2013 2013-04-01 Electricity   450 Average arrears, £
+#> 5 oJdJwK0mD  Q3 2013 2013-07-01 Electricity   466 Average arrears, £
+#> 6 oJdJwK0mD  Q4 2013 2013-10-01 Electricity   460 Average arrears, £
 options(op)
 # }
 ```

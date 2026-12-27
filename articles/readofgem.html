@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">readofgem</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,10 +68,10 @@
     
 <p>readofgem reads public data from Ofgem, the energy regulator for
 Great Britain. Ofgem has no data API: the price cap comes as a
-spreadsheet that is renamed every quarter, the data portal draws its
-charts with a third-party service, and network performance is reported
-in workbooks driven by dropdowns. The package finds the current files,
-reads them and returns plain data frames.</p>
+spreadsheet that is published afresh every quarter, the data portal
+draws its charts with a third-party service, and network performance is
+reported in workbooks driven by dropdowns. The package finds the current
+files, reads them and returns plain data frames.</p>
 <p>There are four families of functions:</p>
 <table class="table">
 <colgroup>
@@ -145,16 +145,19 @@ from the two, in pence and excluding VAT:</p>
 <span><span class="va">latest</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"payment_method"</span>, <span class="st">"fuel"</span>, <span class="st">"standing_charge_p_day"</span>,</span>
 <span>           <span class="st">"unit_rate_p_kwh"</span>, <span class="st">"vat_rate"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;       payment_method        fuel standing_charge_p_day unit_rate_p_kwh vat_rate</span></span>
-<span><span class="co">#&gt; 3405           other electricity              54.76698        32.69046     0.00</span></span>
-<span><span class="co">#&gt; 3420           other         gas              28.23543        10.43595     0.05</span></span>
+<span><span class="co">#&gt; 3405    direct_debit electricity              54.76698        32.69046     0.00</span></span>
+<span><span class="co">#&gt; 3420    direct_debit         gas              28.23543        10.43595     0.05</span></span>
 <span><span class="co">#&gt; 3450 standard_credit electricity              63.36771        34.51734     0.00</span></span>
 <span><span class="co">#&gt; 3465 standard_credit         gas              35.59785        10.99623     0.05</span></span>
 <span><span class="co">#&gt; 3495      prepayment electricity              54.76698        31.69617     0.00</span></span>
 <span><span class="co">#&gt; 3510      prepayment         gas              28.23543        10.09926     0.05</span></span></code></pre></div>
-<p><code>payment_method</code> uses Ofgem’s categories:
-<code>"other"</code> is direct debit, then standard credit and
-prepayment. There are 14 regions plus the GB average, and electricity
-comes as single-rate or multi-register (Economy 7 style) metering.</p>
+<p><code>payment_method</code> is <code>"direct_debit"</code> (Ofgem’s
+workbook calls it “Other payment method”),
+<code>"standard_credit"</code> or <code>"prepayment"</code>. There are
+14 regions plus the GB average, and electricity comes as single-rate or
+multi-register (Economy 7 style) metering. The <code>vat_rate</code> of
+zero is right: there is no VAT on electricity from October 2026 to June
+2027.</p>
 </div>
 <div class="section level2">
 <h2 id="what-a-household-pays">What a household pays<a class="anchor" aria-label="anchor" href="#what-a-household-pays"></a>
@@ -177,10 +180,11 @@ benchmark consumption has changed twice:</p>
 <span><span class="co">#&gt; 1  January 2019 - March 2019  945.0231</span></span>
 <span><span class="co">#&gt; 10 January 2023 - March 2023 3582.1819</span></span>
 <span><span class="co">#&gt; 26 January 2027 - March 2027 2166.3589</span></span></code></pre></div>
-<p><img src="figures/readofgem-bills-chart-1.png" alt="Annual dual fuel bill under the price cap for a household using 2,500 kWh of electricity and 9,500 kWh of gas, paying by direct debit, from January 2019 to March 2027. The bill stays between about GBP 900 and GBP 1,100 until March 2022, rises to a peak of GBP 3,582 in January to March 2023, falls back to between about GBP 1,400 and GBP 1,700 from mid 2023 to the end of 2026, and rises to GBP 2,166 in January to March 2027." width="100%"></p>
+<p><img src="figures/readofgem-bills-chart-1.png" alt="Annual dual fuel bill under the price cap for a household using 2,500 kWh of electricity and 9,500 kWh of gas, paying by direct debit, from January 2019 to March 2027. The bill stays between about GBP 900 and GBP 1,100 until March 2022, rises to a peak of GBP 3,582 in January to March 2023, falls back to between about GBP 1,400 and GBP 1,800 from mid 2023 to the end of 2026, and rises to GBP 2,166 in January to March 2027." width="100%"></p>
 <p>The cap is a maximum on standard variable tariffs, not what every
-household paid: from October 2022 to June 2023 the government’s Energy
-Price Guarantee held bills below it.</p>
+household paid. From October 2022 to June 2023 the government’s Energy
+Price Guarantee held most bills below it, and prepayment customers had
+that support until March 2024.</p>
 <div class="section level3">
 <h3 id="where-the-money-goes">Where the money goes<a class="anchor" aria-label="anchor" href="#where-the-money-goes"></a>
 </h3>
@@ -190,7 +194,7 @@ and benchmark consumption. For the latest dual fuel bill by direct
 debit:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stack</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofgem_price_cap.html">ofgem_price_cap</a></span><span class="op">(</span><span class="st">"components"</span><span class="op">)</span></span>
-<span><span class="va">now</span> <span class="op">&lt;-</span> <span class="va">stack</span><span class="op">[</span><span class="va">stack</span><span class="op">$</span><span class="va">start</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">stack</span><span class="op">$</span><span class="va">start</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">stack</span><span class="op">$</span><span class="va">payment_method</span> <span class="op">==</span> <span class="st">"other"</span> <span class="op">&amp;</span></span>
+<span><span class="va">now</span> <span class="op">&lt;-</span> <span class="va">stack</span><span class="op">[</span><span class="va">stack</span><span class="op">$</span><span class="va">start</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">stack</span><span class="op">$</span><span class="va">start</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">stack</span><span class="op">$</span><span class="va">payment_method</span> <span class="op">==</span> <span class="st">"direct_debit"</span> <span class="op">&amp;</span></span>
 <span>               <span class="va">stack</span><span class="op">$</span><span class="va">fuel</span> <span class="op">==</span> <span class="st">"dual_fuel"</span> <span class="op">&amp;</span> <span class="va">stack</span><span class="op">$</span><span class="va">consumption</span> <span class="op">==</span> <span class="st">"benchmark"</span>, <span class="op">]</span></span>
 <span><span class="va">by_group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">value_gbp</span> <span class="op">~</span> <span class="va">group</span>, <span class="va">now</span><span class="op">[</span><span class="va">now</span><span class="op">$</span><span class="va">group</span> <span class="op">!=</span> <span class="st">"total"</span>, <span class="op">]</span>, <span class="va">sum</span><span class="op">)</span></span>
 <span><span class="va">by_group</span><span class="op">$</span><span class="va">share</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">by_group</span><span class="op">$</span><span class="va">value_gbp</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">by_group</span><span class="op">$</span><span class="va">value_gbp</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -214,32 +218,20 @@ such as levelisation between payment methods.</p>
 <div class="section level2">
 <h2 id="the-data-portal">The data portal<a class="anchor" aria-label="anchor" href="#the-data-portal"></a>
 </h2>
-<p>Ofgem’s data portal has around 190 charts on the retail and wholesale
-markets, the networks and Ofgem’s schemes.
-<code><a href="../reference/ofgem_indicators.html">ofgem_indicators()</a></code> returns the catalogue, with the portal’s
-sector, fuel and programme tags:</p>
+<p>Ofgem’s data portal has charts on the retail and wholesale markets,
+the networks and Ofgem’s schemes. <code><a href="../reference/ofgem_indicators.html">ofgem_indicators()</a></code>
+returns the catalogue, with the portal’s sector, fuel and programme
+tags, which its arguments filter on:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">charts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofgem_indicators.html">ofgem_indicators</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">charts</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 187</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">charts</span><span class="op">$</span><span class="va">sector</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                                      Distribution Network </span></span>
-<span><span class="co">#&gt;                                                        14 </span></span>
-<span><span class="co">#&gt;                Distribution Network; Transmission Network </span></span>
-<span><span class="co">#&gt;                                                         1 </span></span>
-<span><span class="co">#&gt;                           Generation and Wholesale Market </span></span>
-<span><span class="co">#&gt;                                                        10 </span></span>
-<span><span class="co">#&gt; Generation and Wholesale Market; Supply and Retail Market </span></span>
-<span><span class="co">#&gt;                                                         2 </span></span>
-<span><span class="co">#&gt;                                  Supply and Retail Market </span></span>
-<span><span class="co">#&gt;                                                        67 </span></span>
-<span><span class="co">#&gt;                                      Transmission Network </span></span>
-<span><span class="co">#&gt;                                                        11</span></span>
+<span><span class="co">#&gt; [1] 188</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="../reference/ofgem_indicators.html">ofgem_indicators</a></span><span class="op">(</span>sector <span class="op">=</span> <span class="st">"Supply and Retail Market"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 70</span></span>
 <span><span class="va">hits</span> <span class="op">&lt;-</span> <span class="va">charts</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"suppliers"</span>, <span class="va">charts</span><span class="op">$</span><span class="va">title</span>, ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chart_id"</span>, <span class="st">"title"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">hits</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 21</span></span>
+<span><span class="co">#&gt; [1] 22</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">hits</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     chart_id</span></span>
 <span><span class="co">#&gt; 9  -7wWeiqwF</span></span>
@@ -250,16 +242,18 @@ sector, fuel and programme tags:</p>
 <span><span class="co">#&gt; 11 Pre-tax domestic supply margins of large legacy suppliers, combined gas and electricity</span></span>
 <span><span class="co">#&gt; 12                 Large suppliers: Internal and external switching rate by fuel type (GB)</span></span></code></pre></div>
 <p>Pass a <code>chart_id</code> to <code><a href="../reference/ofgem_indicator.html">ofgem_indicator()</a></code> for
-the data behind the chart, in long format with dates parsed:</p>
+the data behind the chart, in long format. The labels under the chart
+are in <code>category</code>, with the dates they stand for in
+<code>date</code>; what the numbers measure is in <code>axis</code>:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">suppliers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofgem_indicator.html">ofgem_indicator</a></span><span class="op">(</span><span class="st">"-7wWeiqwF"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">suppliers</span>, <span class="st">"title"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Number of suppliers"</span></span>
+<span><span class="co">#&gt; [1] "Number of active domestic suppliers by fuel type (GB)"</span></span>
 <span><span class="va">total</span> <span class="op">&lt;-</span> <span class="va">suppliers</span><span class="op">[</span><span class="va">suppliers</span><span class="op">$</span><span class="va">series</span> <span class="op">==</span> <span class="st">"Total"</span>, <span class="op">]</span></span>
-<span><span class="va">total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">total</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">total</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;           date value</span></span>
-<span><span class="co">#&gt; 203 2018-03-01    70</span></span>
-<span><span class="co">#&gt; 236 2026-06-01    17</span></span></code></pre></div>
+<span><span class="va">total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">total</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">total</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"category"</span>, <span class="st">"date"</span>, <span class="st">"value"</span>, <span class="st">"axis"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     category       date value                axis</span></span>
+<span><span class="co">#&gt; 203   Mar-18 2018-03-01    70 Number of suppliers</span></span>
+<span><span class="co">#&gt; 236   Jun-26 2026-06-01    17 Number of suppliers</span></span></code></pre></div>
 <p><img src="figures/readofgem-suppliers-chart-1.png" alt="Number of active domestic energy suppliers in Great Britain from December 2004 to June 2026. The total is around a dozen in the mid 2000s, peaks at 70 in 2018, halves from 49 in June 2021 to 24 in March 2022, and stands at 17 in June 2026." width="100%"></p>
 <div class="section level3">
 <h3 id="household-debt">Household debt<a class="anchor" aria-label="anchor" href="#household-debt"></a>
@@ -273,11 +267,13 @@ a pattern:</p>
 <span><span class="co">#&gt; [1] "Total debt Elec &amp; Gas (£bn)"              </span></span>
 <span><span class="co">#&gt; [2] "Total arrears Elec &amp; Gas (£bn)"           </span></span>
 <span><span class="co">#&gt; [3] "Total Debt and Arrears - Elec &amp; Gas (£bn)"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">debt</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"category"</span>, <span class="st">"series"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     category                                    series value</span></span>
-<span><span class="co">#&gt; 103  Q1 2026 Total Debt and Arrears - Elec &amp; Gas (£bn)  4.79</span></span>
-<span><span class="co">#&gt; 104  Q2 2026 Total Debt and Arrears - Elec &amp; Gas (£bn)  5.02</span></span>
-<span><span class="co">#&gt; 105  Q3 2026 Total Debt and Arrears - Elec &amp; Gas (£bn)  5.08</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">debt</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"category"</span>, <span class="st">"date"</span>, <span class="st">"series"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     category       date                                    series value</span></span>
+<span><span class="co">#&gt; 103  Q1 2026 2026-01-01 Total Debt and Arrears - Elec &amp; Gas (£bn)  4.79</span></span>
+<span><span class="co">#&gt; 104  Q2 2026 2026-04-01 Total Debt and Arrears - Elec &amp; Gas (£bn)  5.02</span></span>
+<span><span class="co">#&gt; 105  Q3 2026 2026-07-01 Total Debt and Arrears - Elec &amp; Gas (£bn)  5.08</span></span></code></pre></div>
+<p><code>date</code> is the first day of the quarter; the value is the
+amount owed at its end.</p>
 </div>
 </div>
 <div class="section level2">
@@ -287,8 +283,8 @@ a pattern:</p>
 regulated monopolies. Ofgem sets their allowed revenue in multi-year
 RIIO price controls, including an allowed return on equity, and each
 year reports the return on regulatory equity (RoRE) each company earned.
-Three bundled tables cover this, and a fourth records where every value
-came from.</p>
+Three bundled tables cover this and who owns the companies, and a fourth
+records where every value came from.</p>
 <p><code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code> holds the RIIO-2 regulatory financial
 performance data, read from every view of the 2023-24 and 2024-25
 reports:</p>
@@ -327,24 +323,19 @@ the Competition and Markets Authority:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofgem_riio.html">ofgem_riio</a></span><span class="op">(</span>parameter <span class="op">=</span> <span class="st">"cost_of_equity"</span>, sector <span class="op">=</span> <span class="st">"GD"</span><span class="op">)</span></span>
 <span><span class="va">coe</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"price_control"</span>, <span class="st">"value"</span>, <span class="st">"basis"</span>, <span class="st">"decision"</span>, <span class="st">"appeal"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   price_control  value     basis</span></span>
-<span><span class="co">#&gt; 1      RIIO-GD1 0.0670  real_rpi</span></span>
-<span><span class="co">#&gt; 2      RIIO-GD2 0.0455 real_cpih</span></span>
-<span><span class="co">#&gt; 3      RIIO-GD3 0.0612 real_cpih</span></span>
-<span><span class="co">#&gt; 4      RIIO-GD3 0.0612 real_cpih</span></span>
-<span><span class="co">#&gt;                                                            decision appeal</span></span>
-<span><span class="co">#&gt; 1                                             Ofgem final proposals  FALSE</span></span>
-<span><span class="co">#&gt; 2                                        Ofgem final determinations  FALSE</span></span>
-<span><span class="co">#&gt; 3                                        Ofgem final determinations  FALSE</span></span>
-<span><span class="co">#&gt; 4 CMA final determination, Energy Licence Modification Appeals 2026   TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt;   price_control  value     basis                   decision appeal</span></span>
+<span><span class="co">#&gt; 1      RIIO-GD1 0.0670  real_rpi      Ofgem final proposals  FALSE</span></span>
+<span><span class="co">#&gt; 2      RIIO-GD2 0.0455 real_cpih Ofgem final determinations  FALSE</span></span>
+<span><span class="co">#&gt; 3      RIIO-GD3 0.0612 real_cpih Ofgem final determinations  FALSE</span></span></code></pre></div>
 <p>RIIO-1 values are real in RPI terms and later ones in CPIH terms. RPI
-has run above CPIH, so a RIIO-1 return would look higher in CPIH terms
-than it does here. The values agree with those tabulated in the UK
-Regulators Network’s annual cost of capital reports.</p>
+rose faster than CPIH in every year from 2012 to 2025, so a RIIO-1
+return would look higher in CPIH terms than it does here. In RIIO-3 the
+cost of debt and the WACC are semi-nominal: see <code><a href="../reference/ofgem_riio.html">?ofgem_riio</a></code>
+before comparing them.</p>
 <p><code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code> lists the licensees, their Companies
 House numbers and their owners, and <code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code> gives
-the URL, file, retrieval date and checksum behind every bundled
-value:</p>
+the document behind every bundled value, its address and the date it was
+read:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ofgem_companies.html">ofgem_companies</a></span><span class="op">(</span><span class="st">"GD"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"licensee"</span>, <span class="st">"owner_group"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    group                       licensee</span></span>
@@ -353,12 +344,12 @@ value:</p>
 <span><span class="co">#&gt; 3    SGN      Scotland Gas Networks plc</span></span>
 <span><span class="co">#&gt; 4    SGN      Southern Gas Networks plc</span></span>
 <span><span class="co">#&gt; 5    WWU Wales &amp; West Utilities Limited</span></span>
-<span><span class="co">#&gt;                                                 owner_group</span></span>
-<span><span class="co">#&gt; 1           Quadgas consortium (Macquarie-led; 7 investors)</span></span>
-<span><span class="co">#&gt; 2 CK group (CKI, Power Assets) plus SAS Trustee Corporation</span></span>
-<span><span class="co">#&gt; 3        Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%</span></span>
-<span><span class="co">#&gt; 4        Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%</span></span>
-<span><span class="co">#&gt; 5                CK group (CKI, Power Assets, CK Hutchison)</span></span>
+<span><span class="co">#&gt;                                                                                   owner_group</span></span>
+<span><span class="co">#&gt; 1                                         Quadgas consortium (Macquarie-led; seven investors)</span></span>
+<span><span class="co">#&gt; 2                  CK Infrastructure 47.1%, Power Assets 41.3%, SAS Trustee Corporation 11.6%</span></span>
+<span><span class="co">#&gt; 3                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%</span></span>
+<span><span class="co">#&gt; 4                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%</span></span>
+<span><span class="co">#&gt; 5 CK group (CK Infrastructure 39%, Power Assets 36%, CK Asset 22%, Cheung Kong (Holdings) 3%)</span></span>
 <span><span class="fu"><a href="../reference/ofgem_sources.html">ofgem_sources</a></span><span class="op">(</span><span class="st">"riio"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source_id"</span>, <span class="st">"publisher"</span>, <span class="st">"published"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;               source_id publisher  published</span></span>
 <span><span class="co">#&gt; 1    riio_t1_fp_finance     Ofgem 2012-12-17</span></span>
@@ -386,13 +377,17 @@ defaults:</p>
 </h2>
 <ul>
 <li>Ofgem, <a href="https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-and-standing-charges-explained" class="external-link">Energy
-price cap</a>: the methodology and the cap levels for each period.</li>
-<li>Ofgem, <a href="https://www.ofgem.gov.uk/energy-regulation/how-we-regulate/energy-network-price-controls" class="external-link">Network
-price controls</a>: RIIO-2 decisions and the annual financial
-performance reports.</li>
-<li>UK Regulators Network, <a href="https://ukrn.org.uk" class="external-link">annual cost of
-capital reports</a>: allowed returns across UK regulators, Ofgem’s
-included.</li>
+price cap and standing charges explained</a>: what the cap is and the
+costs in it.</li>
+<li>Ofgem, <a href="https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/energy-pricing-rules/energy-price-cap/energy-price-cap-default-tariff-levels" class="external-link">Energy
+price cap (default tariff) levels</a>: the workbooks for each period,
+with the method for each cost.</li>
+<li>Ofgem, <a href="https://www.ofgem.gov.uk/energy-regulation/how-we-regulate/energy-network-price-controls" class="external-link">Energy
+network price controls</a>: how RIIO works and links to each
+control.</li>
+<li>UK Regulators Network (2024), <a href="https://ukrn.org.uk/app/uploads/2024/10/UKRN-Annual-Cost-of-Capital-Report-2024-final-Oct-2024.pdf" class="external-link"><em>Cost
+of Capital: Annual Update Report</em></a>: allowed returns across UK
+regulators, Ofgem’s included.</li>
 <li>National Audit Office (2020), <a href="https://www.nao.org.uk/wp-content/uploads/2020/01/Electricity-networks.pdf" class="external-link"><em>Electricity
 networks</em></a>: how returns under RIIO-1 compared with Ofgem’s
 expectations.</li>
@@ -406,7 +401,10 @@ network returns in five charts</em>, puts these functions together.</p>
 <p>Ofgem publishes these data under the Open Government Licence v3.0.
 Credit them as: <em>Contains Ofgem data licensed under the Open
 Government Licence v3.0.</em> Ofgem states that its retail and wholesale
-market indicators are not intended for commercial use.</p>
+market indicators “are not intended for use or to be relied on for any
+commercial purposes”, and that the price cap workbook is not intended
+for use as an index in a financial instrument or contract, or as a
+benchmark.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -13,6 +13,11 @@ ofgem_clear_cache()
 
 Invisibly, the number of files removed.
 
+## Details
+
+In a folder set with `options(readofgem.cache_dir = )`, only files that
+readofgem downloaded are deleted. Anything else there is left alone.
+
 ## See also
 
 Other cache:
@@ -23,6 +28,6 @@ Other cache:
 ``` r
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_clear_cache()
-#> Removed 2 cached files from /tmp/RtmpaMJwFf/readofgem.
+#> Removed 2 cached files from /tmp/RtmpwsJ4sV/readofgem.
 options(op)
 ```

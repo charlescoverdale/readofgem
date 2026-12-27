@@ -2,10 +2,10 @@
 
 readofgem reads public data from Ofgem, the energy regulator for Great
 Britain. Ofgem has no data API: the price cap comes as a spreadsheet
-that is renamed every quarter, the data portal draws its charts with a
-third-party service, and network performance is reported in workbooks
-driven by dropdowns. The package finds the current files, reads them and
-returns plain data frames.
+that is published afresh every quarter, the data portal draws its charts
+with a third-party service, and network performance is reported in
+workbooks driven by dropdowns. The package finds the current files,
+reads them and returns plain data frames.
 
 There are four families of functions:
 
@@ -53,18 +53,19 @@ latest <- cap[cap$start == max(cap$start) & cap$region == "GB average" &
 latest[, c("payment_method", "fuel", "standing_charge_p_day",
            "unit_rate_p_kwh", "vat_rate")]
 #>       payment_method        fuel standing_charge_p_day unit_rate_p_kwh vat_rate
-#> 3405           other electricity              54.76698        32.69046     0.00
-#> 3420           other         gas              28.23543        10.43595     0.05
+#> 3405    direct_debit electricity              54.76698        32.69046     0.00
+#> 3420    direct_debit         gas              28.23543        10.43595     0.05
 #> 3450 standard_credit electricity              63.36771        34.51734     0.00
 #> 3465 standard_credit         gas              35.59785        10.99623     0.05
 #> 3495      prepayment electricity              54.76698        31.69617     0.00
 #> 3510      prepayment         gas              28.23543        10.09926     0.05
 ```
 
-`payment_method` uses Ofgem’s categories: `"other"` is direct debit,
-then standard credit and prepayment. There are 14 regions plus the GB
-average, and electricity comes as single-rate or multi-register (Economy
-7 style) metering.
+`payment_method` is `"direct_debit"` (Ofgem’s workbook calls it “Other
+payment method”), `"standard_credit"` or `"prepayment"`. There are 14
+regions plus the GB average, and electricity comes as single-rate or
+multi-register (Economy 7 style) metering. The `vat_rate` of zero is
+right: there is no VAT on electricity from October 2026 to June 2027.
 
 ## What a household pays
 
@@ -99,13 +100,14 @@ bills[c(1, which.max(bills$total_gbp), nrow(bills)), c("period", "total_gbp")]
 kWh of electricity and 9,500 kWh of gas, paying by direct debit, from
 January 2019 to March 2027. The bill stays between about GBP 900 and GBP
 1,100 until March 2022, rises to a peak of GBP 3,582 in January to March
-2023, falls back to between about GBP 1,400 and GBP 1,700 from mid 2023
+2023, falls back to between about GBP 1,400 and GBP 1,800 from mid 2023
 to the end of 2026, and rises to GBP 2,166 in January to March
 2027.](figures/readofgem-bills-chart-1.png)
 
 The cap is a maximum on standard variable tariffs, not what every
-household paid: from October 2022 to June 2023 the government’s Energy
-Price Guarantee held bills below it.
+household paid. From October 2022 to June 2023 the government’s Energy
+Price Guarantee held most bills below it, and prepayment customers had
+that support until March 2024.
 
 ### Where the money goes
 
@@ -116,7 +118,7 @@ consumption. For the latest dual fuel bill by direct debit:
 ``` r
 
 stack <- ofgem_price_cap("components")
-now <- stack[stack$start == max(stack$start) & stack$payment_method == "other" &
+now <- stack[stack$start == max(stack$start) & stack$payment_method == "direct_debit" &
                stack$fuel == "dual_fuel" & stack$consumption == "benchmark", ]
 by_group <- aggregate(value_gbp ~ group, now[now$group != "total", ], sum)
 by_group$share <- round(100 * by_group$value_gbp / sum(by_group$value_gbp), 1)
@@ -140,35 +142,23 @@ such as levelisation between payment methods.
 
 ## The data portal
 
-Ofgem’s data portal has around 190 charts on the retail and wholesale
-markets, the networks and Ofgem’s schemes.
+Ofgem’s data portal has charts on the retail and wholesale markets, the
+networks and Ofgem’s schemes.
 [`ofgem_indicators()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicators.md)
 returns the catalogue, with the portal’s sector, fuel and programme
-tags:
+tags, which its arguments filter on:
 
 ``` r
 
 charts <- ofgem_indicators()
 nrow(charts)
-#> [1] 187
-table(charts$sector)
-#> 
-#>                                      Distribution Network 
-#>                                                        14 
-#>                Distribution Network; Transmission Network 
-#>                                                         1 
-#>                           Generation and Wholesale Market 
-#>                                                        10 
-#> Generation and Wholesale Market; Supply and Retail Market 
-#>                                                         2 
-#>                                  Supply and Retail Market 
-#>                                                        67 
-#>                                      Transmission Network 
-#>                                                        11
+#> [1] 188
+nrow(ofgem_indicators(sector = "Supply and Retail Market"))
+#> [1] 70
 hits <- charts[grepl("suppliers", charts$title, ignore.case = TRUE),
                c("chart_id", "title")]
 nrow(hits)
-#> [1] 21
+#> [1] 22
 head(hits, 3)
 #>     chart_id
 #> 9  -7wWeiqwF
@@ -182,18 +172,20 @@ head(hits, 3)
 
 Pass a `chart_id` to
 [`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md)
-for the data behind the chart, in long format with dates parsed:
+for the data behind the chart, in long format. The labels under the
+chart are in `category`, with the dates they stand for in `date`; what
+the numbers measure is in `axis`:
 
 ``` r
 
 suppliers <- ofgem_indicator("-7wWeiqwF")
 attr(suppliers, "title")
-#> [1] "Number of suppliers"
+#> [1] "Number of active domestic suppliers by fuel type (GB)"
 total <- suppliers[suppliers$series == "Total", ]
-total[c(which.max(total$value), nrow(total)), c("date", "value")]
-#>           date value
-#> 203 2018-03-01    70
-#> 236 2026-06-01    17
+total[c(which.max(total$value), nrow(total)), c("category", "date", "value", "axis")]
+#>     category       date value                axis
+#> 203   Mar-18 2018-03-01    70 Number of suppliers
+#> 236   Jun-26 2026-06-01    17 Number of suppliers
 ```
 
 ![Number of active domestic energy suppliers in Great Britain from
@@ -215,12 +207,15 @@ unique(debt$series)
 #> [1] "Total debt Elec & Gas (£bn)"              
 #> [2] "Total arrears Elec & Gas (£bn)"           
 #> [3] "Total Debt and Arrears - Elec & Gas (£bn)"
-tail(debt[, c("category", "series", "value")], 3)
-#>     category                                    series value
-#> 103  Q1 2026 Total Debt and Arrears - Elec & Gas (£bn)  4.79
-#> 104  Q2 2026 Total Debt and Arrears - Elec & Gas (£bn)  5.02
-#> 105  Q3 2026 Total Debt and Arrears - Elec & Gas (£bn)  5.08
+tail(debt[, c("category", "date", "series", "value")], 3)
+#>     category       date                                    series value
+#> 103  Q1 2026 2026-01-01 Total Debt and Arrears - Elec & Gas (£bn)  4.79
+#> 104  Q2 2026 2026-04-01 Total Debt and Arrears - Elec & Gas (£bn)  5.02
+#> 105  Q3 2026 2026-07-01 Total Debt and Arrears - Elec & Gas (£bn)  5.08
 ```
+
+`date` is the first day of the quarter; the value is the amount owed at
+its end.
 
 ## Network companies
 
@@ -228,8 +223,8 @@ The companies that own Britain’s gas and electricity networks are
 regulated monopolies. Ofgem sets their allowed revenue in multi-year
 RIIO price controls, including an allowed return on equity, and each
 year reports the return on regulatory equity (RoRE) each company earned.
-Three bundled tables cover this, and a fourth records where every value
-came from.
+Three bundled tables cover this and who owns the companies, and a fourth
+records where every value came from.
 
 [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
 holds the RIIO-2 regulatory financial performance data, read from every
@@ -281,28 +276,24 @@ Authority:
 
 coe <- ofgem_riio(parameter = "cost_of_equity", sector = "GD")
 coe[, c("price_control", "value", "basis", "decision", "appeal")]
-#>   price_control  value     basis
-#> 1      RIIO-GD1 0.0670  real_rpi
-#> 2      RIIO-GD2 0.0455 real_cpih
-#> 3      RIIO-GD3 0.0612 real_cpih
-#> 4      RIIO-GD3 0.0612 real_cpih
-#>                                                            decision appeal
-#> 1                                             Ofgem final proposals  FALSE
-#> 2                                        Ofgem final determinations  FALSE
-#> 3                                        Ofgem final determinations  FALSE
-#> 4 CMA final determination, Energy Licence Modification Appeals 2026   TRUE
+#>   price_control  value     basis                   decision appeal
+#> 1      RIIO-GD1 0.0670  real_rpi      Ofgem final proposals  FALSE
+#> 2      RIIO-GD2 0.0455 real_cpih Ofgem final determinations  FALSE
+#> 3      RIIO-GD3 0.0612 real_cpih Ofgem final determinations  FALSE
 ```
 
 RIIO-1 values are real in RPI terms and later ones in CPIH terms. RPI
-has run above CPIH, so a RIIO-1 return would look higher in CPIH terms
-than it does here. The values agree with those tabulated in the UK
-Regulators Network’s annual cost of capital reports.
+rose faster than CPIH in every year from 2012 to 2025, so a RIIO-1
+return would look higher in CPIH terms than it does here. In RIIO-3 the
+cost of debt and the WACC are semi-nominal: see
+[`?ofgem_riio`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
+before comparing them.
 
 [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md)
 lists the licensees, their Companies House numbers and their owners, and
 [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
-gives the URL, file, retrieval date and checksum behind every bundled
-value:
+gives the document behind every bundled value, its address and the date
+it was read:
 
 ``` r
 
@@ -313,12 +304,12 @@ ofgem_companies("GD")[, c("group", "licensee", "owner_group")]
 #> 3    SGN      Scotland Gas Networks plc
 #> 4    SGN      Southern Gas Networks plc
 #> 5    WWU Wales & West Utilities Limited
-#>                                                 owner_group
-#> 1           Quadgas consortium (Macquarie-led; 7 investors)
-#> 2 CK group (CKI, Power Assets) plus SAS Trustee Corporation
-#> 3        Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%
-#> 4        Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%
-#> 5                CK group (CKI, Power Assets, CK Hutchison)
+#>                                                                                   owner_group
+#> 1                                         Quadgas consortium (Macquarie-led; seven investors)
+#> 2                  CK Infrastructure 47.1%, Power Assets 41.3%, SAS Trustee Corporation 11.6%
+#> 3                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%
+#> 4                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%
+#> 5 CK group (CK Infrastructure 39%, Power Assets 36%, CK Asset 22%, Cheung Kong (Holdings) 3%)
 ofgem_sources("riio")[1:3, c("source_id", "publisher", "published")]
 #>               source_id publisher  published
 #> 1    riio_t1_fp_finance     Ofgem 2012-12-17
@@ -347,15 +338,18 @@ options(
 
 ## Further reading
 
-- Ofgem, [Energy price
-  cap](https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-and-standing-charges-explained):
-  the methodology and the cap levels for each period.
-- Ofgem, [Network price
+- Ofgem, [Energy price cap and standing charges
+  explained](https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-and-standing-charges-explained):
+  what the cap is and the costs in it.
+- Ofgem, [Energy price cap (default tariff)
+  levels](https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/energy-pricing-rules/energy-price-cap/energy-price-cap-default-tariff-levels):
+  the workbooks for each period, with the method for each cost.
+- Ofgem, [Energy network price
   controls](https://www.ofgem.gov.uk/energy-regulation/how-we-regulate/energy-network-price-controls):
-  RIIO-2 decisions and the annual financial performance reports.
-- UK Regulators Network, [annual cost of capital
-  reports](https://ukrn.org.uk): allowed returns across UK regulators,
-  Ofgem’s included.
+  how RIIO works and links to each control.
+- UK Regulators Network (2024), [*Cost of Capital: Annual Update
+  Report*](https://ukrn.org.uk/app/uploads/2024/10/UKRN-Annual-Cost-of-Capital-Report-2024-final-Oct-2024.pdf):
+  allowed returns across UK regulators, Ofgem’s included.
 - National Audit Office (2020), [*Electricity
   networks*](https://www.nao.org.uk/wp-content/uploads/2020/01/Electricity-networks.pdf):
   how returns under RIIO-1 compared with Ofgem’s expectations.
@@ -368,4 +362,7 @@ returns in five charts*, puts these functions together.
 Ofgem publishes these data under the Open Government Licence v3.0.
 Credit them as: *Contains Ofgem data licensed under the Open Government
 Licence v3.0.* Ofgem states that its retail and wholesale market
-indicators are not intended for commercial use.
+indicators “are not intended for use or to be relied on for any
+commercial purposes”, and that the price cap workbook is not intended
+for use as an index in a financial instrument or contract, or as a
+benchmark.
