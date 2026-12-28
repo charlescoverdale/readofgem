@@ -1,7 +1,7 @@
-# These tests download from Ofgem and are skipped on CRAN.
+# These tests download from Ofgem and run only when LIVE_CHECKS is "true": weekly, on GitHub.
 
 test_that("price cap levels download and match the cost stack", {
-  skip_on_cran()
+  skip_if(Sys.getenv("LIVE_CHECKS") != "true")
   skip_if_offline("www.ofgem.gov.uk")
   skip_if_not_installed("readxl")
   cap <- ofgem_price_cap()
@@ -30,7 +30,7 @@ test_that("price cap levels download and match the cost stack", {
 })
 
 test_that("data portal catalogue and a chart download", {
-  skip_on_cran()
+  skip_if(Sys.getenv("LIVE_CHECKS") != "true")
   skip_if_offline("www.ofgem.gov.uk")
   ind <- ofgem_indicators(tags = FALSE)
   expect_gt(nrow(ind), 100)
@@ -45,7 +45,7 @@ test_that("data portal catalogue and a chart download", {
 })
 
 test_that("debt and arrears indicators download", {
-  skip_on_cran()
+  skip_if(Sys.getenv("LIVE_CHECKS") != "true")
   skip_if_offline("www.ofgem.gov.uk")
   debt <- ofgem_debt()
   expect_gt(length(unique(debt$chart_id)), 5)
