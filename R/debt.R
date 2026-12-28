@@ -31,8 +31,9 @@ ofgem_page_charts <- function(html) {
 #' average debt with and without a repayment arrangement, the number of
 #' accounts repaying a debt, prepayment repayment rates and plan lengths,
 #' disconnections for debt, smart prepayment self-disconnections and the
-#' total value of domestic debt and arrears. Most series are quarterly from
-#' Q3 2012; some are by supplier.
+#' total value of domestic debt and arrears. Eight charts are quarterly, and
+#' begin between Q1 2006 and Q2 2022. The four on repayment rates and plan
+#' lengths give one figure for each supplier, for the latest calendar year.
 #'
 #' Ofgem uses "arrears" for what is owed by customers who have not paid a
 #' bill for more than 91 days and have no arrangement to repay it, and "debt"

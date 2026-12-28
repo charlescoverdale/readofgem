@@ -23,19 +23,19 @@ Britain. Two of its jobs decide much of what households pay:
 - **The energy price cap.** Since January 2019, Ofgem has limited what
   suppliers can charge households on standard variable tariffs. It caps
   the price of each unit of energy and the daily standing charge, not
-  the total bill. The cap changes every three months and differs by
-  region and by how you pay.
-- **Network price controls.** The pipes and wires are local monopolies.
-  Every few years Ofgem decides how much their owners may collect from
-  customers, and what return they may earn. These settlements are called
-  RIIO.
+  the total bill. The cap changes every three months (every six until
+  October 2022) and differs by region and by how you pay.
+- **Network price controls.** The companies that own the pipes and wires
+  have no competitors. Every few years Ofgem decides how much their
+  owners may collect from customers, and what return they may earn.
+  These settlements are called RIIO.
 
 The figures are all public, but there is no data service that code can
 call. The price cap is a new spreadsheet every quarter. The charts on
-Ofgem’s website are drawn by another company, with the numbers buried
-inside them. The network spreadsheets show one company or one year at a
-time, chosen from a menu, so a program that opens the file sees only one
-view.
+Ofgem’s website are drawn by another company’s service, and the numbers
+have to be downloaded by hand, one chart at a time. The network
+spreadsheet’s summary shows one period at a time, chosen from a menu,
+and the yearly figures are on a separate sheet for each company.
 
 `readofgem` finds the current files, reads them, and returns plain
 tables.
@@ -45,11 +45,11 @@ tables.
 No package on CRAN covers Ofgem. The usual way is to open each
 spreadsheet and copy from it.
 
-The price cap, charts and debt figures are downloaded from Ofgem when
-you ask, so they are always the latest. The network figures come with
-the package, because each had to be read from a report. All of them
-record the document they came from, and `ofgem_rfpr()` gives the sheet
-and cell.
+The price cap, charts and debt figures are downloaded when you ask, and
+kept on your computer for a day. The network figures come with the
+package, because each had to be read from a report. All of them record
+the document they came from, and `ofgem_rfpr()` gives the sheet and
+cell.
 
 ## Installation
 
@@ -144,8 +144,9 @@ tail(total[, c("category", "date", "series", "value")], 3)
 #> 105  Q3 2026 2026-07-01 Total Debt and Arrears - Elec & Gas (£bn)  5.08
 ```
 
-The date is the first day of the quarter, and the value is what was owed
-at its end.
+The value is in billions of pounds. It counts what had been owed for
+more than 91 days at the end of the quarter. `date` is the first day of
+the quarter.
 
 ### 5. What do the network companies earn?
 
@@ -166,10 +167,12 @@ data.frame(company = allowed$licensee, allowed = round(100 * allowed$value, 1),
 #> 5     WWU     5.1    3.6
 ```
 
-Returns are above inflation, and include the companies’ forecast for the
-last year. Cadent, NGN (Northern Gas Networks) and SGN earned more than
-Ofgem allowed for, and WWU (Wales & West Utilities) less. `ofgem_riio()`
-gives the return allowed at every price control since 2013.
+These are Ofgem’s estimates of the return on regulatory equity. They are
+above inflation, treat every company as if it had the same share of
+debt, and include the companies’ forecast for the last year. Cadent, NGN
+(Northern Gas Networks) and SGN earned more than Ofgem allowed for, and
+WWU (Wales & West Utilities) less. `ofgem_riio()` gives the return
+allowed at every price control since 2013.
 
 ## Functions
 
@@ -210,7 +213,7 @@ gives the return allowed at every price control since 2013.
   more. `ofgem_bill()` works out the bill for the amount you give it.
 - **Prices are before VAT**, except in `ofgem_bill()`, which adds it.
   The VAT rate is in `vat_rate`: there is [none on
-  electricity](https://www.ofgem.gov.uk/information-consumers/energy-advice-households/energy-price-cap-unit-rates-and-standing-charges)
+  electricity](https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges)
   from October 2026 to June 2027.
 - **Prepayment before October 2019** is marked `indicative`. A different
   cap applied to prepayment meters then.
