@@ -1,108 +1,92 @@
 # readofgem
 
-An R package for public data from [Ofgem](https://www.ofgem.gov.uk), the
-energy regulator for Great Britain: the energy price cap and the costs
-behind it, the charts on the Ofgem data portal, the domestic debt and
-arrears indicators, and the financial performance, allowed returns and
-ownership of the gas and electricity networks.
+**readofgem** gets the figures behind energy bills in Great Britain: the
+price cap, what it pays for, household energy debt, and what the network
+companies earn.
 
 ## What is Ofgem?
 
-Ofgem (the Office of Gas and Electricity Markets) regulates the gas and
-electricity markets in Great Britain. Two of its jobs generate most of
-the numbers people ask about.
+[Ofgem](https://www.ofgem.gov.uk) regulates gas and electricity in Great
+Britain. Two of its jobs decide much of what households pay:
 
-- **The energy price cap.** Since January 2019 Ofgem has capped the
-  standing charges and unit rates that suppliers can charge households
-  on standard variable tariffs. It sets the cap every quarter (every six
-  months until October 2022) for each of 14 regions and three payment
-  methods, and publishes the costs behind it: wholesale energy, network
-  charges, policy costs, operating costs, margin and headroom.
-- **Network price controls (RIIO).** The companies that own the gas and
-  electricity networks are monopolies, so Ofgem sets their allowed
-  revenue in multi-year price controls: RIIO-1 (2013 to 2021; 2015 to
-  2023 for electricity distribution), RIIO-2 (2021 to 2026; 2023 to 2028
-  for electricity distribution) and RIIO-3 (from April 2026 for
-  transmission and gas distribution). Each control fixes an allowed
-  return on capital. Each year Ofgem reports the return on regulatory
-  equity (RoRE) that each company actually earned.
+- **The energy price cap.** Since January 2019, Ofgem has limited what
+  suppliers can charge households on standard variable tariffs. It caps
+  the price of each unit of energy and the daily standing charge, not
+  the total bill. The cap changes every three months (every six until
+  October 2022) and differs by region and by how you pay.
+- **Network price controls.** The companies that own the pipes and wires
+  have no competitors. Every few years Ofgem decides how much their
+  owners may collect from customers, and what return they may earn.
+  These settlements are called RIIO.
 
-Ofgem also runs a data portal of charts on the retail and wholesale
-markets, networks and social schemes, and publishes quarterly indicators
-of household energy debt.
+The figures are all public, but there is no data service that code can
+call. The price cap is a new spreadsheet every quarter. The charts on
+Ofgem’s website are drawn by another company’s service, and the numbers
+have to be downloaded by hand, one chart at a time. The network
+spreadsheet’s summary shows one period at a time, chosen from a menu,
+and the yearly figures are on a separate sheet for each company.
 
-## Why does this package exist?
+`readofgem` finds the current files, reads them, and returns plain
+tables.
 
-Ofgem publishes no data API. Each of these datasets lives in a different
-place:
+## How is this different from what already exists?
 
-- The price cap is a workbook (“Annex 9”) that is published afresh with
-  every quarterly announcement.
-- The data portal’s charts are drawn by a third-party service (everviz),
-  and the data sit inside each chart’s JavaScript.
-- Network performance comes in spreadsheets driven by dropdowns, so a
-  spreadsheet reader sees only whichever view was selected when the file
-  was saved.
+No package on CRAN covers Ofgem. The usual way is to open each
+spreadsheet and copy from it.
 
-The package finds the current files, reads them, caches them and returns
-plain data frames. Network performance is read from the sheets behind
-the dropdowns, so every view is available at once, and every bundled
-value carries its source.
+The price cap, charts and debt figures are downloaded when you ask, and
+kept on your computer for a day. The network figures come with the
+package, because each had to be read from a report. All of them record
+the document they came from, and
+[`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
+gives the sheet and cell.
 
 ## Installation
 
 ``` r
 
 # readofgem is not on CRAN yet: install it from GitHub
-# install.packages("pak")
-pak::pak("charlescoverdale/readofgem")
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/readofgem")
 ```
 
-Reading the price cap workbook needs
-[readxl](https://readxl.tidyverse.org): `install.packages("readxl")`.
+Reading the price cap also needs
+[readxl](https://CRAN.R-project.org/package=readxl):
+`install.packages("readxl")`.
 
-## Quick start
+## Examples
+
+### 1. How has the price cap changed?
 
 ``` r
 
 library(readofgem)
 
-# Annual dual fuel bill under the cap: typical consumption (2,500 kWh of
-# electricity and 9,500 kWh of gas), direct debit, GB average, including VAT
-ofgem_bill(period = c("2023-01-01", "2025-01-01", "latest"))[
-  , c("period", "electricity_gbp", "gas_gbp", "total_gbp")]
-#>                      period electricity_gbp   gas_gbp total_gbp
-#> 1 January 2023 - March 2023       1855.9541 1726.2278  3582.182
-#> 2 January 2025 - March 2025        843.9405  717.5489  1561.489
-#> 3 January 2027 - March 2027       1017.1609 1149.1980  2166.359
+# A typical household: 2,500 kWh of electricity and 9,500 kWh of gas a year,
+# paying by direct debit, averaged across Great Britain, including VAT
+bill <- ofgem_bill(period = "all")
+
+par(mar = c(3, 4.5, 2.5, 1), las = 1, bty = "l")
+plot(c(bill$start, max(bill$end)), c(bill$total_gbp, tail(bill$total_gbp, 1)),
+     type = "s", lwd = 2, col = "#1f4e79", xaxs = "i", yaxs = "i",
+     ylim = c(0, 1.1 * max(bill$total_gbp)), xlab = "", ylab = "GBP a year")
+title("A typical bill at the level of the price cap", adj = 0, font.main = 1)
 ```
 
-January to March 2023 is the cap at its peak. Most households paid less
-than the cap that quarter, because the government’s Energy Price
-Guarantee held bills below it.
+![Step chart of the annual bill under the energy price cap for a typical
+household paying by direct debit, from January 2019. It rises from about
+GBP 1,000 to a peak of about GBP 3,580 in January to March 2023, falls
+to between GBP 1,400 and 1,770 from mid-2023, and is about GBP 2,170 for
+January to March 2027.](reference/figures/README-cap-1.png)
 
-## Examples
+The cap peaked at GBP 3,582 a year in January to March 2023. Most
+households paid less than that, because the government’s Energy Price
+Guarantee held bills down. The figure quoted at the time was higher, GBP
+4,279, because Ofgem then assumed that a typical household used more
+energy (2,900 kWh of electricity and 12,000 kWh of gas). For January
+2027 to March 2027 it is GBP 2,166.
 
-### Price cap: rates by region
-
-``` r
-
-cap <- ofgem_price_cap()
-london <- cap[cap$region == "London" & cap$payment_method == "direct_debit" &
-                cap$start == max(cap$start), ]
-london[, c("fuel", "metering", "standing_charge_p_day", "unit_rate_p_kwh", "vat_rate")]
-#>             fuel       metering standing_charge_p_day unit_rate_p_kwh vat_rate
-#> 3383 electricity multi_register              42.51177        31.63206     0.00
-#> 3398 electricity    single_rate              42.87820        33.07840     0.00
-#> 3413         gas           <NA>              28.74749        10.60705     0.05
-```
-
-Rates are in pence excluding VAT. `vat_rate` is the rate that applied:
-there is [no VAT on
-electricity](https://www.ofgem.gov.uk/information-consumers/energy-advice-households/energy-price-cap-unit-rates-and-standing-charges)
-from October 2026 to June 2027.
-
-### Price cap: what a bill pays for
+### 2. What does the bill pay for?
 
 ``` r
 
@@ -127,40 +111,26 @@ stack[stack$start == max(stack$start) & stack$payment_method == "direct_debit" &
 #> 3944                     Total including VAT 2166.358387
 ```
 
-### Bills by region and payment method
+All but the last row are before VAT. Wholesale energy is the largest
+part. Network costs pay for the pipes and wires, and policy costs for
+government environmental and social schemes.
+
+### 3. Does it matter where you live?
 
 ``` r
 
-ofgem_bill(region = c("Merseyside and Northern Wales", "London", "Northern Scotland"),
-           payment_method = "prepayment")[, c("region", "payment_method", "total_gbp")]
+b <- ofgem_bill(region = c("Merseyside and Northern Wales", "London", "Northern Scotland"))
+b[, c("region", "payment_method", "total_gbp")]
 #>                          region payment_method total_gbp
-#> 1 Merseyside and Northern Wales     prepayment  2191.160
-#> 2                        London     prepayment  2094.919
-#> 3             Northern Scotland     prepayment  2090.698
+#> 1 Merseyside and Northern Wales   direct_debit  2252.537
+#> 2                        London   direct_debit  2151.694
+#> 3             Northern Scotland   direct_debit  2151.835
 ```
 
-### Data portal
+The same energy costs different amounts, mainly because the cost of
+running the networks differs from place to place.
 
-``` r
-
-retail <- ofgem_indicators(sector = "Supply and Retail Market")
-nrow(retail)
-#> [1] 70
-head(retail[, c("chart_id", "title")], 3)
-#>    chart_id                                                                              title
-#> 1 AYd3_MBwl                   Energy spend as a percentage of total household expenditure (UK)
-#> 2 n9WSDfgxc Electricity prices: day-ahead baseload contracts - monthly average (Great Britain)
-#> 3 -7wWeiqwF                              Number of active domestic suppliers by fuel type (GB)
-
-suppliers <- ofgem_indicator("-7wWeiqwF")
-tail(suppliers, 3)
-#>      chart_id category       date series value                axis
-#> 234 -7wWeiqwF   Dec-25 2025-12-01  Total    17 Number of suppliers
-#> 235 -7wWeiqwF   Mar-26 2026-03-01  Total    17 Number of suppliers
-#> 236 -7wWeiqwF   Jun-26 2026-06-01  Total    17 Number of suppliers
-```
-
-### Household energy debt
+### 4. How much do households owe?
 
 ``` r
 
@@ -173,186 +143,137 @@ tail(total[, c("category", "date", "series", "value")], 3)
 #> 105  Q3 2026 2026-07-01 Total Debt and Arrears - Elec & Gas (£bn)  5.08
 ```
 
-`date` is the first day of the quarter; the value is the amount owed at
-its end.
+The value is in billions of pounds. It counts what had been owed for
+more than 91 days at the end of the quarter. `date` is the first day of
+the quarter.
 
-### Network returns: allowed and achieved
+### 5. What do the network companies earn?
 
 ``` r
 
-# Return on regulatory equity over RIIO-2 for gas distribution, at notional
-# gearing, against the allowed equity return
+# Gas distribution over RIIO-2 (2021 to 2026): what Ofgem allowed the owners
+# to earn on their investment, and what they earned, in per cent a year
 r <- ofgem_rfpr(sector = "GD", table = "rore")
-r[r$gearing == "notional" & r$period == "RIIO-2 period" &
-    r$measure %in% c("Allowed Equity Return", "RoRE - including financing and tax"),
-  c("licensee", "measure", "value", "sheet", "cell")]
-#>      licensee                            measure      value  sheet cell
-#> 7      Sector              Allowed Equity Return 0.05084386     GD  K11
-#> 119    Sector RoRE - including financing and tax 0.07683653     GD  K34
-#> 245    Cadent              Allowed Equity Return 0.05083603 Cadent  K11
-#> 357    Cadent RoRE - including financing and tax 0.08017667 Cadent  K34
-#> 483       NGN              Allowed Equity Return 0.05085631    NGN  K11
-#> 595       NGN RoRE - including financing and tax 0.11481695    NGN  K34
-#> 721       SGN              Allowed Equity Return 0.05084041    SGN  K11
-#> 833       SGN RoRE - including financing and tax 0.07214955    SGN  K34
-#> 959       WWU              Allowed Equity Return 0.05087371    WWU  K11
-#> 1071      WWU RoRE - including financing and tax 0.03600552    WWU  K34
-
-# Allowed cost of equity set at each price control
-ofgem_riio(parameter = "cost_of_equity", appeals = FALSE)[
-  , c("price_control", "sector", "licensee", "value", "basis")]
-#>    price_control sector                     licensee  value     basis
-#> 1        RIIO-T1     ET                         NGET 0.0700  real_rpi
-#> 2        RIIO-T1     ET                          SPT 0.0700  real_rpi
-#> 3        RIIO-T1     ET                         SHET 0.0700  real_rpi
-#> 4        RIIO-T1     GT                         NGGT 0.0680  real_rpi
-#> 5       RIIO-GD1     GD                         <NA> 0.0670  real_rpi
-#> 6       RIIO-ED1     ED ENWL; NPg; UKPN; SPEN; SSEPD 0.0600  real_rpi
-#> 7       RIIO-ED1     ED                          WPD 0.0640  real_rpi
-#> 8        RIIO-T2     ET                         <NA> 0.0425 real_cpih
-#> 9        RIIO-T2     GT                         <NA> 0.0455 real_cpih
-#> 10      RIIO-GD2     GD                         <NA> 0.0455 real_cpih
-#> 11      RIIO-ED2     ED                         <NA> 0.0523 real_cpih
-#> 12      RIIO-ET3     ET                         <NA> 0.0570 real_cpih
-#> 13      RIIO-GT3     GT                         <NA> 0.0612 real_cpih
-#> 14      RIIO-GD3     GD                         <NA> 0.0612 real_cpih
+r <- r[r$gearing == "notional" & r$period == "RIIO-2 period", ]
+allowed <- r[r$measure == "Allowed Equity Return", ]
+earned  <- r[r$measure == "RoRE - including financing and tax", ]
+data.frame(company = allowed$licensee, allowed = round(100 * allowed$value, 1),
+           earned = round(100 * earned$value, 1))
+#>   company allowed earned
+#> 1  Sector     5.1    7.7
+#> 2  Cadent     5.1    8.0
+#> 3     NGN     5.1   11.5
+#> 4     SGN     5.1    7.2
+#> 5     WWU     5.1    3.6
 ```
 
-RIIO-2 indexes the cost of equity to gilt yields each year, so the
-allowed equity return in the first table differs from the 4.55% set at
-the final determinations.
-
-### Who owns the networks
-
-``` r
-
-ofgem_companies("ET")[, c("group", "licensee", "owner_group")]
-#>   group                                   licensee                        owner_group
-#> 1  NGET National Grid Electricity Transmission plc                  National Grid plc
-#> 2   SPT                        SP Transmission plc  Iberdrola (through ScottishPower)
-#> 3  SHET   Scottish Hydro Electric Transmission plc SSE plc 75%, Ontario Teachers' 25%
-
-ofgem_sources("rfpr")[, c("source_id", "file", "retrieved")]
-#>      source_id                                                           file  retrieved
-#> 1 rfpr_2023_24 RIIO-2-Regulatory-financial-performance-data-file-2023-24.xlsx 2026-12-27
-#> 2 rfpr_2024_25                  RIIO-2-Supporting-Data-File-RFPR-2024-25.xlsx 2026-12-27
-```
+These are Ofgem’s estimates of the return on regulatory equity. They are
+above inflation, treat every company as if it had the same share of
+debt, and include the companies’ forecast for the last year. Cadent, NGN
+(Northern Gas Networks) and SGN earned more than Ofgem allowed for, and
+WWU (Wales & West Utilities) less.
+[`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
+gives the return allowed at every price control since 2013.
 
 ## Functions
 
-### Price cap (live)
+### Price cap
 
-| Function | Returns |
+| Function | What it gives |
 |----|----|
-| [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md) | Cap levels from January 2019 by region, payment method and fuel, with standing charges, unit rates and VAT; or the GB average costs behind them (`table = "components"`) |
-| [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md) | Annual bill for any consumption, region, payment method and cap period |
+| [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md) | The cap since January 2019, by region, payment method and fuel, or the costs behind it |
+| [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md) | The annual bill at the cap for any amount of energy, region and payment method |
 
-### Data portal (live)
+### Ofgem’s charts and debt figures
 
-| Function | Returns |
+| Function | What it gives |
 |----|----|
-| [`ofgem_indicators()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicators.md) | Catalogue of the portal’s charts, filterable by sector, fuel, programme and scheme |
-| [`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md) | The data behind one chart, with its units and dates |
-| [`ofgem_debt()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_debt.md) | Domestic debt and arrears indicators |
+| [`ofgem_indicators()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicators.md) | A list of the charts on Ofgem’s data portal |
+| [`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md) | The numbers behind one chart |
+| [`ofgem_debt()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_debt.md) | Household energy debt and arrears, each quarter |
 
-### Network companies (bundled)
+### Network companies
 
-| Function | Returns |
+| Function | What it gives |
 |----|----|
-| [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md) | RIIO-2 RoRE and its components, RoRE inputs, totex performance, RAV and gearing by licensee: every view of the 2023-24 and 2024-25 reports |
-| [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md) | Allowed cost of equity, cost of debt, WACC and notional gearing, RIIO-1 to RIIO-3, with CMA appeal outcomes |
-| [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md) | Network licensees, Companies House numbers and owners |
-| [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md) | Where every bundled value came from: URL, file, location, dates and checksum |
+| [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md) | What each company earned, spent and owed under RIIO-2, from the 2023-24 and 2024-25 reports |
+| [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md) | The return allowed at each price control, and the result of any appeal |
+| [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md) | Licensees, Companies House numbers and owners |
+| [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md) | The document behind every figure that comes with the package |
 
-### Cache
+### Downloaded files
 
-| Function | Returns |
+| Function | What it gives |
 |----|----|
-| [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md) | Files downloaded so far |
-| [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md) | Deletes them |
+| [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md) | The files kept on your computer |
+| [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md) | Deletes them, so that the next call downloads again |
 
-## Notes on the data
+### Good to know
 
-**Price cap.** Levels are GBP per customer per year excluding VAT, at
-nil consumption (the standing charge) and at Ofgem’s benchmark
-consumption. Unit rates come from the two, using the benchmark that
-applied in each period: it changed in January 2026 and again in July
-2026. The cap is a maximum. From October 2022 to June 2023 the
-government’s Energy Price Guarantee held most bills below it, and
-prepayment customers had that support until March 2024. Prepayment
-figures for January to September 2019 are flagged `indicative`: Ofgem’s
-workbook gives what this cap would have been, but a different cap
-applied to prepayment meters then.
+- **The cap limits prices, not bills.** Use more energy and you pay
+  more.
+  [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md)
+  works out the bill for the amount you give it.
+- **Prices are before VAT**, except in
+  [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md),
+  which adds it. The VAT rate is in `vat_rate`: there is [none on
+  electricity](https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges)
+  from October 2026 to June 2027.
+- **Prepayment before October 2019** is marked `indicative`. A different
+  cap applied to prepayment meters then.
+- **Compare network figures within one report.** Each report revises
+  earlier years.
+- **Returns are not all on one basis.** RIIO-1 returns are above RPI
+  inflation and later ones above CPIH, a lower measure, so they can’t be
+  compared directly. The `basis` column says which.
+- **26 figures differ from the spreadsheet on purpose.** For Cadent and
+  UKPN in the 2023-24 report, it counts one item twice.
+  [`?ofgem_rfpr`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
+  explains.
 
-**RIIO-2 financial performance.**
-[`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
-is read from the licensee sheets behind the workbooks’ dropdowns, so it
-holds every year, cumulative and full-period figure at notional and
-actual gearing, each with its sheet and cell. Every value equals its
-cell, except 26 return figures for Cadent and UKPN in the 2023-24
-report, where the workbook counts one item twice;
-[`?ofgem_rfpr`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
-explains them. Each report restates earlier years, so compare figures
-within one report. “Allowed Equity Return” excludes the Business Plan
-Incentive, which Ofgem’s summary tables add to it.
+## Academic references
 
-**Allowed returns.** Each value in
-[`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
-was read from the document and page named in its `source_ref`. RIIO-1
-values are real in RPI terms and later ones in CPIH terms, except that
-the RIIO-3 cost of debt and WACC are semi-nominal (the RIIO-3 WACC is
-also given in real and in nominal terms). RPI has risen faster than CPIH
-in every year since 2012, so a RIIO-1 return is not directly comparable
-with a later one.
+- Competition and Markets Authority (2016). [Energy market
+  investigation: final
+  report](https://www.gov.uk/cma-cases/energy-market-investigation). The
+  inquiry into competition in household energy, two years before the
+  price cap became law.
+- [Domestic Gas and Electricity (Tariff Cap) Act
+  2018](https://www.legislation.gov.uk/ukpga/2018/21/contents). The law
+  behind the price cap.
+- Ofgem (2025). [RIIO-3 final determinations: finance
+  annex](https://www.ofgem.gov.uk/sites/default/files/2025-12/RIIO-3-Final-Determinations-Finance-Annex.pdf).
+  How the allowed return was set for the years from April 2026.
 
-**Ownership** changes.
-[`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md)
-gives the date of the accounts or report each row was read from.
-
-## Data source and licence
-
-The data are published by Ofgem under the [Open Government Licence
-v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-Attribute them as: *Contains Ofgem data licensed under the Open
-Government Licence v3.0.* Ofgem states that its retail and wholesale
-market indicators “are not intended for use or to be relied on for any
-commercial purposes”, and that the price cap workbook is not intended
-for use as an index in a financial instrument or contract, or as a
-benchmark. Ownership details in
-[`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md)
-come from company accounts and filings, and the appeal outcomes in
-[`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
-from the Competition and Markets Authority, cited row by row. This
-package is not affiliated with or endorsed by Ofgem. Downloads are
-cached in `tools::R_user_dir("readofgem", "cache")`.
+[`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
+lists every document used for the network figures.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it does |
 |----|----|
-| [`ofwat`](https://github.com/charlescoverdale/ofwat) | Price controls of the water companies of England and Wales |
-| [`carbondata`](https://github.com/charlescoverdale/carbondata) | Carbon markets, including the UK ETS |
-| [`boe`](https://github.com/charlescoverdale/boe) | Bank of England data: yield curves and interest rates |
-| [`ons`](https://github.com/charlescoverdale/ons) | Office for National Statistics data, including CPIH |
-| [`greenbook`](https://github.com/charlescoverdale/greenbook) | HM Treasury Green Book appraisal |
-| [`aemo`](https://github.com/charlescoverdale/aemo) | Australian electricity market data |
+| [ofwat](https://github.com/charlescoverdale/ofwat) | The same for water companies in England and Wales |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon prices, including the UK scheme |
+| [boe](https://github.com/charlescoverdale/boe) | Bank of England interest rates |
+| [ons](https://github.com/charlescoverdale/ons) | UK statistics, including inflation |
+| [aemo](https://github.com/charlescoverdale/aemo) | Australian electricity prices and demand |
 
-## Citation
+## Licence
 
-``` r
+The package is under the MIT licence. Ofgem’s data are under the [Open
+Government Licence
+v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/):
+credit them as *Contains Ofgem data licensed under the Open Government
+Licence v3.0.* Ofgem says that its market indicators “are not intended
+for use or to be relied on for any commercial purposes”, and that the
+price cap spreadsheet is not meant as an index in a financial contract.
+The package is not connected with Ofgem.
 
-citation("readofgem")
-```
-
-## Issues
-
-Please report bugs or requests at
-<https://github.com/charlescoverdale/readofgem/issues>.
+Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/readofgem/issues).
 
 ## Keywords
 
-Ofgem, energy price cap, default tariff cap, energy bills, RIIO, price
-control, return on regulatory equity, RoRE, cost of capital, WACC,
-regulated networks, gas distribution, electricity transmission,
-electricity distribution, energy debt, Great Britain, UK energy data, R
-package
+Ofgem, energy price cap, energy bills, energy debt, RIIO, price control,
+return on regulatory equity, cost of capital, gas and electricity
+networks, Great Britain

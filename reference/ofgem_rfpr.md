@@ -48,13 +48,13 @@ A data frame with columns `report`, `sector`, `licensee`, `area`
 
 ## Details
 
-The published workbooks show one view at a time, chosen from dropdowns
-(notional or actual gearing; cumulative to date or the full RIIO-2
-period). This table is read from the licensee backup sheets behind those
-views, so it holds every view: each year (actual or forecast),
-cumulative to the reporting year, and the whole RIIO-2 period, at
-notional and at actual gearing. Each row names the sheet and cell it
-came from; see
+The summary sheets of the published workbooks show one view at a time,
+chosen from dropdowns (notional or actual gearing; cumulative to date or
+the full RIIO-2 period). This table is read from the licensee backup
+sheets behind those views, so it holds every view: each year (actual or
+forecast), cumulative to the reporting year, and the whole RIIO-2
+period, at notional and at actual gearing. Each row names the sheet and
+cell it came from; see
 [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
 for the files.
 
