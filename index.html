@@ -58,19 +58,17 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><strong>readofgem</strong> gets the figures behind energy bills in Great Britain: the price cap, what it pays for, household energy debt, and what the network companies earn.</p>
+<p><strong>This package is experimental.</strong> It reads files whose addresses and layouts change, so a function can stop working until the package is updated.</p>
+<p>Read data on energy bills in Great Britain from Ofgem into R: the price cap and what it pays for, household energy debt, and what the network companies earn.</p>
 <div class="section level2">
-<h2 id="what-is-ofgem">What is Ofgem?<a class="anchor" aria-label="anchor" href="#what-is-ofgem"></a>
+<h2 id="about-the-data">About the data<a class="anchor" aria-label="anchor" href="#about-the-data"></a>
 </h2>
-<p><a href="https://www.ofgem.gov.uk" class="external-link">Ofgem</a> regulates gas and electricity in Great Britain. Two of its jobs decide much of what households pay:</p>
+<p><a href="https://www.ofgem.gov.uk" class="external-link">Ofgem</a> regulates gas and electricity in Great Britain. Two of its decisions affect most household bills:</p>
 <ul>
-<li>
-<strong>The energy price cap.</strong> Since January 2019, Ofgem has limited what suppliers can charge households on standard variable tariffs. It caps the price of each unit of energy and the daily standing charge, not the total bill. The cap changes every three months (every six until October 2022) and differs by region and by how you pay.</li>
-<li>
-<strong>Network price controls.</strong> The companies that own the pipes and wires have no competitors. Every few years Ofgem decides how much their owners may collect from customers, and what return they may earn. These settlements are called RIIO.</li>
+<li>The energy price cap limits what suppliers can charge for each unit of energy, and for the daily standing charge, on standard variable tariffs. It has been in place since January 2019 and changes every three months</li>
+<li>Network price controls set how much the owners of the pipes and wires can collect from customers, and the return they can earn. These are called RIIO</li>
 </ul>
-<p>The figures are all public, but there is no data service that code can call. The price cap is a new spreadsheet every quarter. The charts on Ofgem’s website are drawn by another company’s service, and the numbers have to be downloaded by hand, one chart at a time. The network spreadsheet’s summary shows one period at a time, chosen from a menu, and the yearly figures are on a separate sheet for each company.</p>
-<p><code>readofgem</code> finds the current files, reads them, and returns plain tables.</p>
+<p>Ofgem publishes the figures as spreadsheets, and as charts whose data have to be downloaded one at a time. It has no data service for code. <code>readofgem</code> finds the current files, reads them, and returns data frames.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
@@ -98,14 +96,9 @@
 <span></span>
 <span><span class="co"># A typical household: 2,500 kWh of electricity and 9,500 kWh of gas a year,</span></span>
 <span><span class="co"># paying by direct debit, averaged across Great Britain, including VAT</span></span>
-<span><span class="va">bill</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ofgem_bill.html">ofgem_bill</a></span><span class="op">(</span>period <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4.5</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">bill</span><span class="op">$</span><span class="va">start</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">bill</span><span class="op">$</span><span class="va">end</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">bill</span><span class="op">$</span><span class="va">total_gbp</span>, <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">bill</span><span class="op">$</span><span class="va">total_gbp</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>     type <span class="op">=</span> <span class="st">"s"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#1f4e79"</span>, xaxs <span class="op">=</span> <span class="st">"i"</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>,</span>
-<span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1.1</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">bill</span><span class="op">$</span><span class="va">total_gbp</span><span class="op">)</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"GBP a year"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"A typical bill at the level of the price cap"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">bill</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ofgem_bill.html">ofgem_bill</a></span><span class="op">(</span>period <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-cap-1.png" alt="Step chart of the annual bill under the energy price cap for a typical household paying by direct debit, from January 2019. It rises from about GBP 1,000 to a peak of about GBP 3,580 in January to March 2023, falls to between GBP 1,400 and 1,770 from mid-2023, and is about GBP 2,170 for January to March 2027."></p>
+<p><sub>The code for the charts on this page is in <a href="https://github.com/charlescoverdale/readofgem/blob/main/README.Rmd" class="external-link">README.Rmd</a>.</sub></p>
 <p>The cap peaked at GBP 3,582 a year in January to March 2023. Most households paid less than that, because the government’s Energy Price Guarantee held bills down. The figure quoted at the time was higher, GBP 4,279, because Ofgem then assumed that a typical household used more energy (2,900 kWh of electricity and 12,000 kWh of gas). For January 2027 to March 2027 it is GBP 2,166.</p>
 </div>
 <div class="section level3">
@@ -403,6 +396,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/charlescoverdale/readofgem/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/readofgem/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
 </ul>
 </div>
