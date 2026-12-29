@@ -7,38 +7,37 @@
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/charlescoverdale/readofgem/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/readofgem/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-**readofgem** gets the figures behind energy bills in Great Britain: the
-price cap, what it pays for, household energy debt, and what the network
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
+
+Read data on energy bills in Great Britain from Ofgem into R: the price
+cap and what it pays for, household energy debt, and what the network
 companies earn.
 
-## What is Ofgem?
+## About the data
 
 [Ofgem](https://www.ofgem.gov.uk) regulates gas and electricity in Great
-Britain. Two of its jobs decide much of what households pay:
+Britain. Two of its decisions affect most household bills:
 
-- **The energy price cap.** Since January 2019, Ofgem has limited what
-  suppliers can charge households on standard variable tariffs. It caps
-  the price of each unit of energy and the daily standing charge, not
-  the total bill. The cap changes every three months (every six until
-  October 2022) and differs by region and by how you pay.
-- **Network price controls.** The companies that own the pipes and wires
-  have no competitors. Every few years Ofgem decides how much their
-  owners may collect from customers, and what return they may earn.
-  These settlements are called RIIO.
+- The energy price cap limits what suppliers can charge for each unit of
+  energy, and for the daily standing charge, on standard variable
+  tariffs. It has been in place since January 2019 and changes every
+  three months
+- Network price controls set how much the owners of the pipes and wires
+  can collect from customers, and the return they can earn. These are
+  called RIIO
 
-The figures are all public, but there is no data service that code can
-call. The price cap is a new spreadsheet every quarter. The charts on
-Ofgem’s website are drawn by another company’s service, and the numbers
-have to be downloaded by hand, one chart at a time. The network
-spreadsheet’s summary shows one period at a time, chosen from a menu,
-and the yearly figures are on a separate sheet for each company.
-
-`readofgem` finds the current files, reads them, and returns plain
-tables.
+Ofgem publishes the figures as spreadsheets, and as charts whose data
+have to be downloaded one at a time. It has no data service for code.
+`readofgem` finds the current files, reads them, and returns data
+frames.
 
 ## How is this different from what already exists?
 
@@ -73,15 +72,12 @@ library(readofgem)
 # A typical household: 2,500 kWh of electricity and 9,500 kWh of gas a year,
 # paying by direct debit, averaged across Great Britain, including VAT
 bill <- ofgem_bill(period = "all")
-
-par(mar = c(3, 4.5, 2.5, 1), las = 1, bty = "l")
-plot(c(bill$start, max(bill$end)), c(bill$total_gbp, tail(bill$total_gbp, 1)),
-     type = "s", lwd = 2, col = "#1f4e79", xaxs = "i", yaxs = "i",
-     ylim = c(0, 1.1 * max(bill$total_gbp)), xlab = "", ylab = "GBP a year")
-title("A typical bill at the level of the price cap", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-cap-1.png" alt="Step chart of the annual bill under the energy price cap for a typical household paying by direct debit, from January 2019. It rises from about GBP 1,000 to a peak of about GBP 3,580 in January to March 2023, falls to between GBP 1,400 and 1,770 from mid-2023, and is about GBP 2,170 for January to March 2027."  />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/readofgem/blob/main/README.Rmd).</sub>
 
 The cap peaked at GBP 3,582 a year in January to March 2023. Most
 households paid less than that, because the government’s Energy Price
