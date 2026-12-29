@@ -83,6 +83,12 @@ up to 0.036) differ from the cell they name. Ofgem's summary for that
 year counts UKPN's once but Cadent's twice, and so shows a total RoRE of
 7.60% for Cadent over the RIIO-2 period, where this table has 7.57%.
 
+The 2024-25 report has no label on two of SGN's RoRE components, its
+shareholder contributions to the H100 and LTS projects, on its own sheet
+and on that of the gas distribution sector. Their labels here are those
+of the rows in GBP m that they are worked out from. In every block the
+components add up to the operational and total RoRE.
+
 ## See also
 
 Other bundled:
@@ -99,21 +105,21 @@ r[r$gearing == "notional" & r$period == "RIIO-2 period" &
     r$measure == "RoRE - including financing and tax",
   c("sector", "licensee", "value")]
 #>      sector licensee      value
-#> 119      GD   Sector 0.07683653
-#> 357      GD   Cadent 0.08017667
-#> 595      GD      NGN 0.11481695
-#> 833      GD      SGN 0.07214955
-#> 1071     GD      WWU 0.03600552
-#> 1281     GT     NGGT 0.06466533
-#> 1491     ET   Sector 0.09162050
-#> 1729     ET     NGET 0.09105647
-#> 1967     ET      SPT 0.09470479
-#> 2205     ET     SHET 0.09153929
-#> 2457     ED   Sector 0.07909004
-#> 2723     ED     ENWL 0.07526894
-#> 2989     ED     NGED 0.07194883
-#> 3255     ED      NPg 0.09180893
-#> 3521     ED     SPEN 0.07627299
-#> 3787     ED      SSE 0.07013168
-#> 4053     ED     UKPN 0.09083062
+#> 133      GD   Sector 0.07683653
+#> 385      GD   Cadent 0.08017667
+#> 623      GD      NGN 0.11481695
+#> 875      GD      SGN 0.07214955
+#> 1127     GD      WWU 0.03600552
+#> 1337     GT     NGGT 0.06466533
+#> 1547     ET   Sector 0.09162050
+#> 1785     ET     NGET 0.09105647
+#> 2023     ET      SPT 0.09470479
+#> 2261     ET     SHET 0.09153929
+#> 2513     ED   Sector 0.07909004
+#> 2779     ED     ENWL 0.07526894
+#> 3045     ED     NGED 0.07194883
+#> 3311     ED      NPg 0.09180893
+#> 3577     ED     SPEN 0.07627299
+#> 3843     ED      SSE 0.07013168
+#> 4109     ED     UKPN 0.09083062
 ```

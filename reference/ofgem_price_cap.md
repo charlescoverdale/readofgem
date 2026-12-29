@@ -49,14 +49,17 @@ the level behind the headline figure: it covers direct debit and every
 way of paying that is not one of the other two. `"standard_credit"` is
 payment on receipt of a bill and `"prepayment"` is a prepayment meter.
 
-Until 31 December 2020 prepayment customers were under a separate cap,
-set by the Competition and Markets Authority. The workbook gives
-prepayment levels for those years too. From October 2019 the two caps
-had the same method and the same level. For January to September 2019
-the workbook shows a level that nobody was charged under, and those rows
-have `indicative = TRUE`: at the typical consumption of the time it
-comes to GBP 1,293 a year for April 2019, when the prepayment cap was
-GBP 1,242.
+Until 31 December 2020 most prepayment customers were under a separate
+cap, set by the Competition and Markets Authority. Those with a smart
+meter that works with any supplier ("fully interoperable") were under
+this one, at the direct debit level, though Ofgem let suppliers charge
+them at the level of the prepayment cap (Ofgem 2020, paragraph 1.5). The
+workbook gives prepayment levels for those years too. From October 2019
+the two caps had the same method and the same level. For January to
+September 2019 the workbook shows a level that nobody was charged under,
+and those rows have `indicative = TRUE`: at the typical consumption of
+the time it comes to GBP 1,293 a year for April 2019, when the
+prepayment cap was GBP 1,242.
 
 ## Levels
 
@@ -100,6 +103,12 @@ have `indicative = TRUE`. It labels the first cap period "October 2018 -
 March 2019", though the cap began on 1 January 2019 and the levels are
 those of January to March 2019. That period has its real dates here, so
 the two tables join on `start`.
+
+## References
+
+Ofgem (2020). Protecting energy consumers with prepayment meters: August
+2020 decision, 5 August 2020.
+<https://www.ofgem.gov.uk/sites/default/files/docs/2020/08/protecting_energy_consumers_with_prepayment_meters_-_august_2020_decision.pdf>.
 
 ## See also
 

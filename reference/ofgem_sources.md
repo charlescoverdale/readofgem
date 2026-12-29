@@ -43,6 +43,6 @@ ofgem_sources("rfpr")[, c("source_id", "file", "retrieved")]
 #> 1 rfpr_2023_24 RIIO-2-Regulatory-financial-performance-data-file-2023-24.xlsx
 #> 2 rfpr_2024_25                  RIIO-2-Supporting-Data-File-RFPR-2024-25.xlsx
 #>    retrieved
-#> 1 2026-12-27
-#> 2 2026-12-27
+#> 1 2026-12-29
+#> 2 2026-12-29
 ```

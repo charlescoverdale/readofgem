@@ -57,7 +57,9 @@
 <li>
 <code><a href="../reference/ofgem_indicators.html">ofgem_indicators()</a></code> lists every entry on the portal. One was hidden because Ofgem links two entries to the same chart. Tags are plain text, joined by “;”.</li>
 <li>
-<code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code>: the <code>cell</code> column named the cell one row too high in 29 of the 36 sheets, and one column out as well in the two RAV and gearing sheets. Each value now names its own cell, and all were compared with the workbooks again. The values are unchanged. Five SHET rows for 2023-24 that the workbook labels as 2009-10 prices are given as 2018-19 prices, which is what they are.</li>
+<code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code>: the <code>cell</code> column named the cell one row too high in 29 of the 36 sheets, and one column out as well in the two RAV and gearing sheets. Each value now names its own cell, and all were compared with the workbooks again. The values are unchanged. Five SHET rows for 2023-24 that the workbook labels as 2009-10 prices are given as 2018-19 prices, which is what they are. Two RoRE components of SGN were missing from the 2024-25 report, because Ofgem’s workbook leaves their labels blank: its shareholder contributions to the H100 and LTS projects, which take up to 0.08 percentage points off a year’s return. The totals always included them.</li>
+<li>
+<code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code>: a period label must match a cap period in full. Only the first month was compared, so <code>"October 2022 - March 2023"</code> gave the bill for October to December 2022. It is now an error that names the cap periods in that time.</li>
 <li>
 <code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code>: four rows credited the CMA with cost of capital decisions on RIIO-GD3 that it did not make. They are gone.</li>
 <li>
@@ -68,6 +70,8 @@
 <ul><li>
 <code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> no longer falls back to an older workbook without saying so if the newest cannot be read.</li>
 <li>The price cap workbook is read correctly in any language setting. Month names were read in the user’s own language.</li>
+<li>
+<code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> takes the region names in Ofgem’s cap tables of 2026, such as “West Midlands” and “South Eastern England”, and “Economy 7” with a space.</li>
 <li>An empty filter is an error that lists the choices. <code>ofgem_rfpr(sector = character(0))</code> returned an empty table, and <code>ofgem_indicators(sector = "")</code> part of the catalogue.</li>
 <li>A web page sent in place of a file, or a download cut short, no longer replaces a good cached file.</li>
 <li>Requests are spaced out as <code>readofgem.delay</code> says, and a server that asks for a long wait gives an error straight away instead of a silent pause.</li>
@@ -77,6 +81,7 @@
 <div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
 <ul><li>The article said the jump in the electricity standing charge in April 2022 came from a change to network charging alone. Ofgem gives two causes: the cost of failed suppliers and that change. It now says so and cites both of Ofgem’s documents.</li>
+<li>Not every prepayment customer was under the separate cap until the end of 2020, as the help and README said. Those with a fully interoperable smart meter were under this one.</li>
 <li>
 <code><a href="../reference/ofgem_riio.html">?ofgem_riio</a></code> said that all RIIO-3 values are real. The cost of debt and the WACC are semi-nominal.</li>
 <li>The help, README and guides give the right dates for the Energy Price Guarantee and for the period without VAT on electricity.</li>
