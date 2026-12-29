@@ -1,6 +1,6 @@
 # readofgem
 
-> Access public data from 'Ofgem', the energy regulator for Great Britain (https://www.ofgem.gov.uk). Downloads and tidies the default tariff (price) cap levels by region, payment method and fuel together with the cost stack behind them, the catalogue of charts on the 'Ofgem' data portal and the data behind any one chart, and the domestic debt and arrears indicators. Bundles curated tables built from 'Ofgem' publications: regulatory financial performance of network companies under the 'RIIO-2' price controls (return on regulatory equity, totex performance, regulatory asset value and gearing), allowed cost of capital from 'RIIO-1' to 'RIIO-3' including the outcomes of appeals to the Competition and Markets Authority, and network licensees and their owners, each value with its source. Also computes annual household energy bills under the price cap since January 2019. Install with `install.packages("readofgem")`.
+> Access public data from 'Ofgem', the energy regulator for Great Britain (https://www.ofgem.gov.uk). Downloads and tidies the default tariff (price) cap levels by region, payment method and fuel together with the cost stack behind them, the catalogue of charts on the 'Ofgem' data portal and the data behind any one chart, and the domestic debt and arrears indicators. Bundles curated tables built from 'Ofgem' publications: regulatory financial performance of network companies under the 'RIIO-2' price controls (return on regulatory equity, totex performance, regulatory asset value and gearing), allowed cost of capital from 'RIIO-1' to 'RIIO-3' including the outcomes of appeals to the Competition and Markets Authority, and network licensees and their owners, each value with its source. Also computes annual household energy bills under the price cap since January 2019. Install from GitHub with `remotes::install_github("charlescoverdale/readofgem")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/readofgem/main/llms-full.txt
 
@@ -23,9 +23,9 @@ Version: 0.1.0.9000. License: MIT.
 ## Guides
 
 - [Getting started with readofgem](https://charlescoverdale.github.io/readofgem/articles/readofgem.html)
+- [Bills, debt and network returns in five charts](https://charlescoverdale.github.io/readofgem/articles/bills-and-returns.html)
 
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/readofgem/reference/)
 - [GitHub](https://github.com/charlescoverdale/readofgem)
-- [CRAN](https://CRAN.R-project.org/package=readofgem)
