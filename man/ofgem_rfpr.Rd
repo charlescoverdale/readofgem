@@ -72,6 +72,12 @@ Cadent values (by up to 0.034 percentage points) and 12 UKPN values (by up
 to 0.036) differ from the cell they name. Ofgem's summary for that year
 counts UKPN's once but Cadent's twice, and so shows a total RoRE of 7.60\%
 for Cadent over the RIIO-2 period, where this table has 7.57\%.
+
+The 2024-25 report has no label on two of SGN's RoRE components, its
+shareholder contributions to the H100 and LTS projects, on its own sheet and on
+that of the gas distribution sector. Their labels here are those of the rows in
+GBP m that they are worked out from. In every block the components add up to the
+operational and total RoRE.
 }
 \examples{
 # Total RoRE over the RIIO-2 period at notional gearing

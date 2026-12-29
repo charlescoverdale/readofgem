@@ -78,9 +78,53 @@ unit_label <- function(u) {
                 u))
 }
 
+# Give RoRE rows that hold figures but have no label the label of the row they
+# are worked out from. In the 2024-25 file SGN's H100 and LTS shareholder
+# contributions have none, there and in the gas distribution sector's sheet, and
+# the totals include them. Each RoRE figure is a row of "RoRE input values" over
+# the year's equity RAV, so the source row is the one whose yearly figures, over
+# that RAV, are the same. A row that repeats a labelled one stays as it is: see
+# rore_copies(). Any other row with figures and no label stops the build.
+label_rows <- function(m, sheet) {
+  lab <- squash(m[, 2])
+  none <- lab %in% c("", "0")
+  num <- function(i, cols) suppressWarnings(as.numeric(m[i, cols]))
+  heads <- which(apply(m, 1, function(x) any(x == "RIIO-2 period") && any(grepl("^Cumulative to", x))))
+  inputs <- which(startsWith(lab, "RoRE input values"))
+  totex <- which(startsWith(lab, "Totex - "))[1]
+  stopifnot(length(inputs) == 1)
+  blocks <- c("^RoRE based on Notional Gearing" = "^NPV-neutral equity RAV based on notional",
+              "^RoRE based on Actual Gearing" = "^Equity RAV based on actual")
+  years <- which(grepl("^[0-9]{4}$", m[heads[1], ]))
+  for (b in names(blocks)) {
+    from <- grep(b, lab)[1]
+    to <- which(lab == "RoRE - including financing and tax")
+    to <- min(to[to > from])
+    equity <- num(grep(blocks[[b]], lab)[1], years)
+    named <- setdiff(seq.int(from + 1L, to), which(none))
+    for (r in intersect(seq.int(from + 1L, to), which(none))) {
+      v <- num(r, years)
+      if (all(is.na(v) | v == 0)) next
+      if (any(vapply(named, function(i) isTRUE(all.equal(num(i, years), v)), logical(1)))) next
+      from_row <- Filter(function(i) isTRUE(all.equal(num(i, years) / equity, v, tolerance = 1e-9)),
+                         setdiff(seq.int(inputs + 1L, totex - 1L), which(none)))
+      if (length(from_row) != 1) stop("No label for ", sheet, " row ", r)
+      m[r, 2] <- m[from_row, 2]
+      message(sheet, " row ", r, " has no label: ", lab[from_row])
+    }
+  }
+  other <- setdiff(seq.int(inputs, nrow(m)), heads)
+  for (r in intersect(other, which(none))) {
+    v <- num(r, years)
+    if (any(!is.na(v) & v != 0)) stop("Figures without a label: ", sheet, " row ", r)
+  }
+  m
+}
+
 # Parse one licensee or sector backup sheet.
 parse_backup <- function(m, sheet, report, source_id) {
   meta <- RFPR_SHEETS[RFPR_SHEETS$sheet == sheet, ]
+  m <- label_rows(m, sheet)
   out <- list()
   table <- NA_character_
   gearing <- NA_character_
@@ -286,6 +330,11 @@ build_rfpr <- function(dir = tempfile("rfpr_")) {
               grepl("^[0-9]{4}-", d$period), ]
     m_eq <- tapply(eq$value, eq$licensee, mean)
     rv <- rav[rav$measure == "NPV-neutral equity element of RAV", ]
+    # Check: the components of each RoRE block add up to its totals. A figure
+    # that was left out would show here.
+    rore <- d[d$table == "rore" & d$measure != "0" & !is.na(d$value), ]
+    sums <- vapply(split(rore, paste(rore$sheet, rore$gearing, rore$period)), rore_gap, numeric(1))
+    if (max(sums) > 1e-9) stop("RoRE components do not add up: ", names(which.max(sums)))
     checks[[length(checks) + 1]] <- data.frame(
       report = files$report[i], check = "RAV-Gearing equity element vs mean yearly notional equity RAV",
       licensee = rv$licensee, shown = rv$value, extracted = as.numeric(m_eq[rv$licensee]),
@@ -294,6 +343,16 @@ build_rfpr <- function(dir = tempfile("rfpr_")) {
   rfpr <- tidy_measures(do.call(rbind, all))
   rownames(rfpr) <- NULL
   list(rfpr = rfpr, checks = do.call(rbind, checks), files = files)
+}
+
+# How far the components of one RoRE block are from its two totals
+rore_gap <- function(d) {
+  value <- function(x) sum(d$value[x])
+  total <- startsWith(d$measure, "RoRE - ")
+  finance <- grepl("^(Debt|Tax) performance", d$measure)
+  operational <- value(d$measure == "RoRE - Operational performance")
+  max(abs(value(!total & !finance) - operational),
+      abs(operational + value(finance) - value(d$measure == "RoRE - including financing and tax")))
 }
 
 # Harmonise measure labels across sheets and years: the 2024-25 file adds

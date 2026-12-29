@@ -172,7 +172,7 @@ above inflation, treat every company as if it had the same share of
 debt, and include the companies’ forecast for the last year. Cadent, NGN
 (Northern Gas Networks) and SGN earned more than Ofgem allowed for, and
 WWU (Wales & West Utilities) less. `ofgem_riio()` gives the return
-allowed at every price control since 2013.
+allowed to the network companies at every price control since 2013.
 
 ## Functions
 
@@ -216,7 +216,7 @@ allowed at every price control since 2013.
   electricity](https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges)
   from October 2026 to June 2027.
 - **Prepayment before October 2019** is marked `indicative`. A different
-  cap applied to prepayment meters then.
+  cap applied to most prepayment customers then.
 - **Compare network figures within one report.** Each report revises
   earlier years.
 - **Returns are not all on one basis.** RIIO-1 returns are above RPI

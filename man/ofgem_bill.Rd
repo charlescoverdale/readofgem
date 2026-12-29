@@ -69,7 +69,7 @@ default tariffs. It is not what households paid from October 2022 to June
 2023, when the government's Energy Price Guarantee held most bills below
 it, nor for prepayment customers up to March 2024. A prepayment bill for
 January to September 2019 comes with a warning: a different cap applied
-then (see \code{\link[=ofgem_price_cap]{ofgem_price_cap()}}).
+to most prepayment customers then (see \code{\link[=ofgem_price_cap]{ofgem_price_cap()}}).
 }
 \examples{
 \donttest{

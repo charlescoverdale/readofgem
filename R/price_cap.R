@@ -28,7 +28,8 @@ OFGEM_REGIONS <- c("North West", "Northern", "Yorkshire", "Northern Scotland",
 
 #' Annex 9 abbreviates three region names. Use the names on Ofgem's
 #' "standing charges and unit rates by region" page instead, and accept the
-#' workbook's spellings and common variants as input (see ofgem_bill()).
+#' workbook's spellings, those of the cap level documents since 2026 and
+#' common variants as input (see ofgem_bill()).
 #' @noRd
 OFGEM_REGION_FIX <- c("N Wales and Mersey" = "Merseyside and Northern Wales",
                       "Southern Western" = "South Western",
@@ -40,6 +41,13 @@ OFGEM_REGION_ALIASES <- c("n wales and mersey" = "merseyside and northern wales"
                           "southern western" = "south western",
                           "south west" = "south western",
                           "south wales" = "southern wales",
+                          "north western england" = "north west",
+                          "north eastern england" = "northern",
+                          "southern england" = "southern",
+                          "south eastern england" = "south east",
+                          "eastern england" = "eastern",
+                          "west midlands" = "midlands",
+                          "south western england" = "south western",
                           "gb" = "gb average", "great britain" = "gb average")
 
 #' @noRd
@@ -494,8 +502,11 @@ ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) 
 #' way of paying that is not one of the other two. `"standard_credit"` is
 #' payment on receipt of a bill and `"prepayment"` is a prepayment meter.
 #'
-#' Until 31 December 2020 prepayment customers were under a separate cap,
-#' set by the Competition and Markets Authority. The workbook gives
+#' Until 31 December 2020 most prepayment customers were under a separate cap,
+#' set by the Competition and Markets Authority. Those with a smart meter that
+#' works with any supplier ("fully interoperable") were under this one, at the
+#' direct debit level, though Ofgem let suppliers charge them at the level of the
+#' prepayment cap (Ofgem 2020, paragraph 1.5). The workbook gives
 #' prepayment levels for those years too. From October 2019 the two caps had
 #' the same method and the same level. For January to September 2019 the
 #' workbook shows a level that nobody was charged under, and those rows have
@@ -555,6 +566,10 @@ ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) 
 #'   `start`, `end`, `indicative`, `payment_method`, `fuel` (including
 #'   `"dual_fuel"`), `metering`, `consumption` (`"nil"` or `"benchmark"`),
 #'   `component_code`, `component`, `group` and `value_gbp`.
+#' @references
+#' Ofgem (2020). Protecting energy consumers with prepayment meters: August 2020
+#' decision, 5 August 2020.
+#' <https://www.ofgem.gov.uk/sites/default/files/docs/2020/08/protecting_energy_consumers_with_prepayment_meters_-_august_2020_decision.pdf>.
 #' @family price cap
 #' @export
 #' @examples

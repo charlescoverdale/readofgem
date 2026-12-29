@@ -20,6 +20,38 @@ test_that("ofgem_rfpr() counts the repeated 2023-24 rows once", {
   expect_equal(v("UKPN", "RoRE - including financing and tax"), 0.15364, tolerance = 1e-4)
 })
 
+test_that("the components of every RoRE block add up to its totals", {
+  d <- ofgem_rfpr(table = "rore", report = "all")
+  blocks <- split(d, paste(d$report, d$sheet, d$gearing, d$period))
+  expect_length(blocks, 476)
+  gap <- vapply(blocks, function(b) {
+    finance <- grepl("^(Debt|Tax) performance", b$measure)
+    operational <- b$value[b$measure == "RoRE - Operational performance"]
+    max(abs(sum(b$value[!finance & !startsWith(b$measure, "RoRE - ")]) - operational),
+        abs(operational + sum(b$value[finance]) -
+              b$value[b$measure == "RoRE - including financing and tax"]))
+  }, numeric(1))
+  expect_lt(max(gap), 1e-9)
+})
+
+test_that("SGN's two unlabelled components have their names", {
+  # 2024-25 workbook, sheet SGN: rows 25 and 26 have figures and no label. They
+  # are rows 83 and 84 (GBP m, labelled) over row 96, the equity RAV.
+  r <- ofgem_rfpr("SGN")
+  h <- r[r$measure == "H100 shareholder contribution" & r$period == "2021-22", ]
+  equity <- r$value[r$cell == "D96"]
+  expect_equal(h$value[h$cell == "D25"], -5.0687162359858812e-4)
+  expect_equal(h$value[h$cell == "D25"], h$value[h$cell == "D83"] / equity)
+  # The 2023-24 workbook has the labels, with the same values
+  old <- ofgem_rfpr("SGN", report = "2023-24", table = "rore")
+  for (m in paste(c("H100", "LTS"), "shareholder contribution")) {
+    now <- r[r$measure == m & r$table == "rore" & r$period == "2022-23", ]
+    then <- old[old$measure == m & old$period == "2022-23", ]
+    expect_identical(now$gearing, c("notional", "actual"))
+    expect_equal(now$value, then$value, tolerance = 0.01)
+  }
+})
+
 test_that("ofgem_rfpr() reproduces Ofgem's presentation tab", {
   # RIIO-2 period total RoRE at notional gearing, as shown in the
   # 'RoRE by licensee 2024-25' tab of the 2024-25 file.

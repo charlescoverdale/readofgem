@@ -212,6 +212,12 @@ test_that("ofgem_bill() checks its inputs", {
   expect_error(ofgem_bill(data = levels, metering = c("single_rate", "multi_register")), "single")
   expect_error(ofgem_bill(data = levels, period = "2030-01-01"), "No cap period")
   expect_error(ofgem_bill(data = levels, period = "2019-13-45"), "No cap period")
+  # Ofgem's six-month periods became three-month ones in October 2022, so half of a
+  # period, or two at once, is not one
+  expect_error(ofgem_bill(data = levels, period = "January 2019 - June 2019"),
+               "is not a cap period.*January 2019 - March 2019.*April 2019")
+  expect_error(ofgem_bill(data = levels, period = "January 2019 - February 2019"),
+               "The cap period in that time.*January 2019 - March 2019")
   expect_error(ofgem_bill(data = data.frame(x = 1)), "levels table")
 })
 
@@ -232,4 +238,17 @@ test_that("region names are normalised and aliases accepted", {
   expect_identical(b$region, c("Merseyside and Northern Wales", "GB average"))
   one <- ofgem_bill(data = levels, region = c("north wales", "N Wales and Mersey"))
   expect_identical(nrow(one), 1L)
+})
+
+test_that("the region names of Ofgem's 2026 cap tables are accepted", {
+  # Benchmark Maximum Charges for Charge Restriction Period 17a, in its order,
+  # which is that of the workbook
+  now <- c("North Western England", "North Eastern England", "Yorkshire", "Northern Scotland",
+           "Southern England", "Southern Scotland", "Merseyside and Northern Wales", "London",
+           "South Eastern England", "Eastern England", "East Midlands", "West Midlands",
+           "South Western England", "Southern Wales")
+  regions <- readofgem:::OFGEM_REGIONS
+  expect_identical(
+    readofgem:::ofgem_match_arg(now, regions, "region", readofgem:::OFGEM_REGION_ALIASES), regions
+  )
 })

@@ -22,7 +22,7 @@
 #' 2023, when the government's Energy Price Guarantee held most bills below
 #' it, nor for prepayment customers up to March 2024. A prepayment bill for
 #' January to September 2019 comes with a warning: a different cap applied
-#' then (see [ofgem_price_cap()]).
+#' to most prepayment customers then (see [ofgem_price_cap()]).
 #'
 #' @param elec_kwh Annual electricity use in kWh, or `NULL` for no
 #'   electricity supply.
@@ -84,6 +84,7 @@ ofgem_bill <- function(elec_kwh = 2500, gas_kwh = 9500, region = "GB average",
                               aliases = c("single rate" = "single_rate",
                                           "multi register" = "multi_register",
                                           economy7 = "multi_register",
+                                          "economy 7" = "multi_register",
                                           e7 = "multi_register"))
 
   lev <- data %||% ofgem_price_cap("levels")
@@ -109,7 +110,7 @@ ofgem_bill <- function(elec_kwh = 2500, gas_kwh = 9500, region = "GB average",
   if (any(periods$indicative)) {
     cli::cli_warn(c(
       "Nobody was charged under the prepayment level for {.val {periods$period[periods$indicative]}}.",
-      "i" = "Prepayment customers had a separate cap until 31 December 2020. The two agree from October 2019. See {.code ?ofgem_price_cap}."
+      "i" = "Most prepayment customers had a separate cap until 31 December 2020. The two agree from October 2019. See {.code ?ofgem_price_cap}."
     ), class = "readofgem_indicative")
   }
 
@@ -162,7 +163,19 @@ ofgem_period_index <- function(period, periods) {
   lab <- !is_date & !is_latest
   if (any(lab)) {
     p <- ofgem_parse_period(period[lab])
-    idx[lab] <- match(p$start, periods$start)
+    idx[lab] <- match(paste(p$start, p$end), paste(periods$start, periods$end))
+    # Cap periods were six months long until September 2022 and three since, so a
+    # label of the wrong length is an easy mistake
+    spans <- function(j) which(periods$start <= p$end[j] & periods$end >= p$start[j])
+    wrong <- which(is.na(idx[lab]) & !is.na(p$start))
+    wrong <- wrong[lengths(lapply(wrong, spans)) > 0]
+    if (length(wrong)) {
+      covers <- periods$period[unique(unlist(lapply(wrong, spans)))]
+      cli::cli_abort(c(
+        "{.val {period[lab][wrong]}} is not a cap period.",
+        "i" = "{cli::qty(covers)}The cap period{?s} in that time: {.val {covers}}."
+      ), call = NULL)
+    }
   }
   if (anyNA(idx)) {
     cli::cli_abort(c(

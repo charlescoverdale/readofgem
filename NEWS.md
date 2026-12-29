@@ -31,6 +31,13 @@ not.
   with the workbooks again. The values are unchanged.
   Five SHET rows for 2023-24 that the workbook labels as 2009-10 prices are
   given as 2018-19 prices, which is what they are.
+  Two RoRE components of SGN were missing from the 2024-25 report, because
+  Ofgem's workbook leaves their labels blank: its shareholder contributions to the
+  H100 and LTS projects, which take up to 0.08 percentage points off a year's
+  return. The totals always included them.
+* `ofgem_bill()`: a period label must match a cap period in full. Only the first
+  month was compared, so `"October 2022 - March 2023"` gave the bill for October to
+  December 2022. It is now an error that names the cap periods in that time.
 * `ofgem_riio()`: four rows credited the CMA with cost of capital decisions
   on RIIO-GD3 that it did not make. They are gone.
 * `ofgem_companies()` was rebuilt from each company's latest accounts, with
@@ -43,6 +50,8 @@ not.
   saying so if the newest cannot be read.
 * The price cap workbook is read correctly in any language setting. Month
   names were read in the user's own language.
+* `ofgem_bill()` takes the region names in Ofgem's cap tables of 2026, such as
+  "West Midlands" and "South Eastern England", and "Economy 7" with a space.
 * An empty filter is an error that lists the choices. `ofgem_rfpr(sector =
   character(0))` returned an empty table, and `ofgem_indicators(sector = "")`
   part of the catalogue.
@@ -62,6 +71,9 @@ not.
   came from a change to network charging alone. Ofgem gives two causes: the
   cost of failed suppliers and that change. It now says so and cites both of
   Ofgem's documents.
+* Not every prepayment customer was under the separate cap until the end of
+  2020, as the help and README said. Those with a fully interoperable smart meter
+  were under this one.
 * `?ofgem_riio` said that all RIIO-3 values are real. The cost of debt and
   the WACC are semi-nominal.
 * The help, README and guides give the right dates for the Energy Price

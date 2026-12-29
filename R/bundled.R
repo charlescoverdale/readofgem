@@ -66,6 +66,12 @@ ofgem_finish <- function(d, dataset) {
 #' counts UKPN's once but Cadent's twice, and so shows a total RoRE of 7.60%
 #' for Cadent over the RIIO-2 period, where this table has 7.57%.
 #'
+#' The 2024-25 report has no label on two of SGN's RoRE components, its
+#' shareholder contributions to the H100 and LTS projects, on its own sheet and on
+#' that of the gas distribution sector. Their labels here are those of the rows in
+#' GBP m that they are worked out from. In every block the components add up to the
+#' operational and total RoRE.
+#'
 #' @param licensee Optional licensee code(s), for example `"Cadent"`,
 #'   `"NGET"` or `"UKPN"`. `"Sector"` gives the sector aggregate. Case is
 #'   ignored.

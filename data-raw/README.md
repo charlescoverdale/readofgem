@@ -43,6 +43,12 @@ column (3.79% operational, 8.46% total), but its RIIO-2 period column for
 Cadent keeps the repeated item, hence the first two differences. The 2024-25
 file has no repeated rows and agrees in full.
 
+That file leaves out the labels of two RoRE rows, SGN's H100 and LTS shareholder
+contributions, on the sheets SGN and GD. `label_rows()` in `rfpr.R` takes each
+label from the row of "RoRE input values" that gives the same figures when divided
+by equity. The build stops if a row holds figures and no label can be found, or
+if the components of any RoRE block do not add up to its totals.
+
 ## Ownership
 
 `source_date` in `companies.csv` records the date each row's owners were
