@@ -253,7 +253,7 @@ lists every document used for the network figures.
 | Package | What it does |
 |----|----|
 | [ofwat](https://github.com/charlescoverdale/ofwat) | The same for water companies in England and Wales |
-| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon prices, including the UK scheme |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon markets: emissions in the EU and UK, and prices in the EU and California |
 | [boe](https://github.com/charlescoverdale/boe) | Bank of England interest rates |
 | [ons](https://github.com/charlescoverdale/ons) | UK statistics, including inflation |
 | [aemo](https://github.com/charlescoverdale/aemo) | Australian electricity prices and demand |

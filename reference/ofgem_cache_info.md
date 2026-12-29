@@ -29,7 +29,7 @@ Other cache:
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_cache_info()
 #> $dir
-#> [1] "/tmp/RtmpZaMqVX/readofgem"
+#> [1] "/tmp/Rtmpan5Rsc/readofgem"
 #> 
 #> $n_files
 #> [1] 2
@@ -42,8 +42,8 @@ ofgem_cache_info()
 #> 1  www.ofgem.gov.uk_levelisation_allowance_methodology_and_levelised_cap_levels_36e1bce4092d.xlsx
 #> 2 www.ofgem.gov.uk_ules_energy_price_cap_energy_price_cap_default_tariff_levels_08a78dd0bd21.html
 #>   size_bytes            modified
-#> 1    1453948 2026-12-28 22:40:23
-#> 2     395674 2026-12-28 22:40:23
+#> 1    1453948 2026-12-29 01:56:49
+#> 2     395674 2026-12-29 01:56:48
 #> 
 options(op)
 ```
