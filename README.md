@@ -41,8 +41,9 @@ frames.
 
 ## How is this different from what already exists?
 
-No package on CRAN covers Ofgem. The usual way is to open each
-spreadsheet and copy from it.
+No package on CRAN covers Ofgem, and the usual way is to open each
+spreadsheet and copy from it. We built `readofgem` so that you can get
+the figures in one line and see where each one came from.
 
 The price cap, charts and debt figures are downloaded when you ask, and
 kept on your computer for a day. The network figures come with the
