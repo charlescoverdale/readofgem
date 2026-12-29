@@ -33,7 +33,7 @@ not.
   given as 2018-19 prices, which is what they are.
   Two RoRE components of SGN were missing from the 2024-25 report, because
   Ofgem's workbook leaves their labels blank: its shareholder contributions to the
-  H100 and LTS projects, which take up to 0.08 percentage points off a year's
+  H100 and LTS projects, which take up to 0.09 percentage points off a year's
   return. The totals always included them.
 * `ofgem_bill()`: a period label must match a cap period in full. Only the first
   month was compared, so `"October 2022 - March 2023"` gave the bill for October to
