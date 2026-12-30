@@ -6,6 +6,10 @@ not.
 
 ## Changes to the results
 
+* `ofgem_price_cap()` no longer takes the workbook of the cap before levelisation for the
+  one it wants. In a month with both, as in May 2026, it warned that its levels came from
+  an older workbook when they were the newest there were.
+
 * `ofgem_price_cap()` and `ofgem_bill()`: the payment method Ofgem calls
   "Other" is now `"direct_debit"`. `ofgem_bill()` still accepts `"other"`.
 * `ofgem_price_cap("components")`: the first cap period is January to March

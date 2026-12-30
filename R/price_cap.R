@@ -142,7 +142,8 @@ ofgem_price_cap_files <- function(refresh = FALSE) {
 ofgem_annex9_candidates <- function(files) {
   lc <- tolower(files$file)
   is9 <- grepl("annex[^a-z0-9]*9([^0-9]|$)", lc) |
-    (grepl("levelis", lc) & grepl("cap", lc) & !grepl("annex[^a-z0-9]*[0-8]([^0-9]|$)", lc))
+    (grepl("levelis", lc) & grepl("cap", lc) & !grepl("annex[^a-z0-9]*[0-8]([^0-9]|$)", lc) &
+       !grepl("pre[^a-z]*levelis", lc)) # the cap before levelisation is another workbook
   cand <- files[is9, , drop = FALSE]
   if (nrow(cand) == 0L) {
     cli::cli_abort(c(

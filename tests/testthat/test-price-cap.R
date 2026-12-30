@@ -252,3 +252,12 @@ test_that("the region names of Ofgem's 2026 cap tables are accepted", {
     readofgem:::ofgem_match_arg(now, regions, "region", readofgem:::OFGEM_REGION_ALIASES), regions
   )
 })
+
+test_that("the workbook of the cap before levelisation is not taken for Annex 9", {
+  files <- data.frame(
+    file = c("Energy-price-cap-levels-pre-levelised-rates-model-v1.30.xlsx",
+             "Annex-9-Levelisation-allowance-methodology-and-levelised-cap-levels-v1.10.xlsx"),
+    folder = "2026-05", url = c("a", "b")
+  )
+  expect_identical(readofgem:::ofgem_annex9_candidates(files)$url, "b")
+})
