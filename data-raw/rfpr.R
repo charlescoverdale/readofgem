@@ -146,6 +146,10 @@ parse_backup <- function(m, sheet, report, source_id) {
                               paste("Cumulative to", fy(sub("^Cumulative to ", "", lab_y)))))
       status <- ifelse(grepl("^[0-9]{4}$", lab_y), sub("s$", "", status),
                        ifelse(lab_y == "RIIO-2 period", "actual and forecast", "actual"))
+      # Some totex tables head years to come with "Actuals": 2024-25 and 2025-26 for
+      # transmission in the 2023-24 file, and 2025-26 for National Gas in the 2024-25
+      # one. A year after the report's own is a forecast, as the other tables say.
+      status[grepl("^[0-9]{4}-", period) & period > report] <- "forecast"
       ycols <- data.frame(col = yc, period = period, status = status,
                           stringsAsFactors = FALSE)
       next

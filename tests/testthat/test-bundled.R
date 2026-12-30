@@ -144,3 +144,16 @@ test_that("ofgem_sources() describes every source once", {
   expect_true(all(grepl("^https://", s$url)))
   expect_s3_class(s$retrieved, "Date")
 })
+
+test_that("a year after the report's own is a forecast", {
+  # Ofgem heads these with "Actuals" in some totex tables: 2024-25 and 2025-26 for
+  # transmission in the 2023-24 file (row 94), and 2025-26 for National Gas in the
+  # 2024-25 file (sheet GT, cell H100)
+  d <- ofgem_rfpr(report = "all")
+  d <- d[grepl("^[0-9]{4}-", d$period), ]
+  expect_identical(d$status == "forecast", d$period > d$report)
+  gas <- ofgem_rfpr("NGGT", table = "totex")
+  gas <- gas[gas$period == "2025-26" & gas$measure == "Latest Totex actuals/forecast", ]
+  expect_identical(gas$status, "forecast")
+  expect_equal(gas$value, 737.38616567)
+})

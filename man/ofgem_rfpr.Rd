@@ -31,7 +31,9 @@ A data frame with columns \code{report}, \code{sector}, \code{licensee},
 \code{measure}, \code{period} (a financial year such as \code{"2024-25"},
 \code{"Cumulative to 2024-25"} or \code{"RIIO-2 period"}), \code{status} (\code{"actual"},
 \code{"forecast"} or \code{"actual and forecast"}), \code{unit}, \code{value},
-\code{source_id}, \code{sheet} and \code{cell}.
+\code{source_id}, \code{sheet} and \code{cell}. A year after the report's own is always a
+forecast. Ofgem heads some of those years "Actuals" in the totex tables for
+transmission, which is a slip: its other tables call them forecasts.
 }
 \description{
 Return on regulatory equity (RoRE), its components and inputs, totex

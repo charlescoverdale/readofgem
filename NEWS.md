@@ -4,6 +4,13 @@ Every function was checked against Ofgem's own files. The price cap levels,
 the portal's figures and the bundled returns were right; what follows was
 not.
 
+## Forecasts that were marked as actual
+
+`ofgem_rfpr()` marked 66 totex rows for years to come as `"actual"`: 2024-25 and 2025-26
+for transmission in the report for 2023-24, and 2025-26 for National Gas in the one for
+2024-25. Ofgem's sheets head those columns "Actuals", and its other tables for the same
+years say forecast. They are `"forecast"` now. The values have not changed.
+
 ## Two functions removed
 
 * `ofgem_companies()`, a list of licensees and their owners, which changes too often to
