@@ -17,8 +17,7 @@ test_that("clearing the cache leaves the user's own files alone", {
   )
   for (f in cached) writeLines("x", file.path(dir, f))
   for (f in own) writeLines("a,b", file.path(dir, f))
-  expect_equal(suppressMessages(ofgem_cache_info())$n_files, length(cached))
-  suppressMessages(ofgem_clear_cache())
+  expect_equal(suppressMessages(ofgem_clear_cache()), length(cached))
   expect_setequal(list.files(dir, recursive = TRUE), own)
 })
 

@@ -26,7 +26,6 @@ with provenance in \code{\link[=ofgem_sources]{ofgem_sources()}}:
 performance, RAV and gearing) by licensee.
 \item \code{\link[=ofgem_riio]{ofgem_riio()}}: allowed cost of equity, cost of debt, WACC and
 notional gearing from RIIO-1 to RIIO-3.
-\item \code{\link[=ofgem_companies]{ofgem_companies()}}: network licensees and their owners.
 }
 
 \code{\link[=ofgem_bill]{ofgem_bill()}} computes an annual bill under any cap period from January

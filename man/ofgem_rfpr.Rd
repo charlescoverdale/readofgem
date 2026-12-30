@@ -88,7 +88,6 @@ r[r$gearing == "notional" & r$period == "RIIO-2 period" &
 }
 \seealso{
 Other bundled:
-\code{\link[=ofgem_companies]{ofgem_companies()}},
 \code{\link[=ofgem_riio]{ofgem_riio()}},
 \code{\link[=ofgem_sources]{ofgem_sources()}}
 }

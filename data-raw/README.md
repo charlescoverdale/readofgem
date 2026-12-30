@@ -1,6 +1,6 @@
 # Bundled data
 
-`R/sysdata.rda` holds the four bundled tables. Rebuild it from the package
+`R/sysdata.rda` holds the three bundled tables. Rebuild it from the package
 root with:
 
 ```r
@@ -15,8 +15,7 @@ this folder, and checks that every value has a source.
 |---|---|
 | `rfpr.R` | Parser for Ofgem's RFPR supporting data files |
 | `riio.csv` | Allowed cost of capital, one row per value, with the document, table and page it was read from |
-| `companies.csv` | Network licensees, Companies House numbers and owners |
-| `sources_riio.csv`, `sources_companies.csv` | The documents behind the two CSVs, with SHA-256 checksums where a file was downloaded |
+| `sources_riio.csv` | The documents behind it, with SHA-256 checksums where a file was downloaded |
 | `rfpr_checks.csv` | Extracted RFPR values checked against the workbooks' presentation tabs |
 
 ## RFPR checks
@@ -48,8 +47,3 @@ contributions, on the sheets SGN and GD. `label_rows()` in `rfpr.R` takes each
 label from the row of "RoRE input values" that gives the same figures when divided
 by equity. The build stops if a row holds figures and no label can be found, or
 if the components of any RoRE block do not add up to its totals.
-
-## Ownership
-
-`source_date` in `companies.csv` records the date each row's owners were
-checked against the cited accounts or filings.

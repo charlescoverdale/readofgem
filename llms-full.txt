@@ -61,32 +61,6 @@ options(op)
 
 ---
 
-## `ofgem_cache_info()`
-
-**Inspect the readofgem cache**
-
-Lists the files that live functions have downloaded from Ofgem. The cache lives in `tools::R_user_dir("readofgem", "cache")` unless the `readofgem.cache_dir` option points elsewhere. A saved file is used for 24 hours, or for the number of hours in the `readofgem.cache_max_age` option; `refresh = TRUE` in any function that downloads fetches a new one.
-
-**Usage**
-
-```r
-ofgem_cache_info()
-```
-
-**Returns**
-
-A list with elements `dir`, `n_files`, `size_bytes` and `files` (a data frame of file name, size in bytes and modification time).
-
-**Example**
-
-```r
-op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
-ofgem_cache_info()
-options(op)
-```
-
----
-
 ## `ofgem_clear_cache()`
 
 **Clear the readofgem cache**
@@ -109,34 +83,6 @@ Invisibly, the number of files removed.
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_clear_cache()
 options(op)
-```
-
----
-
-## `ofgem_companies()`
-
-**Network licensees and their owners**
-
-Gas and electricity network licensees in Great Britain, with the group each belongs to, the licence areas it covers and its ultimate owners.
-
-**Usage**
-
-```r
-ofgem_companies(sector = NULL)
-```
-
-**Arguments**
-
-- `sector`: Optional sector(s): `"GD"`, `"GT"`, `"ET"` or `"ED"`. Full names are also accepted.
-
-**Returns**
-
-A data frame with one row per licensee and columns `sector`, `group` (the short code used by `ofgem_rfpr()` and `ofgem_riio()`), `licensee` (the licensed company), `company_number` (Companies House), `licence_area`, `area_codes` (the licence area codes used in the `area` column of `ofgem_rfpr()`, where a group reports by area), `owner_group`, `owner_detail`, `source_id`, `source_url`, `source_date` and `note`.
-
-**Example**
-
-```r
-ofgem_companies(sector = "ED")[, c("group", "licensee", "owner_group")]
 ```
 
 ---
@@ -357,7 +303,7 @@ w[, c("price_control", "sector", "value", "basis", "decision")]
 
 **Sources for the bundled tables**
 
-The documents behind `ofgem_rfpr()`, `ofgem_riio()` and `ofgem_companies()`: the publisher's URL, where in the document the values sit, the date it was retrieved and, for the two workbooks behind `ofgem_rfpr()`, the file name and a SHA-256 checksum. Join on `source_id`.
+The documents behind `ofgem_rfpr()` and `ofgem_riio()`: the publisher's URL, where in the document the values sit, the date it was retrieved and, for the two workbooks behind `ofgem_rfpr()`, the file name and a SHA-256 checksum. Join on `source_id`.
 
 **Usage**
 
@@ -367,7 +313,7 @@ ofgem_sources(dataset = NULL)
 
 **Arguments**
 
-- `dataset`: Optional dataset(s): `"rfpr"`, `"riio"` or `"companies"`.
+- `dataset`: Optional: `"rfpr"` or `"riio"`.
 
 **Returns**
 

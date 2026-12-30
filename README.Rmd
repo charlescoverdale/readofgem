@@ -173,15 +173,13 @@ These are Ofgem's estimates of the return on regulatory equity. They are above i
 |---|---|
 | `ofgem_rfpr()` | What each company earned, spent and owed under RIIO-2, from the 2023-24 and 2024-25 reports |
 | `ofgem_riio()` | The return allowed at each price control, and the result of any appeal |
-| `ofgem_companies()` | Licensees, Companies House numbers and owners |
 | `ofgem_sources()` | The document behind every figure that comes with the package |
 
 ### Downloaded files
 
 | Function | What it gives |
 |---|---|
-| `ofgem_cache_info()` | The files kept on your computer |
-| `ofgem_clear_cache()` | Deletes them, so that the next call downloads again |
+| `ofgem_clear_cache()` | Deletes the files kept on your computer, so that the next call downloads again |
 
 ### Good to know
 

@@ -7,8 +7,7 @@
 ofgem_sources(dataset = NULL)
 }
 \arguments{
-\item{dataset}{Optional dataset(s): \code{"rfpr"}, \code{"riio"} or
-\code{"companies"}.}
+\item{dataset}{Optional: \code{"rfpr"} or \code{"riio"}.}
 }
 \value{
 A data frame with columns \code{source_id}, \code{dataset}, \code{title},
@@ -16,9 +15,9 @@ A data frame with columns \code{source_id}, \code{dataset}, \code{title},
 \code{retrieved} and \code{sha256}.
 }
 \description{
-The documents behind \code{\link[=ofgem_rfpr]{ofgem_rfpr()}}, \code{\link[=ofgem_riio]{ofgem_riio()}} and
-\code{\link[=ofgem_companies]{ofgem_companies()}}: the publisher's URL, where in the document the values
-sit, the date it was retrieved and, for the two workbooks behind
+The documents behind \code{\link[=ofgem_rfpr]{ofgem_rfpr()}} and \code{\link[=ofgem_riio]{ofgem_riio()}}: the publisher's
+URL, where in the document the values sit, the date it was retrieved
+and, for the two workbooks behind
 \code{\link[=ofgem_rfpr]{ofgem_rfpr()}}, the file name and a SHA-256 checksum. Join on \code{source_id}.
 }
 \examples{
@@ -26,7 +25,6 @@ ofgem_sources("rfpr")[, c("source_id", "file", "retrieved")]
 }
 \seealso{
 Other bundled:
-\code{\link[=ofgem_companies]{ofgem_companies()}},
 \code{\link[=ofgem_rfpr]{ofgem_rfpr()}},
 \code{\link[=ofgem_riio]{ofgem_riio()}}
 }

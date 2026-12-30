@@ -11,40 +11,6 @@ ofgem_cache_dir <- function() {
   d
 }
 
-#' Inspect the readofgem cache
-#'
-#' Lists the files that live functions have downloaded from Ofgem. The
-#' cache lives in `tools::R_user_dir("readofgem", "cache")` unless the
-#' `readofgem.cache_dir` option points elsewhere. A saved file is used for 24
-#' hours, or for the number of hours in the `readofgem.cache_max_age` option;
-#' `refresh = TRUE` in any function that downloads fetches a new one.
-#'
-#' @return A list with elements `dir`, `n_files`, `size_bytes` and `files`
-#'   (a data frame of file name, size in bytes and modification time).
-#' @family cache
-#' @export
-#' @examples
-#' op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
-#' ofgem_cache_info()
-#' options(op)
-ofgem_cache_info <- function() {
-  d <- ofgem_cache_dir()
-  paths <- .ofgem_cache_files(d)
-  if (length(paths) == 0L) {
-    files <- data.frame(name = character(0L), size_bytes = numeric(0L),
-                        modified = as.POSIXct(character(0L)),
-                        stringsAsFactors = FALSE)
-    return(list(dir = d, n_files = 0L, size_bytes = 0, files = files))
-  }
-  info <- file.info(paths)
-  files <- data.frame(name = basename(paths), size_bytes = info$size,
-                      modified = info$mtime, stringsAsFactors = FALSE)
-  files <- files[order(files$name), , drop = FALSE]
-  rownames(files) <- NULL
-  list(dir = d, n_files = nrow(files), size_bytes = sum(files$size_bytes),
-       files = files)
-}
-
 # The files in the cache folder that this package wrote. The default folder
 # is the package's own. A folder set with options(readofgem.cache_dir = )
 # may also hold the user's work, so there only files with the names this

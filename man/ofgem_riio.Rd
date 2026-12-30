@@ -70,7 +70,6 @@ w[, c("price_control", "sector", "value", "basis", "decision")]
 }
 \seealso{
 Other bundled:
-\code{\link[=ofgem_companies]{ofgem_companies()}},
 \code{\link[=ofgem_rfpr]{ofgem_rfpr()}},
 \code{\link[=ofgem_sources]{ofgem_sources()}}
 }

@@ -137,25 +137,10 @@ test_that("ofgem_riio() states the basis of the RIIO-3 values", {
   expect_setequal(r3$basis[r3$parameter == "wacc_vanilla"], c("semi_nominal", "real_cpih", "nominal"))
 })
 
-test_that("ofgem_companies() lists every RFPR licensee group", {
-  co <- ofgem_companies()
-  groups <- setdiff(unique(ofgem_rfpr()$licensee), "Sector")
-  expect_true(all(groups %in% co$group))
-  expect_false(anyDuplicated(co$licensee) > 0)
-  expect_true(all(nchar(co$company_number) %in% c(8L)))
-  expect_identical(unique(ofgem_companies("GT")$group), "NGGT")
-  expect_true(all(co$source_id %in% ofgem_sources("companies")$source_id))
-  # Every row rests on a document published in 2026.
-  expect_true(all(format(co$source_date, "%Y") == "2026"))
-  # The four owners' shares in note 26 of the accounts to March 2026.
-  wwu <- co$owner_detail[co$group == "WWU"]
-  for (x in c("39%", "36%", "22%", "3%")) expect_match(wwu, x, fixed = TRUE)
-})
-
 test_that("ofgem_sources() describes every source once", {
   s <- ofgem_sources()
   expect_false(anyDuplicated(s$source_id) > 0)
-  expect_setequal(unique(s$dataset), c("rfpr", "riio", "companies"))
+  expect_setequal(unique(s$dataset), c("rfpr", "riio"))
   expect_true(all(grepl("^https://", s$url)))
   expect_s3_class(s$retrieved, "Date")
 })

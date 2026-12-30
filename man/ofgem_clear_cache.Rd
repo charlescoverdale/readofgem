@@ -22,8 +22,4 @@ op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_clear_cache()
 options(op)
 }
-\seealso{
-Other cache:
-\code{\link[=ofgem_cache_info]{ofgem_cache_info()}}
-}
 \concept{cache}

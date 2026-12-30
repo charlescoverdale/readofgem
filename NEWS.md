@@ -4,6 +4,13 @@ Every function was checked against Ofgem's own files. The price cap levels,
 the portal's figures and the bundled returns were right; what follows was
 not.
 
+## Two functions removed
+
+* `ofgem_companies()`, a list of licensees and their owners, which changes too often to
+  come with the package. `ofgem_rfpr()` has the licensees. `ofgem_sources()` no longer
+  takes `"companies"`.
+* `ofgem_cache_info()`: use `list.files(tools::R_user_dir("readofgem", "cache"))`.
+
 ## Changes to the results
 
 * `ofgem_price_cap()` no longer takes the workbook of the cap before levelisation for the
@@ -44,9 +51,6 @@ not.
   December 2022. It is now an error that names the cap periods in that time.
 * `ofgem_riio()`: four rows credited the CMA with cost of capital decisions
   on RIIO-GD3 that it did not make. They are gone.
-* `ofgem_companies()` was rebuilt from each company's latest accounts, with
-  the date of each source. Wales & West Utilities now has its full list of
-  owners.
 
 ## Bug fixes
 
@@ -66,8 +70,7 @@ not.
 * `ofgem_clear_cache()` deletes only files that readofgem downloaded. If you
   had pointed `options(readofgem.cache_dir = )` at a folder that held your
   own work, it deleted everything in it, including subfolders. The default
-  cache folder was never affected. `ofgem_cache_info()` counts the same
-  files.
+  cache folder was never affected.
 
 ## Documentation
 

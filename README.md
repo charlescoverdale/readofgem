@@ -194,15 +194,13 @@ allowed to the network companies at every price control since 2013.
 |----|----|
 | `ofgem_rfpr()` | What each company earned, spent and owed under RIIO-2, from the 2023-24 and 2024-25 reports |
 | `ofgem_riio()` | The return allowed at each price control, and the result of any appeal |
-| `ofgem_companies()` | Licensees, Companies House numbers and owners |
 | `ofgem_sources()` | The document behind every figure that comes with the package |
 
 ### Downloaded files
 
-| Function              | What it gives                                       |
-|-----------------------|-----------------------------------------------------|
-| `ofgem_cache_info()`  | The files kept on your computer                     |
-| `ofgem_clear_cache()` | Deletes them, so that the next call downloads again |
+| Function | What it gives |
+|----|----|
+| `ofgem_clear_cache()` | Deletes the files kept on your computer, so that the next call downloads again |
 
 ### Good to know
 

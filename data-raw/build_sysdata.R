@@ -1,5 +1,5 @@
-# Build R/sysdata.rda: the bundled tables behind ofgem_rfpr(), ofgem_riio(),
-# ofgem_companies() and ofgem_sources().
+# Build R/sysdata.rda: the bundled tables behind ofgem_rfpr(), ofgem_riio()
+# and ofgem_sources().
 #
 # Run from the package root: source("data-raw/build_sysdata.R"). Needs
 # readxl and an internet connection: it downloads the RFPR workbooks, unless
@@ -10,8 +10,6 @@
 #   data-raw/riio.csv             allowed cost of capital, one row per value,
 #                                 each with its source document and table
 #   data-raw/sources_riio.csv     the documents behind riio.csv
-#   data-raw/companies.csv        licensees and owners
-#   data-raw/sources_companies.csv  the pages behind companies.csv
 #
 # Outputs:
 #   R/sysdata.rda
@@ -21,7 +19,7 @@
 source("data-raw/rfpr.R")
 
 read_csv <- function(path) {
-  # All columns as text: company numbers keep their leading zeros.
+  # All columns as text, and changed one by one below.
   d <- utils::read.csv(path, stringsAsFactors = FALSE, na.strings = "",
                        encoding = "UTF-8", colClasses = "character")
   for (j in names(d)) if (is.character(d[[j]])) d[[j]] <- enc2utf8(d[[j]])
@@ -65,23 +63,16 @@ ofgem_riio_data$decision_date <- as.Date(ofgem_riio_data$decision_date)
 riio_sources <- read_csv("data-raw/sources_riio.csv")
 stopifnot(all(ofgem_riio_data$source_id %in% riio_sources$source_id))
 
-# Companies --------------------------------------------------------------
-
-ofgem_companies_data <- read_csv("data-raw/companies.csv")
-ofgem_companies_data$source_date <- as.Date(ofgem_companies_data$source_date)
-companies_sources <- read_csv("data-raw/sources_companies.csv")
-stopifnot(all(ofgem_companies_data$source_id %in% companies_sources$source_id))
-
 # Sources ----------------------------------------------------------------
 
-ofgem_sources_data <- rbind(rfpr_sources, riio_sources, companies_sources)
+ofgem_sources_data <- rbind(rfpr_sources, riio_sources)
 stopifnot(!anyDuplicated(ofgem_sources_data$source_id))
 ofgem_sources_data$published <- as.Date(ofgem_sources_data$published)
 ofgem_sources_data$retrieved <- as.Date(ofgem_sources_data$retrieved)
-for (d in list(ofgem_rfpr_data, ofgem_riio_data, ofgem_companies_data)) {
+for (d in list(ofgem_rfpr_data, ofgem_riio_data)) {
   stopifnot(all(d$source_id %in% ofgem_sources_data$source_id))
 }
 
-save(ofgem_rfpr_data, ofgem_riio_data, ofgem_companies_data, ofgem_sources_data,
+save(ofgem_rfpr_data, ofgem_riio_data, ofgem_sources_data,
      file = "R/sysdata.rda", compress = "xz", version = 2)
 cat("R/sysdata.rda:", file.size("R/sysdata.rda"), "bytes\n")

@@ -14,8 +14,7 @@ Description: Access public data from 'Ofgem', the energy regulator for Great
     under the 'RIIO-2' price controls (return on regulatory equity, totex
     performance, regulatory asset value and gearing), allowed cost of
     capital from 'RIIO-1' to 'RIIO-3' including the outcomes of appeals to the
-    Competition and Markets Authority, and network licensees and their owners,
-    each value with its source. Also computes annual household energy
+    Competition and Markets Authority, each value with its source. Also computes annual household energy
     bills under the price cap since January 2019.
 License: MIT + file LICENSE
 Encoding: UTF-8

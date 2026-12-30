@@ -183,48 +183,14 @@ ofgem_riio <- function(price_control = NULL, sector = NULL, parameter = NULL,
   ofgem_finish(d, "riio")
 }
 
-#' Network licensees and their owners
-#'
-#' Gas and electricity network licensees in Great Britain, with the group
-#' each belongs to, the licence areas it covers and its ultimate owners.
-#'
-#' Ownership is that stated in each licensee's latest accounts when the
-#' table was built (December 2026), or in its group's annual report. It
-#' changes: `source_date` is the date of the source.
-#'
-#' Independent network operators and offshore transmission owners, which
-#' also hold licences, are not in the table.
-#'
-#' @param sector Optional sector(s): `"GD"`, `"GT"`, `"ET"` or `"ED"`.
-#'   Full names are also accepted.
-#'
-#' @return A data frame with one row per licensee and columns `sector`,
-#'   `group` (the short code used by [ofgem_rfpr()] and [ofgem_riio()]),
-#'   `licensee` (the licensed company), `company_number` (Companies
-#'   House), `licence_area`, `area_codes` (the licence area codes used in
-#'   the `area` column of [ofgem_rfpr()], where a group reports by area),
-#'   `owner_group`, `owner_detail`, `source_id`, `source_url`,
-#'   `source_date` and `note`.
-#'
-#' @family bundled
-#' @export
-#' @examples
-#' ofgem_companies(sector = "ED")[, c("group", "licensee", "owner_group")]
-ofgem_companies <- function(sector = NULL) {
-  d <- ofgem_companies_data
-  d <- ofgem_filter(d, "sector", sector, "sector", OFGEM_SECTOR_ALIASES)
-  ofgem_finish(d, "companies")
-}
-
 #' Sources for the bundled tables
 #'
-#' The documents behind [ofgem_rfpr()], [ofgem_riio()] and
-#' [ofgem_companies()]: the publisher's URL, where in the document the values
-#' sit, the date it was retrieved and, for the two workbooks behind
+#' The documents behind [ofgem_rfpr()] and [ofgem_riio()]: the publisher's
+#' URL, where in the document the values sit, the date it was retrieved
+#' and, for the two workbooks behind
 #' [ofgem_rfpr()], the file name and a SHA-256 checksum. Join on `source_id`.
 #'
-#' @param dataset Optional dataset(s): `"rfpr"`, `"riio"` or
-#'   `"companies"`.
+#' @param dataset Optional: `"rfpr"` or `"riio"`.
 #'
 #' @return A data frame with columns `source_id`, `dataset`, `title`,
 #'   `publisher`, `url`, `page_url`, `file`, `location`, `published`,
