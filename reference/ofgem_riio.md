@@ -77,7 +77,6 @@ were not about the cost of capital, so they have no rows.
 ## See also
 
 Other bundled:
-[`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md),
 [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md),
 [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
 

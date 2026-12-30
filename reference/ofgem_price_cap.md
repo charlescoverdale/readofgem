@@ -39,8 +39,11 @@ VAT), `benchmark_kwh`, `standing_charge_p_day` and `unit_rate_p_kwh`
 Ofgem renames the workbook between releases, so the link is found by
 pattern on the price cap page and the newest version is used. If the
 newest cannot be read, an older one is used with a warning that names
-it. The workbook is cached; see
-[`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md).
+it. The workbook is kept for 24 hours; see
+[readofgem-package](https://charlescoverdale.github.io/readofgem/reference/readofgem-package.md)
+for where, and
+[`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md)
+to delete it.
 
 ## Payment methods
 

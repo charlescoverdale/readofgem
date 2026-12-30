@@ -1,10 +1,9 @@
 # Sources for the bundled tables
 
 The documents behind
-[`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md),
-[`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
+[`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
 and
-[`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md):
+[`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md):
 the publisher's URL, where in the document the values sit, the date it
 was retrieved and, for the two workbooks behind
 [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md),
@@ -20,7 +19,7 @@ ofgem_sources(dataset = NULL)
 
 - dataset:
 
-  Optional dataset(s): `"rfpr"`, `"riio"` or `"companies"`.
+  Optional: `"rfpr"` or `"riio"`.
 
 ## Value
 
@@ -31,7 +30,6 @@ A data frame with columns `source_id`, `dataset`, `title`, `publisher`,
 ## See also
 
 Other bundled:
-[`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md),
 [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md),
 [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
 

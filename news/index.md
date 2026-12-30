@@ -6,6 +6,17 @@ Every function was checked against Ofgem’s own files. The price cap
 levels, the portal’s figures and the bundled returns were right; what
 follows was not.
 
+### Two functions removed
+
+- `ofgem_companies()`, a list of licensees and their owners, which
+  changes too often to come with the package.
+  [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
+  has their codes, and its help the names, but not the owners.
+  [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
+  no longer takes `"companies"`.
+- `ofgem_cache_info()`: use
+  `list.files(getOption("readofgem.cache_dir", tools::R_user_dir("readofgem", "cache")))`.
+
 ### Changes to the results
 
 - [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md)
@@ -71,10 +82,6 @@ follows was not.
   four rows credited the CMA with cost of capital decisions on RIIO-GD3
   that it did not make. They are gone.
 
-- [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md)
-  was rebuilt from each company’s latest accounts, with the date of each
-  source. Wales & West Utilities now has its full list of owners.
-
 ### Bug fixes
 
 - [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md)
@@ -98,8 +105,6 @@ follows was not.
   `options(readofgem.cache_dir = )` at a folder that held your own work,
   it deleted everything in it, including subfolders. The default cache
   folder was never affected.
-  [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md)
-  counts the same files.
 
 ### Documentation
 
@@ -155,8 +160,7 @@ First release.
   RoRE totals count it once.
 - [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md):
   allowed cost of capital, RIIO-1 to RIIO-3, with CMA appeal outcomes.
-- [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md):
-  network licensees and their owners.
+- `ofgem_companies()`: network licensees and their owners.
 - [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md):
   provenance for every bundled value.
 

@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Download and Tidy Data from Ofgem, the GB Energy Regulator">
-<meta name="description" content="Access public data from Ofgem, the energy regulator for Great Britain &lt;https://www.ofgem.gov.uk&gt;. Downloads and tidies the default tariff (price) cap levels by region, payment method and fuel together with the cost stack behind them, the catalogue of charts on the Ofgem data portal and the data behind any one chart, and the domestic debt and arrears indicators. Bundles curated tables built from Ofgem publications: regulatory financial performance of network companies under the RIIO-2 price controls (return on regulatory equity, totex performance, regulatory asset value and gearing), allowed cost of capital from RIIO-1 to RIIO-3 including the outcomes of appeals to the Competition and Markets Authority, and network licensees and their owners, each value with its source. Also computes annual household energy bills under the price cap since January 2019.">
-<meta property="og:description" content="Access public data from Ofgem, the energy regulator for Great Britain &lt;https://www.ofgem.gov.uk&gt;. Downloads and tidies the default tariff (price) cap levels by region, payment method and fuel together with the cost stack behind them, the catalogue of charts on the Ofgem data portal and the data behind any one chart, and the domestic debt and arrears indicators. Bundles curated tables built from Ofgem publications: regulatory financial performance of network companies under the RIIO-2 price controls (return on regulatory equity, totex performance, regulatory asset value and gearing), allowed cost of capital from RIIO-1 to RIIO-3 including the outcomes of appeals to the Competition and Markets Authority, and network licensees and their owners, each value with its source. Also computes annual household energy bills under the price cap since January 2019.">
+<meta name="description" content="Access public data from Ofgem, the energy regulator for Great Britain &lt;https://www.ofgem.gov.uk&gt;. Downloads and tidies the default tariff (price) cap levels by region, payment method and fuel together with the cost stack behind them, the catalogue of charts on the Ofgem data portal and the data behind any one chart, and the domestic debt and arrears indicators. Bundles curated tables built from Ofgem publications: regulatory financial performance of network companies under the RIIO-2 price controls (return on regulatory equity, totex performance, regulatory asset value and gearing), allowed cost of capital from RIIO-1 to RIIO-3 including the outcomes of appeals to the Competition and Markets Authority, each value with its source. Also computes annual household energy bills under the price cap since January 2019.">
+<meta property="og:description" content="Access public data from Ofgem, the energy regulator for Great Britain &lt;https://www.ofgem.gov.uk&gt;. Downloads and tidies the default tariff (price) cap levels by region, payment method and fuel together with the cost stack behind them, the catalogue of charts on the Ofgem data portal and the data behind any one chart, and the domestic debt and arrears indicators. Bundles curated tables built from Ofgem publications: regulatory financial performance of network companies under the RIIO-2 price controls (return on regulatory equity, totex performance, regulatory asset value and gearing), allowed cost of capital from RIIO-1 to RIIO-3 including the outcomes of appeals to the Competition and Markets Authority, each value with its source. Also computes annual household energy bills under the price cap since January 2019.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -249,10 +249,6 @@
 <td>The return allowed at each price control, and the result of any appeal</td>
 </tr>
 <tr>
-<td><code><a href="reference/ofgem_companies.html">ofgem_companies()</a></code></td>
-<td>Licensees, Companies House numbers and owners</td>
-</tr>
-<tr>
 <td><code><a href="reference/ofgem_sources.html">ofgem_sources()</a></code></td>
 <td>The document behind every figure that comes with the package</td>
 </tr>
@@ -264,23 +260,17 @@
 </h3>
 <table class="table">
 <colgroup>
-<col width="30%">
-<col width="69%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
 <th>Function</th>
 <th>What it gives</th>
 </tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/ofgem_cache_info.html">ofgem_cache_info()</a></code></td>
-<td>The files kept on your computer</td>
-</tr>
-<tr>
+<tbody><tr>
 <td><code><a href="reference/ofgem_clear_cache.html">ofgem_clear_cache()</a></code></td>
-<td>Deletes them, so that the next call downloads again</td>
-</tr>
-</tbody>
+<td>Deletes the files kept on your computer, so that the next call downloads again</td>
+</tr></tbody>
 </table>
 </div>
 <div class="section level3">

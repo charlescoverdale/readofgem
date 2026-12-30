@@ -42,6 +42,13 @@
 <h2 class="pkg-version" data-toc-text="development version" id="readofgem-development-version">readofgem (development version)<a class="anchor" aria-label="anchor" href="#readofgem-development-version"></a></h2>
 <p>Every function was checked against Ofgem’s own files. The price cap levels, the portal’s figures and the bundled returns were right; what follows was not.</p>
 <div class="section level3">
+<h3 id="two-functions-removed-development-version">Two functions removed<a class="anchor" aria-label="anchor" href="#two-functions-removed-development-version"></a></h3>
+<ul><li>
+<code>ofgem_companies()</code>, a list of licensees and their owners, which changes too often to come with the package. <code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code> has their codes, and its help the names, but not the owners. <code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code> no longer takes <code>"companies"</code>.</li>
+<li>
+<code>ofgem_cache_info()</code>: use <code>list.files(getOption("readofgem.cache_dir", tools::R_user_dir("readofgem", "cache")))</code>.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="changes-to-the-results-development-version">Changes to the results<a class="anchor" aria-label="anchor" href="#changes-to-the-results-development-version"></a></h3>
 <ul><li><p><code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> no longer takes the workbook of the cap before levelisation for the one it wants. In a month with both, as in May 2026, it warned that its levels came from an older workbook when they were the newest there were.</p></li>
 <li><p><code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> and <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code>: the payment method Ofgem calls “Other” is now <code>"direct_debit"</code>. <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> still accepts <code>"other"</code>.</p></li>
@@ -56,7 +63,6 @@
 <li><p><code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code>: the <code>cell</code> column named the cell one row too high in 29 of the 36 sheets, and one column out as well in the two RAV and gearing sheets. Each value now names its own cell, and all were compared with the workbooks again. The values are unchanged. Five SHET rows for 2023-24 that the workbook labels as 2009-10 prices are given as 2018-19 prices, which is what they are. Two RoRE components of SGN were missing from the 2024-25 report, because Ofgem’s workbook leaves their labels blank: its shareholder contributions to the H100 and LTS projects, which take up to 0.09 percentage points off a year’s return. The totals always included them.</p></li>
 <li><p><code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code>: a period label must match a cap period in full. Only the first month was compared, so <code>"October 2022 - March 2023"</code> gave the bill for October to December 2022. It is now an error that names the cap periods in that time.</p></li>
 <li><p><code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code>: four rows credited the CMA with cost of capital decisions on RIIO-GD3 that it did not make. They are gone.</p></li>
-<li><p><code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code> was rebuilt from each company’s latest accounts, with the date of each source. Wales &amp; West Utilities now has its full list of owners.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
@@ -69,7 +75,7 @@
 <li>A web page sent in place of a file, or a download cut short, no longer replaces a good cached file.</li>
 <li>Requests are spaced out as <code>readofgem.delay</code> says, and a server that asks for a long wait gives an error straight away instead of a silent pause.</li>
 <li>
-<code><a href="../reference/ofgem_clear_cache.html">ofgem_clear_cache()</a></code> deletes only files that readofgem downloaded. If you had pointed <code>options(readofgem.cache_dir = )</code> at a folder that held your own work, it deleted everything in it, including subfolders. The default cache folder was never affected. <code><a href="../reference/ofgem_cache_info.html">ofgem_cache_info()</a></code> counts the same files.</li>
+<code><a href="../reference/ofgem_clear_cache.html">ofgem_clear_cache()</a></code> deletes only files that readofgem downloaded. If you had pointed <code>options(readofgem.cache_dir = )</code> at a folder that held your own work, it deleted everything in it, including subfolders. The default cache folder was never affected.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
@@ -105,7 +111,7 @@
 <li>
 <code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code>: allowed cost of capital, RIIO-1 to RIIO-3, with CMA appeal outcomes.</li>
 <li>
-<code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code>: network licensees and their owners.</li>
+<code>ofgem_companies()</code>: network licensees and their owners.</li>
 <li>
 <code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code>: provenance for every bundled value.</li>
 </ul></div>

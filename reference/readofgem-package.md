@@ -32,9 +32,6 @@ with provenance in
   allowed cost of equity, cost of debt, WACC and notional gearing from
   RIIO-1 to RIIO-3.
 
-- [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md):
-  network licensees and their owners.
-
 [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md)
 computes an annual bill under any cap period from January 2019.
 

@@ -193,15 +193,13 @@ since 2013.
 |----|----|
 | [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md) | What each company earned, spent and owed under RIIO-2, from the 2023-24 and 2024-25 reports |
 | [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md) | The return allowed at each price control, and the result of any appeal |
-| [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md) | Licensees, Companies House numbers and owners |
 | [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md) | The document behind every figure that comes with the package |
 
 ### Downloaded files
 
 | Function | What it gives |
 |----|----|
-| [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md) | The files kept on your computer |
-| [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md) | Deletes them, so that the next call downloads again |
+| [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md) | Deletes the files kept on your computer, so that the next call downloads again |
 
 ### Good to know
 

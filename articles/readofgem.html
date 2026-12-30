@@ -104,16 +104,13 @@ files, reads them and returns plain data frames.</p>
 <td>Network companies</td>
 <td>
 <code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code>, <code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code>,
-<code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code>, <code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code>
+<code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code>
 </td>
 <td>Bundled</td>
 </tr>
 <tr class="even">
 <td>Cache</td>
-<td>
-<code><a href="../reference/ofgem_cache_info.html">ofgem_cache_info()</a></code>,
-<code><a href="../reference/ofgem_clear_cache.html">ofgem_clear_cache()</a></code>
-</td>
+<td><code><a href="../reference/ofgem_clear_cache.html">ofgem_clear_cache()</a></code></td>
 <td>Local</td>
 </tr>
 </tbody>
@@ -283,8 +280,8 @@ amount owed at its end.</p>
 regulated monopolies. Ofgem sets their allowed revenue in multi-year
 RIIO price controls, including an allowed return on equity, and each
 year reports the return on regulatory equity (RoRE) each company earned.
-Three bundled tables cover this and who owns the companies, and a fourth
-records where every value came from.</p>
+Two bundled tables cover this, and a third records where every value
+came from.</p>
 <p><code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code> holds the RIIO-2 regulatory financial
 performance data, read from every view of the 2023-24 and 2024-25
 reports:</p>
@@ -332,25 +329,10 @@ rose faster than CPIH in every year from 2012 to 2025, so a RIIO-1
 return would look higher in CPIH terms than it does here. In RIIO-3 the
 cost of debt and the WACC are semi-nominal: see <code><a href="../reference/ofgem_riio.html">?ofgem_riio</a></code>
 before comparing them.</p>
-<p><code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code> lists the licensees, their Companies
-House numbers and their owners, and <code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code> gives
-the document behind every bundled value, its address and the date it was
-read:</p>
+<p><code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code> gives the document behind every bundled
+value, its address and the date it was read:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ofgem_companies.html">ofgem_companies</a></span><span class="op">(</span><span class="st">"GD"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"licensee"</span>, <span class="st">"owner_group"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;    group                       licensee</span></span>
-<span><span class="co">#&gt; 1 Cadent             Cadent Gas Limited</span></span>
-<span><span class="co">#&gt; 2    NGN  Northern Gas Networks Limited</span></span>
-<span><span class="co">#&gt; 3    SGN      Scotland Gas Networks plc</span></span>
-<span><span class="co">#&gt; 4    SGN      Southern Gas Networks plc</span></span>
-<span><span class="co">#&gt; 5    WWU Wales &amp; West Utilities Limited</span></span>
-<span><span class="co">#&gt;                                                                                   owner_group</span></span>
-<span><span class="co">#&gt; 1                                         Quadgas consortium (Macquarie-led; seven investors)</span></span>
-<span><span class="co">#&gt; 2                  CK Infrastructure 47.1%, Power Assets 41.3%, SAS Trustee Corporation 11.6%</span></span>
-<span><span class="co">#&gt; 3                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%</span></span>
-<span><span class="co">#&gt; 4                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%</span></span>
-<span><span class="co">#&gt; 5 CK group (CK Infrastructure 39%, Power Assets 36%, CK Asset 22%, Cheung Kong (Holdings) 3%)</span></span>
-<span><span class="fu"><a href="../reference/ofgem_sources.html">ofgem_sources</a></span><span class="op">(</span><span class="st">"riio"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source_id"</span>, <span class="st">"publisher"</span>, <span class="st">"published"</span><span class="op">)</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ofgem_sources.html">ofgem_sources</a></span><span class="op">(</span><span class="st">"riio"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source_id"</span>, <span class="st">"publisher"</span>, <span class="st">"published"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;               source_id publisher  published</span></span>
 <span><span class="co">#&gt; 1    riio_t1_fp_finance     Ofgem 2012-12-17</span></span>
 <span><span class="co">#&gt; 2 riio_t1_fast_track_fp     Ofgem 2012-04-23</span></span>
@@ -362,7 +344,6 @@ read:</p>
 <p>Downloaded files are kept in
 <code>tools::R_user_dir("readofgem", "cache")</code> and reused for 24
 hours. If Ofgem cannot be reached, a cached copy is used with a warning.
-<code><a href="../reference/ofgem_cache_info.html">ofgem_cache_info()</a></code> lists the files and
 <code><a href="../reference/ofgem_clear_cache.html">ofgem_clear_cache()</a></code> deletes them. Three options change the
 defaults:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">

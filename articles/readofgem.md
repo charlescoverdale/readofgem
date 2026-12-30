@@ -13,8 +13,8 @@ There are four families of functions:
 |----|----|----|
 | Price cap | [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md), [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md) | Downloaded |
 | Data portal | [`ofgem_indicators()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicators.md), [`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md), [`ofgem_debt()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_debt.md) | Downloaded |
-| Network companies | [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md), [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md), [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md), [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md) | Bundled |
-| Cache | [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md), [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md) | Local |
+| Network companies | [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md), [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md), [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md) | Bundled |
+| Cache | [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md) | Local |
 
 Downloads are cached for 24 hours. The network company tables ship with
 the package and work offline.
@@ -223,8 +223,8 @@ The companies that own Britain’s gas and electricity networks are
 regulated monopolies. Ofgem sets their allowed revenue in multi-year
 RIIO price controls, including an allowed return on equity, and each
 year reports the return on regulatory equity (RoRE) each company earned.
-Three bundled tables cover this and who owns the companies, and a fourth
-records where every value came from.
+Two bundled tables cover this, and a third records where every value
+came from.
 
 [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
 holds the RIIO-2 regulatory financial performance data, read from every
@@ -289,27 +289,12 @@ cost of debt and the WACC are semi-nominal: see
 [`?ofgem_riio`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
 before comparing them.
 
-[`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md)
-lists the licensees, their Companies House numbers and their owners, and
 [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
 gives the document behind every bundled value, its address and the date
 it was read:
 
 ``` r
 
-ofgem_companies("GD")[, c("group", "licensee", "owner_group")]
-#>    group                       licensee
-#> 1 Cadent             Cadent Gas Limited
-#> 2    NGN  Northern Gas Networks Limited
-#> 3    SGN      Scotland Gas Networks plc
-#> 4    SGN      Southern Gas Networks plc
-#> 5    WWU Wales & West Utilities Limited
-#>                                                                                   owner_group
-#> 1                                         Quadgas consortium (Macquarie-led; seven investors)
-#> 2                  CK Infrastructure 47.1%, Power Assets 41.3%, SAS Trustee Corporation 11.6%
-#> 3                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%
-#> 4                                          Ontario Teachers' 37.5%, Brookfield 37.5%, GIP 25%
-#> 5 CK group (CK Infrastructure 39%, Power Assets 36%, CK Asset 22%, Cheung Kong (Holdings) 3%)
 ofgem_sources("riio")[1:3, c("source_id", "publisher", "published")]
 #>               source_id publisher  published
 #> 1    riio_t1_fp_finance     Ofgem 2012-12-17
@@ -322,8 +307,6 @@ ofgem_sources("riio")[1:3, c("source_id", "publisher", "published")]
 Downloaded files are kept in `tools::R_user_dir("readofgem", "cache")`
 and reused for 24 hours. If Ofgem cannot be reached, a cached copy is
 used with a warning.
-[`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md)
-lists the files and
 [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md)
 deletes them. Three options change the defaults:
 

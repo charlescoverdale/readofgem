@@ -22,24 +22,20 @@ Charts on the Ofgem data portal and the debt and arrears indicators
 
 ## Network companies
 
-Bundled tables: RIIO-2 financial performance, allowed returns, owners
-and sources
+Bundled tables: RIIO-2 financial performance, allowed returns and their
+sources
 
 - [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)
   : RIIO-2 regulatory financial performance by licensee
 - [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md)
   : RIIO allowed cost of capital
-- [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md)
-  : Network licensees and their owners
 - [`ofgem_sources()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_sources.md)
   : Sources for the bundled tables
 
 ## Cache
 
-Inspect and clear the local cache
+Clear the local cache
 
-- [`ofgem_cache_info()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_cache_info.md)
-  : Inspect the readofgem cache
 - [`ofgem_clear_cache()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_clear_cache.md)
   : Clear the readofgem cache
 
