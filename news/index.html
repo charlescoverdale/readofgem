@@ -43,27 +43,20 @@
 <p>Every function was checked against Ofgem’s own files. The price cap levels, the portal’s figures and the bundled returns were right; what follows was not.</p>
 <div class="section level3">
 <h3 id="changes-to-the-results-development-version">Changes to the results<a class="anchor" aria-label="anchor" href="#changes-to-the-results-development-version"></a></h3>
-<ul><li>
-<code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> and <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code>: the payment method Ofgem calls “Other” is now <code>"direct_debit"</code>. <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> still accepts <code>"other"</code>.</li>
+<ul><li><p><code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> no longer takes the workbook of the cap before levelisation for the one it wants. In a month with both, as in May 2026, it warned that its levels came from an older workbook when they were the newest there were.</p></li>
+<li><p><code><a href="../reference/ofgem_price_cap.html">ofgem_price_cap()</a></code> and <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code>: the payment method Ofgem calls “Other” is now <code>"direct_debit"</code>. <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> still accepts <code>"other"</code>.</p></li>
 <li>
-<code>ofgem_price_cap("components")</code>: the first cap period is January to March
+<p><code>ofgem_price_cap("components")</code>: the first cap period is January to March</p>
 <ol start="2019" style="list-style-type: decimal"><li>It was given as October 2018 to March 2019, the label in Ofgem’s workbook, and marked as never having applied.</li>
 </ol></li>
-<li>The cap levels and bills have a new column, <code>indicative</code>. It marks the prepayment levels for January to September 2019, which never applied: a different cap covered prepayment meters then. <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> warns when it uses one.</li>
-<li>
-<code><a href="../reference/ofgem_indicator.html">ofgem_indicator()</a></code> and <code><a href="../reference/ofgem_debt.html">ofgem_debt()</a></code> return the chart’s axis title in a new column, <code>axis</code>. It is often the only place that gives the units. The title attribute is now the chart’s own; for some charts it was the title of an axis.</li>
-<li>
-<code><a href="../reference/ofgem_indicator.html">ofgem_indicator()</a></code> keeps the gaps in a chart as rows with a missing value, and warns if a value is not a number. Month ranges written with spaces (“Oct - Dec 2022”) are dated like those without.</li>
-<li>
-<code><a href="../reference/ofgem_indicators.html">ofgem_indicators()</a></code> lists every entry on the portal. One was hidden because Ofgem links two entries to the same chart. Tags are plain text, joined by “;”.</li>
-<li>
-<code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code>: the <code>cell</code> column named the cell one row too high in 29 of the 36 sheets, and one column out as well in the two RAV and gearing sheets. Each value now names its own cell, and all were compared with the workbooks again. The values are unchanged. Five SHET rows for 2023-24 that the workbook labels as 2009-10 prices are given as 2018-19 prices, which is what they are. Two RoRE components of SGN were missing from the 2024-25 report, because Ofgem’s workbook leaves their labels blank: its shareholder contributions to the H100 and LTS projects, which take up to 0.09 percentage points off a year’s return. The totals always included them.</li>
-<li>
-<code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code>: a period label must match a cap period in full. Only the first month was compared, so <code>"October 2022 - March 2023"</code> gave the bill for October to December 2022. It is now an error that names the cap periods in that time.</li>
-<li>
-<code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code>: four rows credited the CMA with cost of capital decisions on RIIO-GD3 that it did not make. They are gone.</li>
-<li>
-<code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code> was rebuilt from each company’s latest accounts, with the date of each source. Wales &amp; West Utilities now has its full list of owners.</li>
+<li><p>The cap levels and bills have a new column, <code>indicative</code>. It marks the prepayment levels for January to September 2019, which never applied: a different cap covered prepayment meters then. <code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code> warns when it uses one.</p></li>
+<li><p><code><a href="../reference/ofgem_indicator.html">ofgem_indicator()</a></code> and <code><a href="../reference/ofgem_debt.html">ofgem_debt()</a></code> return the chart’s axis title in a new column, <code>axis</code>. It is often the only place that gives the units. The title attribute is now the chart’s own; for some charts it was the title of an axis.</p></li>
+<li><p><code><a href="../reference/ofgem_indicator.html">ofgem_indicator()</a></code> keeps the gaps in a chart as rows with a missing value, and warns if a value is not a number. Month ranges written with spaces (“Oct - Dec 2022”) are dated like those without.</p></li>
+<li><p><code><a href="../reference/ofgem_indicators.html">ofgem_indicators()</a></code> lists every entry on the portal. One was hidden because Ofgem links two entries to the same chart. Tags are plain text, joined by “;”.</p></li>
+<li><p><code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code>: the <code>cell</code> column named the cell one row too high in 29 of the 36 sheets, and one column out as well in the two RAV and gearing sheets. Each value now names its own cell, and all were compared with the workbooks again. The values are unchanged. Five SHET rows for 2023-24 that the workbook labels as 2009-10 prices are given as 2018-19 prices, which is what they are. Two RoRE components of SGN were missing from the 2024-25 report, because Ofgem’s workbook leaves their labels blank: its shareholder contributions to the H100 and LTS projects, which take up to 0.09 percentage points off a year’s return. The totals always included them.</p></li>
+<li><p><code><a href="../reference/ofgem_bill.html">ofgem_bill()</a></code>: a period label must match a cap period in full. Only the first month was compared, so <code>"October 2022 - March 2023"</code> gave the bill for October to December 2022. It is now an error that names the cap periods in that time.</p></li>
+<li><p><code><a href="../reference/ofgem_riio.html">ofgem_riio()</a></code>: four rows credited the CMA with cost of capital decisions on RIIO-GD3 that it did not make. They are gone.</p></li>
+<li><p><code><a href="../reference/ofgem_companies.html">ofgem_companies()</a></code> was rebuilt from each company’s latest accounts, with the date of each source. Wales &amp; West Utilities now has its full list of owners.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>

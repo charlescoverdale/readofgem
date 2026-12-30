@@ -9,33 +9,46 @@ follows was not.
 ### Changes to the results
 
 - [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md)
+  no longer takes the workbook of the cap before levelisation for the
+  one it wants. In a month with both, as in May 2026, it warned that its
+  levels came from an older workbook when they were the newest there
+  were.
+
+- [`ofgem_price_cap()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_price_cap.md)
   and
   [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md):
   the payment method Ofgem calls “Other” is now `"direct_debit"`.
   [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md)
   still accepts `"other"`.
+
 - `ofgem_price_cap("components")`: the first cap period is January to
   March
+
   2019. It was given as October 2018 to March 2019, the label in Ofgem’s
         workbook, and marked as never having applied.
+
 - The cap levels and bills have a new column, `indicative`. It marks the
   prepayment levels for January to September 2019, which never applied:
   a different cap covered prepayment meters then.
   [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md)
   warns when it uses one.
+
 - [`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md)
   and
   [`ofgem_debt()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_debt.md)
   return the chart’s axis title in a new column, `axis`. It is often the
   only place that gives the units. The title attribute is now the
   chart’s own; for some charts it was the title of an axis.
+
 - [`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md)
   keeps the gaps in a chart as rows with a missing value, and warns if a
   value is not a number. Month ranges written with spaces (“Oct - Dec
   2022”) are dated like those without.
+
 - [`ofgem_indicators()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicators.md)
   lists every entry on the portal. One was hidden because Ofgem links
   two entries to the same chart. Tags are plain text, joined by “;”.
+
 - [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md):
   the `cell` column named the cell one row too high in 29 of the 36
   sheets, and one column out as well in the two RAV and gearing sheets.
@@ -47,14 +60,17 @@ follows was not.
   labels blank: its shareholder contributions to the H100 and LTS
   projects, which take up to 0.09 percentage points off a year’s return.
   The totals always included them.
+
 - [`ofgem_bill()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_bill.md):
   a period label must match a cap period in full. Only the first month
   was compared, so `"October 2022 - March 2023"` gave the bill for
   October to December 2022. It is now an error that names the cap
   periods in that time.
+
 - [`ofgem_riio()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_riio.md):
   four rows credited the CMA with cost of capital decisions on RIIO-GD3
   that it did not make. They are gone.
+
 - [`ofgem_companies()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_companies.md)
   was rebuilt from each company’s latest accounts, with the date of each
   source. Wales & West Utilities now has its full list of owners.
