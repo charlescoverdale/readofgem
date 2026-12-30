@@ -7,9 +7,10 @@ not.
 ## Two functions removed
 
 * `ofgem_companies()`, a list of licensees and their owners, which changes too often to
-  come with the package. `ofgem_rfpr()` has the licensees. `ofgem_sources()` no longer
-  takes `"companies"`.
-* `ofgem_cache_info()`: use `list.files(tools::R_user_dir("readofgem", "cache"))`.
+  come with the package. `ofgem_rfpr()` has their codes, and its help the names, but
+  not the owners. `ofgem_sources()` no longer takes `"companies"`.
+* `ofgem_cache_info()`: use
+  `list.files(getOption("readofgem.cache_dir", tools::R_user_dir("readofgem", "cache")))`.
 
 ## Changes to the results
 

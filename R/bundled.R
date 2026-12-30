@@ -72,6 +72,21 @@ ofgem_finish <- function(d, dataset) {
 #' GBP m that they are worked out from. In every block the components add up to the
 #' operational and total RoRE.
 #'
+#' @section Codes:
+#' * Gas distribution: Cadent (areas `EOE` East of England, `London`, `NW` North West
+#'   and `WM` West Midlands), `NGN` Northern Gas Networks, `SGN` (areas `Scotland` and
+#'   `Southern`) and `WWU` Wales & West Utilities.
+#' * Gas transmission: `NGGT` National Gas Transmission.
+#' * Electricity transmission: `NGET` National Grid Electricity Transmission, `SPT` SP
+#'   Transmission and `SHET` Scottish Hydro Electric Transmission.
+#' * Electricity distribution: `ENWL` Electricity North West, `NGED` National Grid
+#'   Electricity Distribution (areas `EMID` East Midlands, `SWALES` South Wales, `SWEST`
+#'   South West and `WMID` West Midlands), `NPg` Northern Powergrid (`NPgN` Northeast and
+#'   `NPgY` Yorkshire), `SPEN` SP Energy Networks (`SPD` SP Distribution and `SPMW` SP
+#'   Manweb), `SSE` (`SSEH` Scottish Hydro Electric Power Distribution and `SSES`
+#'   Southern Electric Power Distribution) and `UKPN` UK Power Networks (`EPN` Eastern,
+#'   `LPN` London and `SPN` South Eastern).
+#'
 #' @param licensee Optional licensee code(s), for example `"Cadent"`,
 #'   `"NGET"` or `"UKPN"`. `"Sector"` gives the sector aggregate. Case is
 #'   ignored.

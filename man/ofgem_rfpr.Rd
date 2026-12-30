@@ -79,6 +79,25 @@ that of the gas distribution sector. Their labels here are those of the rows in
 GBP m that they are worked out from. In every block the components add up to the
 operational and total RoRE.
 }
+\section{Codes}{
+
+\itemize{
+\item Gas distribution: Cadent (areas \code{EOE} East of England, \code{London}, \code{NW} North West
+and \code{WM} West Midlands), \code{NGN} Northern Gas Networks, \code{SGN} (areas \code{Scotland} and
+\code{Southern}) and \code{WWU} Wales & West Utilities.
+\item Gas transmission: \code{NGGT} National Gas Transmission.
+\item Electricity transmission: \code{NGET} National Grid Electricity Transmission, \code{SPT} SP
+Transmission and \code{SHET} Scottish Hydro Electric Transmission.
+\item Electricity distribution: \code{ENWL} Electricity North West, \code{NGED} National Grid
+Electricity Distribution (areas \code{EMID} East Midlands, \code{SWALES} South Wales, \code{SWEST}
+South West and \code{WMID} West Midlands), \code{NPg} Northern Powergrid (\code{NPgN} Northeast and
+\code{NPgY} Yorkshire), \code{SPEN} SP Energy Networks (\code{SPD} SP Distribution and \code{SPMW} SP
+Manweb), \code{SSE} (\code{SSEH} Scottish Hydro Electric Power Distribution and \code{SSES}
+Southern Electric Power Distribution) and \code{UKPN} UK Power Networks (\code{EPN} Eastern,
+\code{LPN} London and \code{SPN} South Eastern).
+}
+}
+
 \examples{
 # Total RoRE over the RIIO-2 period at notional gearing
 r <- ofgem_rfpr(table = "rore")

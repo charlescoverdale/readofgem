@@ -495,7 +495,8 @@ ofgem_cap_levels_tidy <- function(lev, components, bench = OFGEM_BENCHMARK_KWH) 
 #' Ofgem renames the workbook between releases, so the link is found by
 #' pattern on the price cap page and the newest version is used. If the
 #' newest cannot be read, an older one is used with a warning that names it.
-#' The workbook is cached; see [ofgem_clear_cache()].
+#' The workbook is kept for 24 hours; see [readofgem-package] for where, and
+#' [ofgem_clear_cache()] to delete it.
 #'
 #' @section Payment methods:
 #' Ofgem sets three levels. `"direct_debit"` is its "Other Payment Method",

@@ -34,7 +34,8 @@ period.
 Ofgem renames the workbook between releases, so the link is found by
 pattern on the price cap page and the newest version is used. If the
 newest cannot be read, an older one is used with a warning that names it.
-The workbook is cached; see \code{\link[=ofgem_clear_cache]{ofgem_clear_cache()}}.
+The workbook is kept for 24 hours; see \link{readofgem-package} for where, and
+\code{\link[=ofgem_clear_cache]{ofgem_clear_cache()}} to delete it.
 }
 \section{Payment methods}{
 
