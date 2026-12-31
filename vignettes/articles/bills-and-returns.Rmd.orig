@@ -508,7 +508,7 @@ distribution, `r pp(dpv["ET"])` in electricity transmission and
 indexed to CPIH, so when inflation surged in 2022 and 2023 the asset base
 grew with it while the interest on fixed-rate debt did not. Ofgem calls
 this the inflation leverage effect, and in RIIO-3 gives fixed-rate debt a
-nominal allowance to remove it (Ofgem 2025, paras 2.137 to 2.148). The best single year was `r peak_yr$period` in
+nominal allowance to remove it (Ofgem 2025, paras 2.137 to 2.148). The best year for any sector was `r peak_yr$period` in
 `r c(GD = "gas distribution", ET = "electricity transmission", ED = "electricity distribution", GT = "gas transmission")[peak_yr$sector]`,
 at `r pct(peak_yr$value, 1)`.
 

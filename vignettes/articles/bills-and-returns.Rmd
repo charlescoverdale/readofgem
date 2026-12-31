@@ -251,8 +251,8 @@ names(w)[3:5] <- c("allowed", "operational", "with_financing")
 w[w$licensee == "Sector", ]
 #>      sector licensee    allowed operational with_financing
 #> 7        GD   Sector 0.05084386  0.04507397     0.07683653
-#> 1379     ET   Sector 0.04776520  0.05748403     0.09162050
-#> 2331     ED   Sector 0.05467597  0.05685430     0.07909004
+#> 1435     ET   Sector 0.04776520  0.05748403     0.09162050
+#> 2387     ED   Sector 0.05467597  0.05685430     0.07909004
 ```
 
 
@@ -276,7 +276,7 @@ distribution, 3.5 in electricity transmission and
 indexed to CPIH, so when inflation surged in 2022 and 2023 the asset base
 grew with it while the interest on fixed-rate debt did not. Ofgem calls
 this the inflation leverage effect, and in RIIO-3 gives fixed-rate debt a
-nominal allowance to remove it (Ofgem 2025, paras 2.137 to 2.148). The best single year was 2023-24 in
+nominal allowance to remove it (Ofgem 2025, paras 2.137 to 2.148). The best year for any sector was 2023-24 in
 electricity distribution,
 at 14.3%.
 

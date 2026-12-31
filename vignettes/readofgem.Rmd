@@ -228,7 +228,7 @@ rfpr <- ofgem_rfpr()
 table(rfpr$table)
 #> 
 #> rav_gearing        rore rore_inputs       totex 
-#>         106        4186        2571        1512
+#>         106        4242        2571        1512
 ```
 
 Sector averages for 2024-25 at notional gearing, as percentages:
@@ -246,12 +246,12 @@ names(rore) <- sub("^value\\.", "", names(rore))
 rore
 #>     sector Allowed Equity Return RoRE - Operational performance
 #> 4       GD                  5.59                           4.34
-#> 242     ET                  5.20                           5.52
-#> 478     ED                  5.59                           5.37
+#> 270     ET                  5.20                           5.52
+#> 506     ED                  5.59                           5.37
 #>     RoRE - including financing and tax
 #> 4                                 7.32
-#> 242                               7.41
-#> 478                               7.35
+#> 270                               7.41
+#> 506                               7.35
 ```
 
 Operational performance compares a company's costs and incentive rewards
