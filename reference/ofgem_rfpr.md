@@ -44,7 +44,9 @@ A data frame with columns `report`, `sector`, `licensee`, `area`
 `period` (a financial year such as `"2024-25"`,
 `"Cumulative to 2024-25"` or `"RIIO-2 period"`), `status` (`"actual"`,
 `"forecast"` or `"actual and forecast"`), `unit`, `value`, `source_id`,
-`sheet` and `cell`.
+`sheet` and `cell`. A year after the report's own is always a forecast.
+Ofgem heads some of those years "Actuals" in the totex tables for
+transmission, which is a slip: its other tables call them forecasts.
 
 ## Details
 
