@@ -15,6 +15,15 @@ National Gas in the one for 2024-25. Ofgem’s sheets head those columns
 “Actuals”, and its other tables for the same years say forecast. They
 are `"forecast"` now. The values have not changed.
 
+### A damaged saved file is downloaded again
+
+A saved file that was cut short later, by a full disk or a program that
+syncs files, was used for up to a day. Most functions gave an error that
+blamed Ofgem’s layout, but
+[`ofgem_debt()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_debt.md)
+could return some of the 12 indicators without a warning. The package
+now downloads such a file again.
+
 ### Two functions removed
 
 - `ofgem_companies()`, a list of licensees and their owners, which

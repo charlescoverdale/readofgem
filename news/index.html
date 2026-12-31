@@ -46,6 +46,10 @@
 <p><code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code> marked 66 totex rows for years to come as <code>"actual"</code>: 2024-25 and 2025-26 for transmission in the report for 2023-24, and 2025-26 for National Gas in the one for 2024-25. Ofgem’s sheets head those columns “Actuals”, and its other tables for the same years say forecast. They are <code>"forecast"</code> now. The values have not changed.</p>
 </div>
 <div class="section level3">
+<h3 id="a-damaged-saved-file-is-downloaded-again-development-version">A damaged saved file is downloaded again<a class="anchor" aria-label="anchor" href="#a-damaged-saved-file-is-downloaded-again-development-version"></a></h3>
+<p>A saved file that was cut short later, by a full disk or a program that syncs files, was used for up to a day. Most functions gave an error that blamed Ofgem’s layout, but <code><a href="../reference/ofgem_debt.html">ofgem_debt()</a></code> could return some of the 12 indicators without a warning. The package now downloads such a file again.</p>
+</div>
+<div class="section level3">
 <h3 id="two-functions-removed-development-version">Two functions removed<a class="anchor" aria-label="anchor" href="#two-functions-removed-development-version"></a></h3>
 <ul><li>
 <code>ofgem_companies()</code>, a list of licensees and their owners, which changes too often to come with the package. <code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code> has their codes, and its help the names, but not the owners. <code><a href="../reference/ofgem_sources.html">ofgem_sources()</a></code> no longer takes <code>"companies"</code>.</li>
