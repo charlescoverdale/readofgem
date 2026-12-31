@@ -75,7 +75,8 @@ ofgem_is_fresh <- function(path, max_age = getOption("readofgem.cache_max_age", 
 
 #' Download a URL into the cache and return the local path.
 #'
-#' Uses the cached copy when it is fresh. If Ofgem cannot be reached and an
+#' Uses the cached copy when it is fresh and still whole: a full disk or a
+#' program that syncs files can cut it short. If Ofgem cannot be reached and an
 #' older copy exists, warns and returns that; otherwise aborts. Errors have
 #' class "readofgem_error" and one of
 #'   readofgem_not_found   nothing at this address (404, 410)
@@ -85,7 +86,8 @@ ofgem_is_fresh <- function(path, max_age = getOption("readofgem.cache_max_age", 
 #' @noRd
 ofgem_fetch <- function(url, refresh = FALSE, ext = NULL, what = "Ofgem data") {
   path <- file.path(ofgem_cache_dir(), ofgem_cache_name(url, ext))
-  if (!isTRUE(refresh) && ofgem_is_fresh(path)) return(path)
+  saved <- ofgem_is_whole(path)
+  if (!isTRUE(refresh) && saved && ofgem_is_fresh(path)) return(path)
 
   # A name of its own, so that two sessions cannot write to the same file.
   tmp <- tempfile("readofgem_dl_", tmpdir = dirname(path))
@@ -122,10 +124,10 @@ ofgem_fetch <- function(url, refresh = FALSE, ext = NULL, what = "Ofgem data") {
   }
 
   if (!is.null(problem)) {
-    if (file.exists(path) && file.size(path) > 0L) {
-      saved <- format(file.info(path)$mtime, "%Y-%m-%d %H:%M")
+    if (saved) {
+      day <- format(file.info(path)$mtime, "%Y-%m-%d %H:%M")
       cli::cli_warn(c(
-        "Could not refresh {what}. Using the copy saved on {saved}.",
+        "Could not refresh {what}. Using the copy saved on {day}.",
         "x" = "{problem}",
         "i" = if (!is.null(hint)) "{hint}"
       ), class = "readofgem_stale")
@@ -160,14 +162,32 @@ ofgem_bad_file <- function(path, ext) {
     whole <- tryCatch(nrow(utils::unzip(path, list = TRUE)) > 0L,
                       error = function(e) FALSE, warning = function(w) FALSE)
     if (!whole) return("The reply was not a complete spreadsheet.")
-  } else if (ext == "json" && !grepl("^[[:space:]]*[[{]", text)) {
-    return("The reply was not JSON.")
+  } else if (ext == "json") {
+    if (!grepl("^[[:space:]]*[[{]", text)) return("The reply was not JSON.")
+    if (!isTRUE(try(jsonlite::validate(ofgem_read_text(path)), silent = TRUE)[1L])) {
+      return("The reply was not complete JSON.")
+    }
   } else if (ext == "js" && html) {
     return("The reply was a web page, not a chart.")
   } else if (ext == "html" && !grepl("<", text, fixed = TRUE)) {
     return("The reply was not a web page.")
   }
   NULL
+}
+
+#' Is a saved file still as it was downloaded? A web page or a chart that was cut
+#' short can look right, with some of the figures missing, so its end has to be there.
+#' This is not asked of a download, whose length is checked on arrival: if Ofgem's
+#' pages come to end in another way, they are only fetched more often.
+#' @noRd
+ofgem_is_whole <- function(path) {
+  ext <- tools::file_ext(path)
+  if (!is.null(ofgem_bad_file(path, ext))) return(FALSE)
+  ending <- switch(ext, html = "</html>", js = "\\}\\)?\\(\\)\\)?;?")
+  if (is.null(ending)) return(TRUE)
+  end <- utils::tail(readBin(path, "raw", file.size(path)), 200L)
+  end <- rawToChar(end[end > as.raw(0L) & end < as.raw(128L)])
+  grepl(paste0(ending, "[[:space:]]*$"), end, ignore.case = TRUE)
 }
 
 #' Read a cached text file as one UTF-8 string.

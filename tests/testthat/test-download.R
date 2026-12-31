@@ -16,6 +16,54 @@ test_that("a saved copy is replaced only by a whole file of the right kind", {
   expect_length(list.files(getOption("readofgem.cache_dir")), 1L)
 })
 
+test_that("a saved copy that was damaged since is fetched again, and never used", {
+  skip_if_not_installed("readxl")
+  local_cache()
+  httr2::local_mocked_responses(fake_ofgem)
+  l <- ofgem_price_cap()
+  path <- list.files(getOption("readofgem.cache_dir"), "[.]xlsx$", full.names = TRUE)
+  expect_length(path, 1L)
+  whole <- readBin(path, "raw", file.size(path))
+  writeBin(whole[1:20000], path)
+  expect_silent(again <- ofgem_price_cap())
+  expect_identical(again, l)
+  expect_identical(readBin(path, "raw", file.size(path)), whole)
+
+  # When Ofgem does not answer there is an error, not half a file
+  writeBin(whole[1:20000], path)
+  httr2::local_mocked_responses(function(req) {
+    if (grepl("[.]xlsx$", req$url)) reply("down", 500L) else fake_ofgem(req)
+  })
+  expect_error(ofgem_price_cap(), "HTTP 500", class = "readofgem_error")
+})
+
+test_that("the same holds for a saved list, web page or chart", {
+  dir <- local_cache()
+  httr2::local_mocked_responses(fake_ofgem)
+  calls <- list(json = function() ofgem_indicators(tags = FALSE),
+                html = function() ofgem_debt("total financial value"),
+                js   = function() ofgem_indicator("ZvwWoTl51"))
+  for (kind in names(calls)) {
+    get  <- calls[[kind]]
+    good <- get()
+    path <- list.files(dir, paste0("[.]", kind, "$"), full.names = TRUE)
+    if (kind == "js") path <- grep("ZvwWoTl51", path, value = TRUE)
+    expect_length(path, 1L)
+    whole <- readBin(path, "raw", file.size(path))
+    expect_true(readofgem:::ofgem_is_whole(path))
+    size <- length(whole)
+    for (keep in floor(size * c(0, 0.1, 0.5, 0.9))) {
+      for (rest in c(0L, size - keep)) {  # cut off, or filled up with zeros
+        writeBin(c(whole[seq_len(keep)], raw(rest)), path)
+        expect_false(readofgem:::ofgem_is_whole(path))
+      }
+      expect_silent(again <- get())
+      expect_identical(again, good)
+      expect_identical(readBin(path, "raw", file.size(path)), whole)
+    }
+  }
+})
+
 test_that("failures without a saved copy say what happened", {
   local_cache()
   httr2::local_mocked_responses(function(req) reply("no", 404L))
