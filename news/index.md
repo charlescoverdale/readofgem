@@ -6,6 +6,15 @@ Every function was checked against Ofgem’s own files. The price cap
 levels, the portal’s figures and the bundled returns were right; what
 follows was not.
 
+### Quarters without a survey
+
+Four charts of customer satisfaction gave 0 per cent for the quarters in
+which Ofgem made no survey, 8 or 9 of the 32 since 2018. That is how
+Ofgem’s file has them.
+[`ofgem_indicator()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_indicator.md)
+now gives `NA`. The mean of overall satisfaction since 2018 came to 51
+per cent with the zeros and is 71.
+
 ### Forecasts that were marked as actual
 
 [`ofgem_rfpr()`](https://charlescoverdale.github.io/readofgem/reference/ofgem_rfpr.md)

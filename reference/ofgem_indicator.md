@@ -53,6 +53,11 @@ and one chart holds yearly totals among its months. Check for repeated
 `category` and `series` pairs before you add up or reshape. Blank cells
 are left out. A cell with a dash has `NA` in `value`.
 
+In four charts of its customer satisfaction survey (`k5Xb3BNyg`,
+`HwsiUcYVX`, `kEI44bOZy` and `V14P-9qfH`) Ofgem writes 0 for every
+answer in a quarter without a survey, such as the second quarter of
+2026. Those are `NA` here. Zeros in other charts are given as they are.
+
 ## See also
 
 Other data portal:

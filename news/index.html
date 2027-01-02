@@ -42,6 +42,10 @@
 <h2 class="pkg-version" data-toc-text="development version" id="readofgem-development-version">readofgem (development version)<a class="anchor" aria-label="anchor" href="#readofgem-development-version"></a></h2>
 <p>Every function was checked against Ofgem’s own files. The price cap levels, the portal’s figures and the bundled returns were right; what follows was not.</p>
 <div class="section level3">
+<h3 id="quarters-without-a-survey-development-version">Quarters without a survey<a class="anchor" aria-label="anchor" href="#quarters-without-a-survey-development-version"></a></h3>
+<p>Four charts of customer satisfaction gave 0 per cent for the quarters in which Ofgem made no survey, 8 or 9 of the 32 since 2018. That is how Ofgem’s file has them. <code><a href="../reference/ofgem_indicator.html">ofgem_indicator()</a></code> now gives <code>NA</code>. The mean of overall satisfaction since 2018 came to 51 per cent with the zeros and is 71.</p>
+</div>
+<div class="section level3">
 <h3 id="forecasts-that-were-marked-as-actual-development-version">Forecasts that were marked as actual<a class="anchor" aria-label="anchor" href="#forecasts-that-were-marked-as-actual-development-version"></a></h3>
 <p><code><a href="../reference/ofgem_rfpr.html">ofgem_rfpr()</a></code> marked 66 totex rows for years to come as <code>"actual"</code>: 2024-25 and 2025-26 for transmission in the report for 2023-24, and 2025-26 for National Gas in the one for 2024-25. Ofgem’s sheets head those columns “Actuals”, and its other tables for the same years say forecast. They are <code>"forecast"</code> now. The values have not changed.</p>
 </div>

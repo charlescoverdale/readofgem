@@ -23,6 +23,6 @@ readofgem downloaded are deleted. Anything else there is left alone.
 ``` r
 op <- options(readofgem.cache_dir = file.path(tempdir(), "readofgem"))
 ofgem_clear_cache()
-#> Removed 2 cached files from /tmp/RtmpJcJuyF/readofgem.
+#> Removed 2 cached files from /tmp/RtmpuG6cAy/readofgem.
 options(op)
 ```
