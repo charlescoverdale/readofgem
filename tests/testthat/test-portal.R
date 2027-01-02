@@ -29,6 +29,16 @@ test_that("a dash is a missing value, not a missing row", {
   expect_identical(sum(is.na(d$value)), 12L)
 })
 
+test_that("a quarter without a survey is missing, not 0 per cent", {
+  d <- chart("kEI44bOZy")
+  none <- c("Q2 2022", "Q1 2023", "Q2 2023", "Q4 2023", "Q1 2024", "Q2 2024", "Q2 2025", "Q4 2025", "Q2 2026")
+  expect_setequal(d$category[is.na(d$value)], none)
+  expect_identical(nrow(d), 62L)
+  expect_gt(min(d$value, na.rm = TRUE), 50)
+  # Elsewhere a 0 is a 0
+  expect_true(all(OFGEM_SURVEY_CHARTS != "GZOZpyFkv"))
+})
+
 test_that("broken characters are repaired or removed", {
   d <- chart("bePMY9qV_")
   expect_true("Solid Wall Minimum Requirement" %in% d$category)

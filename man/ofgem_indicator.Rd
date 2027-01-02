@@ -45,6 +45,11 @@ time. Ofgem's own slips are left as they are: a label can appear twice,
 and one chart holds yearly totals among its months. Check for repeated
 \code{category} and \code{series} pairs before you add up or reshape. Blank cells
 are left out. A cell with a dash has \code{NA} in \code{value}.
+
+In four charts of its customer satisfaction survey (\code{k5Xb3BNyg}, \code{HwsiUcYVX},
+\code{kEI44bOZy} and \verb{V14P-9qfH}) Ofgem writes 0 for every answer in a quarter without a
+survey, such as the second quarter of 2026. Those are \code{NA} here. Zeros in other charts
+are given as they are.
 }
 \examples{
 \donttest{

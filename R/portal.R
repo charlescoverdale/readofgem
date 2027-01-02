@@ -379,6 +379,11 @@ ofgem_parse_category_date <- function(x, date_format = NA_character_) {
 #' `category` and `series` pairs before you add up or reshape. Blank cells
 #' are left out. A cell with a dash has `NA` in `value`.
 #'
+#' In four charts of its customer satisfaction survey (`k5Xb3BNyg`, `HwsiUcYVX`,
+#' `kEI44bOZy` and `V14P-9qfH`) Ofgem writes 0 for every answer in a quarter without a
+#' survey, such as the second quarter of 2026. Those are `NA` here. Zeros in other charts
+#' are given as they are.
+#'
 #' @param id A chart id, the `chart_id` column of [ofgem_indicators()]
 #'   (for example `"sWt-9ss37"`).
 #' @param refresh If `TRUE`, download again even if a cached copy is fresh.
@@ -413,6 +418,10 @@ ofgem_indicator <- function(id, refresh = FALSE) {
     ), class = "readofgem_error", call = NULL)
   }
   out <- ofgem_everviz_table(ev)
+  if (id %in% OFGEM_SURVEY_CHARTS) {
+    none <- tapply(out$value, out$category, function(v) all(is.na(v) | v == 0))
+    out$value[none[out$category]] <- NA
+  }
   out <- cbind(chart_id = rep(id, nrow(out)), out, axis = rep(ev$axis, nrow(out)),
                stringsAsFactors = FALSE)
   rownames(out) <- NULL
@@ -421,6 +430,11 @@ ofgem_indicator <- function(id, refresh = FALSE) {
   attr(out, "source") <- url
   out
 }
+
+# Charts of the customer satisfaction survey in which Ofgem writes 0 for every answer
+# in a quarter without a survey. In other charts a 0 can be real, such as no
+# disconnections.
+OFGEM_SURVEY_CHARTS <- c("k5Xb3BNyg", "HwsiUcYVX", "kEI44bOZy", "V14P-9qfH")
 
 #' Long table from a parsed everviz definition.
 #' @noRd

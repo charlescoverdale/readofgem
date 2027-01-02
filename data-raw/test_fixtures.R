@@ -14,6 +14,7 @@ dir.create(out, recursive = TRUE)
 charts <- c(
   "-7wWeiqwF", # the axis title comes before the chart's own title
   "qVunmJEFF", # one column given twice
+  "kEI44bOZy", # 0 for quarters without a survey
   "ZvwWoTl51", # cells with a dash
   "bePMY9qV_", # broken characters at the end of labels
   "E-nZ_3blQ", # broken pound signs
